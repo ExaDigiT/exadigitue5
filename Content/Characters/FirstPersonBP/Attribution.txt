@@ -1,0 +1,9 @@
+Attribution:
+
+Stick Man For Mixamo
+3D Model
+Author: IlyaUlya
+Description:
+Animation Mixamo. Adapted skeleton. Low poly for Mobile
+URL: https://sketchfab.com/3d-models/stick-man-for-mixamo-331131f528564aab83634c810576a367
+License: Attribution 4.0 International (CC BY 4.0) https://creativecommons.org/licenses/by/4.0/
