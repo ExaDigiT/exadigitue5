@@ -33,37 +33,22 @@
 			"Enabled": true
 		},
 		{
-			"Name": "OpenXREyeTracker",
+			"Name": "MicrosoftOpenXR",
 			"Enabled": true,
+			"MarketplaceURL": "com.epicgames.launcher://ue/marketplace/product/ef8930ca860148c498b46887da196239",
 			"SupportedTargetPlatforms": [
 				"Win64",
-				"Linux",
-				"Android",
 				"HoloLens"
 			]
 		},
 		{
-			"Name": "OpenXRHandTracking",
+			"Name": "WorldLockingTools",
 			"Enabled": true,
+			"MarketplaceURL": "com.epicgames.launcher://ue/marketplace/product/64f59ec4fca34211a10d5b3ca8159480",
 			"SupportedTargetPlatforms": [
 				"Win64",
-				"Linux",
-				"Android",
 				"HoloLens"
 			]
-		},
-		{
-			"Name": "OpenXRMsftHandInteraction",
-			"Enabled": true,
-			"SupportedTargetPlatforms": [
-				"Win64",
-				"Android",
-				"HoloLens"
-			]
-		},
-		{
-			"Name": "XRVisualization",
-			"Enabled": true
 		}
 	],
 	"TargetPlatforms": [
