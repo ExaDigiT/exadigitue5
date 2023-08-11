@@ -17,6 +17,8 @@ public class UE5FrontierDT : ModuleRules
          //"Slate", "SlateCore",
          "Json",
          "JsonUtilities",
+         // Spawn Actor in Editor
+         "UnrealEd",
          });
 		
 		// Uncomment if you are using online features

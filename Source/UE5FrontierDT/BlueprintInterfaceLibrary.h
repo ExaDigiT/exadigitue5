@@ -1,4 +1,4 @@
-///kjkjkjkj/:/// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -21,7 +21,7 @@ public:
     FString Remainder = "";
 //    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
 public:
-    FJsonObject JObject;
+//    FJsonObject JObject;
 };
 
 USTRUCT(BlueprintType,Category = "MM | Propagate Json")
@@ -31,6 +31,7 @@ struct FARectifierStruct
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     double power = 0.0;
+    double power_max = 4000.0;
 };
 
 USTRUCT(BlueprintType,Category = "MM | Propagate Json")
@@ -48,14 +49,156 @@ public:
     FARectifierStruct rectifier_3 = FARectifierStruct();
 };
 
-USTRUCT(BlueprintType,Category = "MM | Propagate Json")
-struct FAChassiStruct
+
+///// BELOW REFACTOR
+///
+///
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FACPUStruct
 {
     GENERATED_BODY()
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    FARectifiersStruct rectifiers = FARectifiersStruct();
+    double Power = 0.0;
 };
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FACPUsStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FACPUStruct cpu_0 = FACPUStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FAGPUStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    double Power = 0.0;
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FAGPUsStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FAGPUStruct gpu_0 = FAGPUStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FAGPUStruct gpu_1 = FAGPUStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FAGPUStruct gpu_2 = FAGPUStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FAGPUStruct gpu_3 = FAGPUStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FADIMMStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    double Power = 0.0;
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FADIMMsStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_0 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_1 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_2 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_3 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_4 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_5 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_6 = FADIMMStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMStruct dimm_7 = FADIMMStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FANodeStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FACPUsStruct cpus = FACPUsStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FAGPUsStruct gpus = FAGPUsStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FADIMMsStruct dimms = FADIMMsStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FANodesStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FANodeStruct node_0 = FANodeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FANodeStruct node_1 = FANodeStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FABladeStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FANodesStruct nodes = FANodesStruct();
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FABladesStruct
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_0 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_1 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_2 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_3 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_4 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_5 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_6 = FABladeStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladeStruct blade_7 = FABladeStruct();
+};
+
+
+USTRUCT(BlueprintType,Category = "MM | Propagate Json")
+struct FAChassiStruct
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FARectifiersStruct rectifiers = FARectifiersStruct();
+    //UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    //FABladesStruct blades = FABladesStruct();
+    //UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    //FASwitchBladesStruct switches = FASwitchBladesStruct();
+};
+
 
 USTRUCT(BlueprintType,Category = "MM | Propagate Json")
 struct FAChassisStruct
@@ -201,7 +344,6 @@ public:
     static FARectifierStruct extractFARectifierStruct(FARectifiersStruct rectifiers, bool& bOutSuccess, FString& OutInfoMessage);
     UFUNCTION(BlueprintCallable, Category = "MM | Json")
     static double extractPower(FARectifierStruct rectifier, bool& bOutSuccess, FString& OutInfoMessage);
-      
     
 public:
     static TSharedPtr<FJsonObject> ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage);

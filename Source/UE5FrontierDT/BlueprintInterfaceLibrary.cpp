@@ -6,6 +6,7 @@
 #include "HAL/PlatformFileManager.h" // Core
 #include "Serialization/JsonSerializer.h" // Json
 #include "JsonObjectConverter.h" // JsonUtilities
+#include "Misc/FileHelper.h"
 
 FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage){
     if ( !FPlatformFileManager::Get().GetPlatformFile().FileExists(*FilePath))
