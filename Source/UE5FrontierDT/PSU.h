@@ -19,11 +19,14 @@ public:
 	APSU();
 
 protected:
-	// Called when the game starts or when spawned
+	
+    // Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
     UFUNCTION(BlueprintImplementableEvent)
     void Update_Color_According_to_Power(double Percentage);
+    
+    
     
 public:	
 	// Called every frame
@@ -35,6 +38,10 @@ public:
     /** Please add a function description */
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FARectifierStruct Rectifier);
+
+    UPROPERTY(BlueprintReadWrite)
+    int32 Rectifier_ID = 0;
+
     
 };
 

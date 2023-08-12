@@ -30,27 +30,31 @@ void AChassi::Tick(float DeltaTime)
 void AChassi::Propagate_Json(FAChassiStruct Chassi){
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
-    for (auto* Attached : AttachedActors)
+    for (auto* AttachedActor : AttachedActors)
     {
-        /*FARectifierStruct& AA = dynamic_cast<FARectifierStruct*>(Attached);
-        if(AA != nullptr)
-            switch (Attached->Rectifier_ID) {
+        APSU* Rectifier = Cast<APSU>(AttachedActor);
+        if(Rectifier != nullptr) {
+            switch (Rectifier->Rectifier_ID){
                 case 0:
-                    Attached->Propagage_Json(Chassi.rectifier_0);
+                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_0);
                     break;
                 case 1:
-                    Attached->Propagage_Json(Chassi.rectifier_1);
+                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_1);
                     break;
                 case 2:
-                    Attached->Propagage_Json(Chassi.rectifier_2);
+                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_2);
                     break;
                 case 3:
-                    Attached->Propagage_Json(Chassi.rectifier_3);
+                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_3);
                     break;
                 default:
                     break;
+                    
             }
-         */
+            //We matched Rectifier != nullptr, therefore, the rectifier was selected and propagated,
+            continue;  // Continue the for loop with next attached actor!
+        }
+        // Continue here with additional casts
     }
     
 }

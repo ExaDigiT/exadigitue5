@@ -20,11 +20,10 @@ public:
 	AChassi();
 
 protected:
-	// Called when the game starts or when spawned
+	
+    // Called when the game starts or when spawned
 	virtual void BeginPlay() override;
     
-    UPROPERTY(BlueprintReadWrite)
-    int32 ChassisID=0;
     
 public:	
 	// Called every frame
@@ -34,4 +33,7 @@ public:
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FAChassiStruct Chassi);
 
+    UPROPERTY(BlueprintReadWrite)
+    int32 Chassis_ID=0;
+    
 };
