@@ -1,8 +1,10 @@
-# UE5FrontierDT
+# ExaDigiT-UE5
+## Exascale Digital Twin - UE5 
+Short EDT-UE5
 
 ## Project Description
 
-This is the Digital Twin Project for Frontier in Unreal Engine 5.
+This is the Digital Twin Project for Frontier, Lumi and other CrayEx Supercomputers in Unreal Engine 5.
 
 Further description to be added.
 
