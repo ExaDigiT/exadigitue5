@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-
+#include "Rack.h"
 
 #include "Cabinet.generated.h"
 
@@ -28,11 +28,10 @@ public:
 	virtual void Tick(float DeltaTime) override;
     
     /** Please add a function description */
-    //UFUNCTION(BlueprintCallable)
-    //void Propagate_Json(FACabinetStruct Cabinet);
+    UFUNCTION(BlueprintCallable)
+    void Propagate_Json(FACabinetStruct Cabinet);
 
-    //UPROPERTY(BlueprintReadWrite)
-    //int32 Cabinet_ID=0;
+    UPROPERTY(BlueprintReadWrite)
+    int32 Cabinet_ID=0;
     
-
 };

@@ -25,3 +25,19 @@ void ACabinet::Tick(float DeltaTime)
 
 }
 
+void ACabinet::Propagate_Json(FACabinetStruct Cabinet){
+    TArray<AActor*> AttachedActors;
+    GetAttachedActors(AttachedActors);
+    for (auto* AttachedActor : AttachedActors) {
+        ARack* Rack = Cast<ARack>(AttachedActor);
+        if (Rack != nullptr) {
+            Rack->Propagate_Json(Cabinet.chassis);
+        }
+        /*
+        ACableTray* CableTray = Cast<ACableTray>(AttachedActor);
+        if (CableTray != nullptr) {
+            CableTray->PropagateJson()
+        }
+        */
+    }
+}

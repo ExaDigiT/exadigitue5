@@ -52,6 +52,17 @@ void ATray::Propagate_Json(FAChassiStruct Chassi_Left, FAChassiStruct Chassi_Rig
             //We matched Rectifier != nullptr, therefore, the rectifier was selected and propagated,
             continue;  // Continue the for loop with next attached actor!
         }
+        /*
+        ACoolingManifold* CoolingManifold = Cast<ACoolingManifold>(AttachedActor);
+        if(CoolingManifold != nullptr) {
+            continue;
+        }
+        APDU* PDU = Cast<APDU>(AttachedActor);
+        if(PDU != nullptr) {
+            continue;
+        }
+        */
+        
         // Continue here with additional casts
     }
 }
