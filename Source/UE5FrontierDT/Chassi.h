@@ -34,6 +34,6 @@ public:
     void Propagate_Json(FAChassiStruct Chassi);
 
     UPROPERTY(BlueprintReadWrite)
-    int32 Chassis_ID=0;
+    int32 Chassi_ID=0;
     
 };
