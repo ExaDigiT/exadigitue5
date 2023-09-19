@@ -7,6 +7,8 @@
 
 #include "BlueprintInterfaceLibrary.h"
 #include "PSU.h"
+#include "Blade.h"
+
 
 #include "Chassi.generated.h"
 

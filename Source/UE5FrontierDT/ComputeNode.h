@@ -6,9 +6,9 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-//#include "CPU.h"
-//#include "GPU.h"
-//#include "DIMM.h"
+#include "CPU.h"
+#include "GPU.h"
+#include "DIMM.h"
 
 #include "ComputeNode.generated.h"
 

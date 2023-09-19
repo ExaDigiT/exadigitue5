@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Templates/UniquePtr.h"
 
 #include "BlueprintInterfaceLibrary.h"
 #include "RowRegular.h"
@@ -35,7 +36,8 @@ public:
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FAClusterStruct Cluster);
     
-    UPROPERTY(BlueprintReadWrite)
-    FAClusterStruct TelemetryData = FAClusterStruct();
+    //UPROPERTY(BlueprintReadWrite)
+    //Unused?
+    //TUniquePtr<FAClusterStruct> TelemetryData = MakeUnique<FAClusterStruct>();
     
 };

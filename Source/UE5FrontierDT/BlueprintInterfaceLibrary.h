@@ -16,7 +16,7 @@ public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     FString Key = "";
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    double Power = 0.0;
+    double power = 0.0;
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     FString Remainder = "";
 //    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
@@ -60,7 +60,7 @@ struct FACPUStruct
     GENERATED_BODY()
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    double Power = 0.0;
+    double power = 0.0;
 };
 
 USTRUCT(BlueprintType, Category = "MM | Propagate Json")
@@ -78,7 +78,7 @@ struct FAGPUStruct
     GENERATED_BODY()
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    double Power = 0.0;
+    double power = 0.0;
 };
 
 USTRUCT(BlueprintType, Category = "MM | Propagate Json")
@@ -102,7 +102,7 @@ struct FADIMMStruct
     GENERATED_BODY()
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    double Power = 0.0;
+    double power = 0.0;
 };
 
 USTRUCT(BlueprintType, Category = "MM | Propagate Json")
@@ -193,8 +193,8 @@ struct FAChassiStruct
 public:
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     FARectifiersStruct rectifiers = FARectifiersStruct();
-    //UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
-    //FABladesStruct blades = FABladesStruct();
+    UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
+    FABladesStruct blades = FABladesStruct();
     //UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     //FASwitchBladesStruct switches = FASwitchBladesStruct();
 };
