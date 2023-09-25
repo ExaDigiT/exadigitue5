@@ -323,9 +323,7 @@ class UE5FRONTIERDT_API UBlueprintInterfaceLibrary : public UBlueprintFunctionLi
 public:
     UFUNCTION(BlueprintCallable, Category = "MM | Read File")
     static FString ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
-    UFUNCTION(BlueprintCallable, Category = "MM | Read Json")
-    static FAClusterStruct ReadClusterStructFromJsonFile(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage);
-    
+
     UFUNCTION(BlueprintCallable, Category = "MM | Json")
     static FARowsStruct extractFARowsStruct(FAClusterStruct cluster, bool& bOutSuccess, FString& OutInfoMessage);
     UFUNCTION(BlueprintCallable, Category = "MM | Json")

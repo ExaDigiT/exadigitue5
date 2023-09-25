@@ -45,28 +45,6 @@ TSharedPtr<FJsonObject> UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadJson(
 }
 
 
-
-FAClusterStruct   UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: ReadClusterStructFromJsonFile(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage){
-    
-    TSharedPtr<FJsonObject> JsonObject = UBlueprintInterfaceLibrary ::ReadJson(JsonFilePath,bOutSuccess,OutInfoMessage);
-    if(!bOutSuccess){
-        return FAClusterStruct();
-    }
-    FAClusterStruct RetClusterStruct;
-    if(!FJsonObjectConverter::JsonObjectToUStruct<FAClusterStruct>(JsonObject.ToSharedRef(), &RetClusterStruct)){
-        bOutSuccess = false;
-//        OutInfoMessage = FString::Printf(TEXT("Read Struct Json Failure - Not able to convert to FAClusterStruct: '%s'"),*JsonFilePath);
-        OutInfoMessage = FString::Printf(TEXT("Read Struct Json Failure - Not able to convert to FAClusterStruct!"));
-
-        return FAClusterStruct();
-    }
-    bOutSuccess = true;
-    //OutInfoMessage = FString::Printf(TEXT("Read Struct Json Success - Read FAClusterStruct: '%s'"),*JsonFilePath);
-    OutInfoMessage = FString::Printf(TEXT("Read Struct Json Success - Read FAClusterStruct!"));
-    
-    return RetClusterStruct;
-}
-
 FARowsStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFARowsStruct(FAClusterStruct cluster, bool& bOutSuccess, FString& OutInfoMessage){
     FARowsStruct RetRowsStruct;
 //    if(!FJsonObjectConverter::JsonObjectToUStruct<FARowsStruct>(FAClusterStruct.ToSharedRef(), &RetClusterStruct)
