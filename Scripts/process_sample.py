@@ -47,6 +47,10 @@ def process_sample(sample_path: Path, output: Path):
 
     node_mertics = {
         "allocation_id": "allocation_id",
+        "node_accelerator_0_voltageregulator_0_input_power": "gpu_0_power",
+        "node_accelerator_1_voltageregulator_0_input_power": "gpu_1_power",
+        "node_accelerator_2_voltageregulator_0_input_power": "gpu_2_power",
+        "node_accelerator_3_voltageregulator_0_input_power": "gpu_3_power",
     }
     nodets = pd.read_parquet(sample_path/'nodets', **parquet_args,
         columns=['timestamp', 'xname',  'row', 'col', 'chassis', 'blade', 'node', *node_mertics.keys()]
