@@ -54,13 +54,13 @@ TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool
 
 FARowStruct* GetRow(FAClusterStruct& Data, int32 Row) {
 	switch (Row) {
-		case 20: return &(Data.rows.row_0);
-		case 21: return &(Data.rows.row_1);
-		case 22: return &(Data.rows.row_2);
-		case 23: return &(Data.rows.row_3);
-		case 24: return &(Data.rows.row_4);
-		case 25: return &(Data.rows.row_5);
-		case 26: return &(Data.rows.row_6);
+		case 20: return Data.GetRow(0);
+		case 21: return Data.GetRow(1);
+		case 22: return Data.GetRow(2);
+		case 23: return Data.GetRow(3);
+		case 24: return Data.GetRow(4);
+		case 25: return Data.GetRow(5);
+		case 26: return Data.GetRow(6);
 		default: return nullptr;
 	}
 }
@@ -71,11 +71,11 @@ FACabinetStruct* GetCDUCabinet(FAClusterStruct& Data, int32 Row, int32 Col) {
 	if (RowStruct == nullptr) return nullptr;
 	switch (Col) {
 		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
-	case 2: return &(RowStruct->cabinets.cabinet_3);
-	case 3: return &(RowStruct->cabinets.cabinet_4);
-	case 6: return &(RowStruct->cabinets.cabinet_8);
-	case 9: return &(RowStruct->cabinets.cabinet_12);
-	default: return nullptr;
+		case 2: return RowStruct->GetCDUCabinet(3);
+		case 3: return RowStruct->GetCDUCabinet(4);
+		case 6: return RowStruct->GetCDUCabinet(8);
+		case 9: return RowStruct->GetCDUCabinet(12);
+		default: return nullptr;
 	}
 }
 
@@ -84,21 +84,21 @@ FACabinetStruct* GetComputeRackCabinet(FAClusterStruct& Data, int32 Row, int32 C
 	FARowStruct* RowStruct = GetRow(Data, Row);
 	if (RowStruct == nullptr) return nullptr;
 	switch (Col) {
-		case 0: return &(RowStruct->cabinets.cabinet_0);
-		case 1: return &(RowStruct->cabinets.cabinet_1);
-		case 2: return &(RowStruct->cabinets.cabinet_2);
+		case 0: return RowStruct->GetComputeRackCabinet(0);
+		case 1: return RowStruct->GetComputeRackCabinet(1);
+		case 2: return RowStruct->GetComputeRackCabinet(2);
 			// cabinet_3, cabinet4 are CDUs and not part of xname numbering scheme
-		case 3: return &(RowStruct->cabinets.cabinet_5);
-		case 4: return &(RowStruct->cabinets.cabinet_6);
-		case 5: return &(RowStruct->cabinets.cabinet_7);
+		case 3: return RowStruct->GetComputeRackCabinet(5);
+		case 4: return RowStruct->GetComputeRackCabinet(6);
+		case 5: return RowStruct->GetComputeRackCabinet(7);
 			// cabinet_8 is a CDU
-		case 6: return &(RowStruct->cabinets.cabinet_9);
-		case 7: return &(RowStruct->cabinets.cabinet_10);
-		case 8: return &(RowStruct->cabinets.cabinet_11);
+		case 6: return RowStruct->GetComputeRackCabinet(9);
+		case 7: return RowStruct->GetComputeRackCabinet(10);
+		case 8: return RowStruct->GetComputeRackCabinet(11);
 			// cabinet_12 is a CDU
-		case 9: return &(RowStruct->cabinets.cabinet_13);
-		case 10: return &(RowStruct->cabinets.cabinet_14);
-		case 11: return &(RowStruct->cabinets.cabinet_15);
+		case 9: return RowStruct->GetComputeRackCabinet(13);
+		case 10: return RowStruct->GetComputeRackCabinet(14);
+		case 11: return RowStruct->GetComputeRackCabinet(15);
 		default: return nullptr;
 	}
 }
@@ -108,14 +108,14 @@ FAChassiStruct* GetChassis(FAClusterStruct& Data, int32 Row, int32 Col, int32 Ch
 	FACabinetStruct* CabinetStruct = GetComputeRackCabinet(Data, Row, Col);
 	if (CabinetStruct == nullptr) return nullptr;
 	switch (Chassis) {
-		case 0: return &(CabinetStruct->chassis.chassis_0);
-		case 1: return &(CabinetStruct->chassis.chassis_1);
-		case 2: return &(CabinetStruct->chassis.chassis_2);
-		case 3: return &(CabinetStruct->chassis.chassis_3);
-		case 4: return &(CabinetStruct->chassis.chassis_4);
-		case 5: return &(CabinetStruct->chassis.chassis_5);
-		case 6: return &(CabinetStruct->chassis.chassis_6);
-		case 7: return &(CabinetStruct->chassis.chassis_7);
+		case 0: return CabinetStruct->GetChassi(0);
+		case 1: return CabinetStruct->GetChassi(1);
+		case 2: return CabinetStruct->GetChassi(2);
+		case 3: return CabinetStruct->GetChassi(3);
+		case 4: return CabinetStruct->GetChassi(4);
+		case 5: return CabinetStruct->GetChassi(5);
+		case 6: return CabinetStruct->GetChassi(6);
+		case 7: return CabinetStruct->GetChassi(7);
 		default: return nullptr;
 	}
 }
@@ -125,14 +125,14 @@ FABladeStruct* GetBlade(FAClusterStruct& Data, int32 Row, int32 Col, int32 Chass
 	FAChassiStruct* ChassisStruct = GetChassis(Data, Row, Col, Chassis);
 	if (ChassisStruct == nullptr) return nullptr;
 	switch (Blade) {
-		case 0: return &(ChassisStruct->blades.blade_0);
-		case 1: return &(ChassisStruct->blades.blade_1);
-		case 2: return &(ChassisStruct->blades.blade_2);
-		case 3: return &(ChassisStruct->blades.blade_3);
-		case 4: return &(ChassisStruct->blades.blade_4);
-		case 5: return &(ChassisStruct->blades.blade_5);
-		case 6: return &(ChassisStruct->blades.blade_6);
-		case 7: return &(ChassisStruct->blades.blade_7);
+		case 0: return ChassisStruct->GetBlade(0);
+		case 1: return ChassisStruct->GetBlade(1);
+		case 2: return ChassisStruct->GetBlade(2);
+		case 3: return ChassisStruct->GetBlade(3);
+		case 4: return ChassisStruct->GetBlade(4);
+		case 5: return ChassisStruct->GetBlade(5);
+		case 6: return ChassisStruct->GetBlade(6);
+		case 7: return ChassisStruct->GetBlade(7);
 		default: return nullptr;
 	}
 }
@@ -142,8 +142,8 @@ FANodeStruct* GetNode(FAClusterStruct& Data, int32 Row, int32 Col, int32 Chassis
 	FABladeStruct* BladeStruct = GetBlade(Data, Row, Col, Chassis, Blade);
 	if (BladeStruct == nullptr) return nullptr;
 	switch (Node) {
-		case 0: return &(BladeStruct->nodes.node_0);
-		case 1: return &(BladeStruct->nodes.node_1);
+		case 0: return BladeStruct->GetNode(0);
+		case 1: return BladeStruct->GetNode(1);
 		default: return nullptr;
 	}
 }
@@ -202,10 +202,10 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 				return;
 			}
 			Cabinet->type = "Compute Rack";
-			Chassis->rectifiers.rectifier_0.power = ChassisRect0Powers[i]->AsNumber();
-			Chassis->rectifiers.rectifier_1.power = ChassisRect1Powers[i]->AsNumber();
-			Chassis->rectifiers.rectifier_2.power = ChassisRect2Powers[i]->AsNumber();
-			Chassis->rectifiers.rectifier_3.power = ChassisRect3Powers[i]->AsNumber();
+			Chassis->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
+			Chassis->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
+			Chassis->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
+			Chassis->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
 		}
 	}
 
@@ -234,11 +234,10 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 				return;
 			}
 	 		Cabinet->type = "Compute Rack";
-			Node->gpus.gpu_0.power = NodeGPU0Powers[i]->AsNumber();
-			Node->gpus.gpu_1.power = NodeGPU1Powers[i]->AsNumber();
-			Node->gpus.gpu_2.power = NodeGPU2Powers[i]->AsNumber();
-			Node->gpus.gpu_3.power = NodeGPU3Powers[i]->AsNumber();
-			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("GetData %f"), Node->gpus.gpu_0.power));
+			Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
+			Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
+			Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();
+			Node->GetGPU(3)->power = NodeGPU3Powers[i]->AsNumber();
 	 	}
 	 }
 

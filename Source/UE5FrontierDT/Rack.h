@@ -31,6 +31,6 @@ public:
 	virtual void Tick(float DeltaTime) override;
     
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FAChassisStruct Chassis);    
+    void Propagate_Json(FACabinetStruct Cabinet);    
     
 };

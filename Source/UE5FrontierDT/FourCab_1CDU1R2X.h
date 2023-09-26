@@ -33,5 +33,4 @@ public:
 
     UPROPERTY(BlueprintReadWrite)
     int32 First_Cab_ID=0;
-
 };

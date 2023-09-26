@@ -8,7 +8,84 @@
 #include "JsonObjectConverter.h" // JsonUtilities
 #include "Misc/FileHelper.h"
 
-FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage){
+
+FARowStruct* FAClusterStruct::GetRow(int32 Index) {
+    // Later we'll make FAClusterStruct an abstract base class or interface so that you can override the index checks
+    if (!rows.Contains(Index) && (0 <= Index && Index <= 6)) {
+        rows.Add(Index, FARowStruct());
+    }
+    return rows.Find(Index);
+}
+
+const TArray<int32> CDUCabinetIndexes = { 3, 4, 8, 12 };
+FACabinetStruct* FARowStruct::GetCDUCabinet(int32 Index) {
+    // TODO: Should we somehow check for the missing cabinets here?
+    if (!cabinets.Contains(Index) && CDUCabinetIndexes.Contains(Index)) {
+        cabinets.Add(Index, FACabinetStruct());
+        cabinets[Index].type = "CDU";
+    }
+    return cabinets.Find(Index);
+}
+
+const TArray<int32> ComputeRackCabinetIndexes = { 0, 1, 2, 5, 6, 7, 9, 10, 11, 13, 14, 15 };
+FACabinetStruct* FARowStruct::GetComputeRackCabinet(int32 Index) {
+    if (!cabinets.Contains(Index) && ComputeRackCabinetIndexes.Contains(Index)) {
+        cabinets.Add(Index, FACabinetStruct());
+        cabinets[Index].type = "Compute Rack";
+    }
+    return cabinets.Find(Index);
+}
+
+FARectifierStruct* FAChassiStruct::GetRectifier(int32 Index) {
+    if (!rectifiers.Contains(Index) && (0 <= Index && Index <= 3)) {
+        rectifiers.Add(Index, FARectifierStruct());
+    }
+    return rectifiers.Find(Index);
+}
+
+FAChassiStruct* FACabinetStruct::GetChassi(int32 Index) {
+    if (!chassis.Contains(Index) && (0 <= Index && Index <= 7)) {
+        chassis.Add(Index, FAChassiStruct());
+    }
+    return chassis.Find(Index);
+}
+
+FABladeStruct* FAChassiStruct::GetBlade(int32 Index) {
+    if (!blades.Contains(Index) && (0 <= Index && Index <= 7)) {
+        blades.Add(Index, FABladeStruct());
+    }
+    return blades.Find(Index);
+}
+
+FANodeStruct* FABladeStruct::GetNode(int32 Index) {
+    if (!nodes.Contains(Index) && (0 <= Index && Index <= 1)) {
+        nodes.Add(Index, FANodeStruct());
+    }
+    return nodes.Find(Index);
+}
+
+FACPUStruct* FANodeStruct::GetCPU(int32 Index) {
+    if (!cpus.Contains(Index) && (Index == 0)) {
+        cpus.Add(Index, FACPUStruct());
+    }
+    return cpus.Find(Index);
+}
+
+FAGPUStruct* FANodeStruct::GetGPU(int32 Index) {
+    if (!gpus.Contains(Index) && (0 <= Index && Index <= 3)) {
+        gpus.Add(Index, FAGPUStruct());
+    }
+    return gpus.Find(Index);
+}
+
+FADIMMStruct* FANodeStruct::GetDIMM(int32 Index) {
+    if (!dimms.Contains(Index) && (0 <= Index && Index <= 7)) {
+        dimms.Add(Index, FADIMMStruct());
+    }
+    return dimms.Find(Index);
+}
+
+FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary::ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage){
     if ( !FPlatformFileManager::Get().GetPlatformFile().FileExists(*FilePath))
     {
         bOutSuccess=false;
@@ -27,7 +104,7 @@ FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadStringFromFile(FStrin
     return RetString;
 }
 
-TSharedPtr<FJsonObject> UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage){
+TSharedPtr<FJsonObject> UE5FRONTIERDT_API UBlueprintInterfaceLibrary::ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage){
     FString JsonString = UBlueprintInterfaceLibrary::ReadStringFromFile(JsonFilePath, bOutSuccess, OutInfoMessage);
     if(!bOutSuccess){
         return nullptr;
@@ -44,18 +121,3 @@ TSharedPtr<FJsonObject> UE5FRONTIERDT_API UBlueprintInterfaceLibrary ::ReadJson(
     
 }
 
-
-FARowsStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFARowsStruct(FAClusterStruct cluster, bool& bOutSuccess, FString& OutInfoMessage){
-    FARowsStruct RetRowsStruct;
-//    if(!FJsonObjectConverter::JsonObjectToUStruct<FARowsStruct>(FAClusterStruct.ToSharedRef(), &RetClusterStruct)
-    
-    return RetRowsStruct;
-}
-FARowStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFARowStruct(FARowsStruct rows, bool& bOutSuccess, FString& OutInfoMessage){return FARowStruct();}
-FACabinetsStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFACabinetsStruct(FARowStruct row, bool& bOutSuccess, FString& OutInfoMessage){return FACabinetsStruct();}
-FACabinetStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFACabinetStruct(FACabinetsStruct cabinets, bool& bOutSuccess, FString& OutInfoMessage){return FACabinetStruct();}
-FAChassisStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFAChassisStruct(FACabinetStruct cabinet, bool& bOutSuccess, FString& OutInfoMessage){return FAChassisStruct();}
-FAChassiStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFAChassiStruct(FAChassisStruct chassis, bool& bOutSuccess, FString& OutInfoMessage){return FAChassiStruct();}
-FARectifiersStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFARectifiersStruct(FAChassiStruct chassi, bool& bOutSuccess, FString& OutInfoMessage){return FARectifiersStruct();}
-FARectifierStruct UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractFARectifierStruct(FARectifiersStruct rectifiers, bool& bOutSuccess, FString& OutInfoMessage){return FARectifierStruct();}
-double UE5FRONTIERDT_API UBlueprintInterfaceLibrary :: extractPower(FARectifierStruct rectifier, bool& bOutSuccess, FString& OutInfoMessage){return 0.0;}

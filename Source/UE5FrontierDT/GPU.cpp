@@ -27,7 +27,7 @@ void AGPU::Tick(float DeltaTime)
 
 void AGPU::Propagate_Json(FAGPUStruct GPU)
 {
-    double power_max = 480.0;// Rectifier->power_max;
+    double power_max = 480.0;
     double percentage = GPU.power / power_max;
     Update_Color_by_Power(percentage);
 }

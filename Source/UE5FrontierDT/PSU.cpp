@@ -61,11 +61,8 @@ AActor* APSU::SpawnActorInWorld(FString ActorClassPath, FString WorldPath, bool 
 /** Please add a function description */
 
 void APSU::Propagate_Json(FARectifierStruct Rectifier){
-    double power_max = 4000.0;// Rectifier->power_max;
+    double power_max = 4000.0; // Rectifier->power_max;
     double percentage = Rectifier.power / power_max;
-    //double percentage = Rectifier->power / Rectifier->power_max
     /** Please add a function description */
     Update_Color_According_to_Power(percentage);
-    //
-    //Update_Color_According_to_Power(percentage);
 }

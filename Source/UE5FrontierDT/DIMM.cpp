@@ -27,7 +27,7 @@ void ADIMM::Tick(float DeltaTime)
 
 void ADIMM::Propagate_Json(FADIMMStruct DIMM)
 {
-    double power_max = 20.0;// Rectifier->power_max;
+	double power_max = 20.0;
     double percentage = DIMM.power / power_max;
     Update_Color_by_Power(percentage);
 }

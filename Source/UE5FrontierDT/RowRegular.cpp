@@ -29,55 +29,20 @@ void ARowRegular::Propagate_Json(FARowStruct Row)
 {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
+    TArray<int32> Combo1Is = { 0 };
+    TArray<int32> Combo2Is = { 4, 8, 12 };
+
     for (auto* AttachedActor : AttachedActors)
     {
         AFourCab_3R1CDU* Combo1 = Cast<AFourCab_3R1CDU>(AttachedActor);
-        if(Combo1 != nullptr) {
-            switch (Combo1->First_Cab_ID){
-                case 0:
-                    Combo1->Propagate_Json(
-                                           Row.cabinets.cabinet_0,
-                                           Row.cabinets.cabinet_1,
-                                           Row.cabinets.cabinet_2,
-                                           Row.cabinets.cabinet_3
-                                           );
-                    break;
-                default:
-                    break;
-            }
-            continue;
-        }
         AFourCab_1CDU3R* Combo2 = Cast<AFourCab_1CDU3R>(AttachedActor);
-        if(Combo2 != nullptr) {
-            switch (Combo2->First_Cab_ID){
-                case 4:
-                    Combo2->Propagate_Json(
-                                           Row.cabinets.cabinet_4,
-                                           Row.cabinets.cabinet_5,
-                                           Row.cabinets.cabinet_6,
-                                           Row.cabinets.cabinet_7
-                                           );
-                    break;
-                case 8:
-                    Combo2->Propagate_Json(
-                                           Row.cabinets.cabinet_8,
-                                           Row.cabinets.cabinet_9,
-                                           Row.cabinets.cabinet_10,
-                                           Row.cabinets.cabinet_11
-                                           );
-                    break;
-                case 12:
-                    Combo2->Propagate_Json(
-                                           Row.cabinets.cabinet_12,
-                                           Row.cabinets.cabinet_13,
-                                           Row.cabinets.cabinet_14,
-                                           Row.cabinets.cabinet_15
-                                           );
-                    break;
-                default:
-                    break;
-            }
-            continue;
+
+        if (Combo1 != nullptr && Combo1Is.Contains(Combo1->First_Cab_ID)) {
+            int32 ID = Combo1->First_Cab_ID;
+            Combo1->Propagate_Json(*Row.GetComputeRackCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetCDUCabinet(ID + 3));
+        } else if (Combo2 != nullptr && Combo2Is.Contains(Combo2->First_Cab_ID)) {
+            int32 ID = Combo2->First_Cab_ID;
+            Combo2->Propagate_Json(*Row.GetCDUCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetComputeRackCabinet(ID + 3));
         }
     }
 }

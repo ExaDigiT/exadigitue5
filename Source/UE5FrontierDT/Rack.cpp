@@ -25,71 +25,16 @@ void ARack::Tick(float DeltaTime)
 
 }
 
-void ARack::Propagate_Json(FAChassisStruct Chassis){
+void ARack::Propagate_Json(FACabinetStruct Cabinet) {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
+
     for (auto* AttachedActor : AttachedActors) {
         ATray* Tray = Cast<ATray>(AttachedActor);
         if (Tray != nullptr) {
-            FAChassiStruct* Chassi_Left=nullptr;
-            FAChassiStruct* Chassi_Right=nullptr;
-            switch(Tray->Chassi_ID_Left) {
-                case 0:
-                    Chassi_Left=&Chassis.chassis_0;
-                    break;
-                case 1:
-                    Chassi_Left=&Chassis.chassis_1;
-                    break;
-                case 2:
-                    Chassi_Left=&Chassis.chassis_2;
-                    break;
-                case 3:
-                    Chassi_Left=&Chassis.chassis_3;
-                    break;
-                case 4:
-                    Chassi_Left=&Chassis.chassis_4;
-                    break;
-                case 5:
-                    Chassi_Left=&Chassis.chassis_5;
-                    break;
-                case 6:
-                    Chassi_Left=&Chassis.chassis_6;
-                    break;
-                case 7:
-                    Chassi_Left=&Chassis.chassis_7;
-                    break;
-                default:
-                    break;
-            }
-            switch(Tray->Chassi_ID_Right) {
-                case 0:
-                    Chassi_Right=&Chassis.chassis_0;
-                    break;
-                case 1:
-                    Chassi_Right=&Chassis.chassis_1;
-                    break;
-                case 2:
-                    Chassi_Right=&Chassis.chassis_2;
-                    break;
-                case 3:
-                    Chassi_Right=&Chassis.chassis_3;
-                    break;
-                case 4:
-                    Chassi_Right=&Chassis.chassis_4;
-                    break;
-                case 5:
-                    Chassi_Right=&Chassis.chassis_5;
-                    break;
-                case 6:
-                    Chassi_Right=&Chassis.chassis_6;
-                    break;
-                case 7:
-                    Chassi_Right=&Chassis.chassis_7;
-                    break;
-                default:
-                    break;
-            }
-            Tray->Propagate_Json(*Chassi_Left,*Chassi_Right);
+            FAChassiStruct* Chassi_Left = Cabinet.GetChassi(Tray->Chassi_ID_Left);
+            FAChassiStruct* Chassi_Right = Cabinet.GetChassi(Tray->Chassi_ID_Right);
+            Tray->Propagate_Json(*Chassi_Left, *Chassi_Right);
         }
     }
 }
