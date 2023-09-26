@@ -22,7 +22,7 @@ FACabinetStruct* FARowStruct::GetCDUCabinet(int32 Index) {
     // TODO: Should we somehow check for the missing cabinets here?
     if (!cabinets.Contains(Index) && CDUCabinetIndexes.Contains(Index)) {
         cabinets.Add(Index, FACabinetStruct());
-        cabinets[Index].type = "CDU";
+        cabinets.Find(Index)->type = "CDU";
     }
     return cabinets.Find(Index);
 }
@@ -31,7 +31,7 @@ const TArray<int32> ComputeRackCabinetIndexes = { 0, 1, 2, 5, 6, 7, 9, 10, 11, 1
 FACabinetStruct* FARowStruct::GetComputeRackCabinet(int32 Index) {
     if (!cabinets.Contains(Index) && ComputeRackCabinetIndexes.Contains(Index)) {
         cabinets.Add(Index, FACabinetStruct());
-        cabinets[Index].type = "Compute Rack";
+        cabinets.Find(Index)->type = "Compute Rack";
     }
     return cabinets.Find(Index);
 }

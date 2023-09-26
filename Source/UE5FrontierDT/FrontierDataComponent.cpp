@@ -52,107 +52,56 @@ TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool
 }
 
 
-FARowStruct* GetRow(FAClusterStruct& Data, int32 Row) {
-	switch (Row) {
-		case 20: return Data.GetRow(0);
-		case 21: return Data.GetRow(1);
-		case 22: return Data.GetRow(2);
-		case 23: return Data.GetRow(3);
-		case 24: return Data.GetRow(4);
-		case 25: return Data.GetRow(5);
-		case 26: return Data.GetRow(6);
-		default: return nullptr;
-	}
+const TMap<int32, int32> CDUCabinetIndexes = {
+	// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+	{2,  3},
+	{3,  4},
+	{6,  8},
+	{9, 12},
+};
+
+const TMap<int32, int32> ComputeRackCabinetIndexes = {
+	{ 0,  0},
+	{ 1,  1},
+	{ 2,  2},
+	// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+	{ 3,  5},
+	{ 4,  6},
+	{ 5,  7},
+	// cabinet_8 is a CDU
+	{ 6,  9},
+	{ 7, 10},
+	{ 8, 11},
+	// cabinet_12 is a CDU
+	{ 9, 13},
+	{10, 14},
+	{11, 15},
+};
+
+
+bool IsValidCDUIndex(int32 Row, int32 Col) {
+	return (
+		20 <= Row && Row <= 26 &&
+		0 <= Col && Col <= 11 &&
+		CDUCabinetIndexes.Contains(Col)
+	);
 }
 
-
-FACabinetStruct* GetCDUCabinet(FAClusterStruct& Data, int32 Row, int32 Col) {
-	FARowStruct* RowStruct = GetRow(Data, Row);
-	if (RowStruct == nullptr) return nullptr;
-	switch (Col) {
-		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
-		case 2: return RowStruct->GetCDUCabinet(3);
-		case 3: return RowStruct->GetCDUCabinet(4);
-		case 6: return RowStruct->GetCDUCabinet(8);
-		case 9: return RowStruct->GetCDUCabinet(12);
-		default: return nullptr;
-	}
+bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+	return (
+		20 <= Row && Row <= 26 &&
+		0 <= Col && Col <= 11 &&
+		0 <= Chassis && Chassis <= 7 &&
+		0 <= Blade && Blade <= 7 &&
+		0 <= Node && Node <= 1
+	);
 }
-
-
-FACabinetStruct* GetComputeRackCabinet(FAClusterStruct& Data, int32 Row, int32 Col) {
-	FARowStruct* RowStruct = GetRow(Data, Row);
-	if (RowStruct == nullptr) return nullptr;
-	switch (Col) {
-		case 0: return RowStruct->GetComputeRackCabinet(0);
-		case 1: return RowStruct->GetComputeRackCabinet(1);
-		case 2: return RowStruct->GetComputeRackCabinet(2);
-			// cabinet_3, cabinet4 are CDUs and not part of xname numbering scheme
-		case 3: return RowStruct->GetComputeRackCabinet(5);
-		case 4: return RowStruct->GetComputeRackCabinet(6);
-		case 5: return RowStruct->GetComputeRackCabinet(7);
-			// cabinet_8 is a CDU
-		case 6: return RowStruct->GetComputeRackCabinet(9);
-		case 7: return RowStruct->GetComputeRackCabinet(10);
-		case 8: return RowStruct->GetComputeRackCabinet(11);
-			// cabinet_12 is a CDU
-		case 9: return RowStruct->GetComputeRackCabinet(13);
-		case 10: return RowStruct->GetComputeRackCabinet(14);
-		case 11: return RowStruct->GetComputeRackCabinet(15);
-		default: return nullptr;
-	}
-}
-
-
-FAChassiStruct* GetChassis(FAClusterStruct& Data, int32 Row, int32 Col, int32 Chassis) {
-	FACabinetStruct* CabinetStruct = GetComputeRackCabinet(Data, Row, Col);
-	if (CabinetStruct == nullptr) return nullptr;
-	switch (Chassis) {
-		case 0: return CabinetStruct->GetChassi(0);
-		case 1: return CabinetStruct->GetChassi(1);
-		case 2: return CabinetStruct->GetChassi(2);
-		case 3: return CabinetStruct->GetChassi(3);
-		case 4: return CabinetStruct->GetChassi(4);
-		case 5: return CabinetStruct->GetChassi(5);
-		case 6: return CabinetStruct->GetChassi(6);
-		case 7: return CabinetStruct->GetChassi(7);
-		default: return nullptr;
-	}
-}
-
-
-FABladeStruct* GetBlade(FAClusterStruct& Data, int32 Row, int32 Col, int32 Chassis, int32 Blade) {
-	FAChassiStruct* ChassisStruct = GetChassis(Data, Row, Col, Chassis);
-	if (ChassisStruct == nullptr) return nullptr;
-	switch (Blade) {
-		case 0: return ChassisStruct->GetBlade(0);
-		case 1: return ChassisStruct->GetBlade(1);
-		case 2: return ChassisStruct->GetBlade(2);
-		case 3: return ChassisStruct->GetBlade(3);
-		case 4: return ChassisStruct->GetBlade(4);
-		case 5: return ChassisStruct->GetBlade(5);
-		case 6: return ChassisStruct->GetBlade(6);
-		case 7: return ChassisStruct->GetBlade(7);
-		default: return nullptr;
-	}
-}
-
-
-FANodeStruct* GetNode(FAClusterStruct& Data, int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
-	FABladeStruct* BladeStruct = GetBlade(Data, Row, Col, Chassis, Blade);
-	if (BladeStruct == nullptr) return nullptr;
-	switch (Node) {
-		case 0: return BladeStruct->GetNode(0);
-		case 1: return BladeStruct->GetNode(1);
-		default: return nullptr;
-	}
-}
-
 
 void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	int64 FileTimestamp = Timestamp - (Timestamp % (15 * 60)); // floor timestamp to 15 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
 	FAClusterStruct RetData = FAClusterStruct();
+	Data = FAClusterStruct();
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("GetData %s"), *DataPath));
 
 	if (!cachedFiles.Contains(DataPath + "/cduts/" + FileName)) {
@@ -169,13 +118,13 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 
 	for (int32 i = 0; i < CDUTimestamps.Num(); i++) {
 		if (Timestamp == CDUTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
-			auto Cabinet = GetCDUCabinet(RetData, CDURows[i]->AsNumber(), CDUCols[i]->AsNumber());
-			if (Cabinet == nullptr) {
+			int32 RowI = CDURows[i]->AsNumber(), ColI = CDUCols[i]->AsNumber();
+			if (!IsValidCDUIndex(RowI, ColI)) {
 				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %f %f"), CDURows[i]->AsNumber(), CDUCols[i]->AsNumber());
+				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d"), RowI, ColI);
 				return;
 			};
-			Cabinet->type = "CDU";
+			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
 			Cabinet->power = CDUPowers[i]->AsNumber();
 		}
 	}
@@ -194,18 +143,17 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 
 	for (int32 i = 0; i < ChassisTimestamps.Num(); i++) {
 		if (Timestamp == ChassisTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
-			auto Cabinet = GetComputeRackCabinet(RetData, ChassisRows[i]->AsNumber(), ChassisCols[i]->AsNumber());
-			auto Chassis = GetChassis(RetData, ChassisRows[i]->AsNumber(), ChassisCols[i]->AsNumber(), ChassisChassis[i]->AsNumber());
-			if (Chassis == nullptr) { // if chassis is valid, we know Cabinet is valid too
+			int32 RowI = ChassisRows[i]->AsNumber(), ColI = ChassisCols[i]->AsNumber(), ChassiI = ChassisChassis[i]->AsNumber();
+			if (!IsValidComputeIndex(RowI, ColI, ChassiI, 0, 0)) {
 				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %f %f %f"), ChassisRows[i]->AsNumber(), ChassisCols[i]->AsNumber(), ChassisChassis[i]->AsNumber());
+				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d"), RowI, ColI, ChassiI);
 				return;
-			}
-			Cabinet->type = "Compute Rack";
-			Chassis->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
-			Chassis->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
-			Chassis->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
-			Chassis->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
+			};
+			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+			Chassi->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
+			Chassi->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
+			Chassi->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
+			Chassi->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
 		}
 	}
 
@@ -226,14 +174,14 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 
 	 for (int32 i = 0; i < NodeTimestamps.Num(); i++) {
 	 	if (Timestamp == NodeTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
-	 		auto Cabinet = GetComputeRackCabinet(RetData, NodeRows[i]->AsNumber(), NodeCols[i]->AsNumber());
-			auto Node = GetNode(RetData, NodeRows[i]->AsNumber(), NodeCols[i]->AsNumber(), NodeChassis[i]->AsNumber(), NodeBlades[i]->AsNumber(), NodeNodes[i]->AsNumber());
-	 		if (Node == nullptr) {
+			int32 RowI = NodeRows[i]->AsNumber(), ColI = NodeCols[i]->AsNumber(), ChassiI = NodeChassis[i]->AsNumber(), BladeI = NodeBlades[i]->AsNumber(), NodeI = NodeNodes[i]->AsNumber();
+			if (!IsValidComputeIndex(RowI, ColI, ChassiI, BladeI, NodeI)) {
 				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %f %f %f %f %f"), NodeRows[i]->AsNumber(), NodeCols[i]->AsNumber(), NodeChassis[i]->AsNumber(), NodeBlades[i]->AsNumber(), NodeNodes[i]->AsNumber());
+				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
 				return;
-			}
-	 		Cabinet->type = "Compute Rack";
+			};
+			
+			auto Node = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
 			Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
 			Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
 			Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();
