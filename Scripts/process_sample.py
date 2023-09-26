@@ -61,8 +61,8 @@ def process_sample(sample_path: Path, output: Path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("input", type=Path)
-    parser.add_argument("output", type=Path, nargs='?', default="./sample")
+    parser.add_argument("--input", type=Path, default="./SampleData/FrontierSample1Hr")
+    parser.add_argument("--output", type=Path, default="./SampleData/FrontierSample1HrJson")
     args = parser.parse_args()
     
     process_sample(args.input, args.output)

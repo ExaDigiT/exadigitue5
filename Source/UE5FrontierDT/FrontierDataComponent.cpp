@@ -100,9 +100,10 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
+
 	FAClusterStruct RetData = FAClusterStruct();
 	Data = FAClusterStruct();
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("GetData %s"), *DataPath));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("GetData %s/*/%s"), *DataPath, *FileName));
 
 	if (!cachedFiles.Contains(DataPath + "/cduts/" + FileName)) {
 		cachedFiles.Empty(); // clear the cache
@@ -126,6 +127,7 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 			};
 			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
 			Cabinet->power = CDUPowers[i]->AsNumber();
+			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Power %f"), Cabinet->power));
 		}
 	}
 
@@ -191,4 +193,5 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 
 	bOutSuccess = true;
 	Data = RetData;
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Done")));
 }
