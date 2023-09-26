@@ -98,7 +98,7 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 }
 
 void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
-	int64 FileTimestamp = Timestamp - (Timestamp % (15 * 60)); // floor timestamp to 15 minutes
+	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
 	FAClusterStruct RetData = FAClusterStruct();
 	Data = FAClusterStruct();

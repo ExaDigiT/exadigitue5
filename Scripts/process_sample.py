@@ -14,7 +14,7 @@ def process_sample(sample_path: Path, output: Path):
 
     def write_sample(df: pd.DataFrame, output: Path):
         output.mkdir(parents=True)
-        df['part'] = df['timestamp'].dt.floor('15min').dt.strftime('%Y%m%dT%H%M%S')
+        df['part'] = df['timestamp'].dt.floor('5min').dt.strftime('%Y%m%dT%H%M%S')
         df['timestamp'] = df['timestamp'].astype('datetime64[s, UTC]').astype('int64')
         for key, part_df in df.groupby("part"):
             part_df = part_df \
