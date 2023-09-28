@@ -48,6 +48,7 @@ TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool
 			return nullptr;
 		}
 	}
+	bOutSuccess = true;
 	return *cachedFiles.Find(FilePath);
 }
 
