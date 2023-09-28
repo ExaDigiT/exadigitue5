@@ -27,25 +27,13 @@ void ABlade::Tick(float DeltaTime)
 
 void ABlade::Propagate_Json(FABladeStruct Blade)
 {
-    // Color the Blade
-    
-    // Propagate to Children
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     for (auto* AttachedActor : AttachedActors)
     {
         AComputeNode* Node = Cast<AComputeNode>(AttachedActor);
-        if(Node != nullptr) {
-            switch (Node->Node_ID){
-                case 0:
-                    Node->Propagate_Json(Blade.nodes.node_0);
-                    break;
-                case 1:
-                    Node->Propagate_Json(Blade.nodes.node_1);
-                default:
-                    break;
-            }
-            continue;
+        if (Node != nullptr) {
+            Node->Propagate_Json(*Blade.GetNode(Node->Node_ID));
         }
     }
 }

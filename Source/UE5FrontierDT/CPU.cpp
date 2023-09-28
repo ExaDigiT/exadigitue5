@@ -27,7 +27,7 @@ void ACPU::Tick(float DeltaTime)
 
 void ACPU::Propagate_Json(FACPUStruct CPU)
 {
-    double power_max = 120.0;// Rectifier->power_max;
+    double power_max = 120.0; // Rectifier->power_max;
     double percentage = CPU.power / power_max;
     Update_Color_by_Power(percentage);
 }

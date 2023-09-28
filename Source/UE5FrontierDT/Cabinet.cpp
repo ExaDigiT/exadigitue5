@@ -31,7 +31,7 @@ void ACabinet::Propagate_Json(FACabinetStruct Cabinet){
     for (auto* AttachedActor : AttachedActors) {
         ARack* Rack = Cast<ARack>(AttachedActor);
         if (Rack != nullptr) {
-            Rack->Propagate_Json(Cabinet.chassis);
+            Rack->Propagate_Json(Cabinet);
         }
         /*
         ACableTray* CableTray = Cast<ACableTray>(AttachedActor);

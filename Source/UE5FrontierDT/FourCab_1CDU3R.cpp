@@ -32,8 +32,10 @@ void AFourCab_1CDU3R::Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0,
     for (auto* AttachedActor : AttachedActors)
     {
         ACabinet* RackCab = Cast<ACabinet>(AttachedActor);
-        if(RackCab != nullptr) {
-            switch (RackCab->Cabinet_ID%4){
+        ACDU* CDUCab = Cast<ACDU>(AttachedActor);
+
+        if (RackCab != nullptr) {
+            switch (RackCab->Cabinet_ID % 4){
                 case 1:
                     RackCab->Propagate_Json(Rack0);
                     break;
@@ -47,18 +49,14 @@ void AFourCab_1CDU3R::Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0,
                 default:
                     break;
             }
-            continue;
-        }
-        ACDU* CDUCab = Cast<ACDU>(AttachedActor);
-        if(CDUCab != nullptr) {
-            switch (CDUCab->Cabinet_ID%4){
+        } else if (CDUCab != nullptr) {
+            switch (CDUCab->Cabinet_ID % 4){
                 case 0:
                     CDUCab->Propagate_Json(CDU);
                     break;
                 default:
                     break;
             }
-            continue;
         }
     }
 }

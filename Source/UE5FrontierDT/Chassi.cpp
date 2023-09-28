@@ -33,63 +33,12 @@ void AChassi::Propagate_Json(FAChassiStruct Chassi){
     for (auto* AttachedActor : AttachedActors)
     {
         APSU* Rectifier = Cast<APSU>(AttachedActor);
-        if(Rectifier != nullptr) {
-            switch (Rectifier->Rectifier_ID){
-                case 0:
-                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_0);
-                    break;
-                case 1:
-                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_1);
-                    break;
-                case 2:
-                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_2);
-                    break;
-                case 3:
-                    Rectifier->Propagate_Json(Chassi.rectifiers.rectifier_3);
-                    break;
-                default:
-                    break;
-                    
-            }
-            //We matched Rectifier != nullptr, therefore, the rectifier was selected and propagated,
-            continue;  // Continue the for loop with next attached actor!
-        }
-        
         ABlade* Blade = Cast<ABlade>(AttachedActor);
-        if(Blade != nullptr) {
-            switch (Blade->Blade_ID){
-                case 0:
-                    Blade->Propagate_Json(Chassi.blades.blade_0);
-                    break;
-                case 1:
-                    Blade->Propagate_Json(Chassi.blades.blade_1);
-                    break;
-                case 2:
-                    Blade->Propagate_Json(Chassi.blades.blade_2);
-                    break;
-                case 3:
-                    Blade->Propagate_Json(Chassi.blades.blade_3);
-                    break;
-                case 4:
-                    Blade->Propagate_Json(Chassi.blades.blade_4);
-                    break;
-                case 5:
-                    Blade->Propagate_Json(Chassi.blades.blade_5);
-                    break;
-                case 6:
-                    Blade->Propagate_Json(Chassi.blades.blade_6);
-                    break;
-                case 7:
-                    Blade->Propagate_Json(Chassi.blades.blade_7);
-                    break;
-                default:
-                    break;
-                        
-                }
-                //We matched Rectifier != nullptr, therefore, the rectifier was selected and propagated,
-                continue;  // Continue the for loop with next attached actor!
-            }
-        // Continue here with additional casts
+
+        if (Rectifier != nullptr) {
+            Rectifier->Propagate_Json(*Chassi.GetRectifier(Rectifier->Rectifier_ID));
+        } else if (Blade != nullptr) {
+            Blade->Propagate_Json(*Chassi.GetBlade(Blade->Blade_ID));
+        }
     }
-    
 }

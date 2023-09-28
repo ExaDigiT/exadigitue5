@@ -29,54 +29,21 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
 {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
+    TArray<int32> RowRegularIs = { 0, 1, 2, 4, 5 };
+
     for (auto* AttachedActor : AttachedActors)
     {
         ARowRegular* RowR = Cast<ARowRegular>(AttachedActor);
-        if(RowR != nullptr) {
-            switch (RowR->Row_ID){
-                case 0:
-                    RowR->Propagate_Json(Cluster.rows.row_0);
-                    break;
-                case 1:
-                    RowR->Propagate_Json(Cluster.rows.row_1);
-                    break;
-                case 2:
-                    RowR->Propagate_Json(Cluster.rows.row_2);
-                    break;
-                // case 3: IRRegalar
-                case 4:
-                    RowR->Propagate_Json(Cluster.rows.row_4);
-                    break;
-                case 5:
-                    RowR->Propagate_Json(Cluster.rows.row_5);
-                    break;
-                // case 6: IRRegular
-                default:
-                    break;
-            }
-            continue;
-        }
         ARow_IrregularFour* RowIR4 = Cast<ARow_IrregularFour>(AttachedActor);
-        if(RowIR4 != nullptr) {
-            switch (RowIR4->Row_ID){
-                case 3:
-                    RowIR4->Propagate_Json(Cluster.rows.row_3);
-                    break;
-                default:
-                    break;
-            }
-            continue;
-        }
         ARow_IrregularSeven* RowIR7 = Cast<ARow_IrregularSeven>(AttachedActor);
-        if(RowIR7 != nullptr) {
-            switch (RowIR7->Row_ID){
-                case 6:
-                    RowIR7->Propagate_Json(Cluster.rows.row_6);
-                    break;
-                default:
-                    break;
-            }
-            continue;
+
+
+        if (RowR != nullptr && RowRegularIs.Contains(RowR->Row_ID)) {
+            RowR->Propagate_Json(*Cluster.GetRow(RowR->Row_ID));
+        } else if (RowIR4 != nullptr && RowIR4->Row_ID == 3) {
+            RowIR4->Propagate_Json(*Cluster.GetRow(RowIR4->Row_ID));
+        } else if (RowIR7 != nullptr && RowIR7->Row_ID == 6) {
+            RowIR7->Propagate_Json(*Cluster.GetRow(RowIR7->Row_ID));
         }
     }
 }
