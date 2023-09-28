@@ -101,14 +101,16 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
+	FString PrettyTimestamp = FDateTime::FromUnixTimestamp(Timestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
 
 	FAClusterStruct RetData = FAClusterStruct();
 	Data = FAClusterStruct();
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("GetData %s/*/%s"), *DataPath, *FileName));
 
 	if (!cachedFiles.Contains(DataPath + "/cduts/" + FileName)) {
 		cachedFiles.Empty(); // clear the cache
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading data files %s/*/%s"), *DataPath, *FileName));
 	}
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading timestamp %s"), *PrettyTimestamp));
 
 	TSharedPtr<FJsonObject> CDUData = ReadFile(DataPath + "/cduts/" + FileName, bOutSuccess, OutInfoMessage);
 	if (!bOutSuccess) return;
