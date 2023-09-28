@@ -127,7 +127,6 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 			};
 			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
 			Cabinet->power = CDUPowers[i]->AsNumber();
-			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Power %f"), Cabinet->power));
 		}
 	}
 
@@ -193,5 +192,4 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 
 	bOutSuccess = true;
 	Data = RetData;
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Done")));
 }
