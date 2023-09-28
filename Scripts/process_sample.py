@@ -1,6 +1,8 @@
 """
 Select subset of rows from the Frontier componentlevel data sample and export to CSV.
 Later, we'll want to get rid of this and read from the Obsidian database directly.
+
+You'll need pandas==2.1.0 and pyarrow==13.0.0 for the script to work.
 """
 
 import argparse
