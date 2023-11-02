@@ -147,7 +147,12 @@ namespace MicrosoftOpenXR
 		AnchorCreateDesc.time = DisplayTime;
 
 		XrSpatialAnchorMSFT AnchorId = {};
-		result = xrCreateSpatialAnchorMSFT(InSession, &AnchorCreateDesc, &AnchorId);
+		if (AnchorCreateDesc.space == NULL) {
+			result = XR_ERROR_CREATE_SPATIAL_ANCHOR_FAILED_MSFT;
+		}
+		else {
+			result = xrCreateSpatialAnchorMSFT(InSession, &AnchorCreateDesc, &AnchorId);
+		}
 
 		if (XR_FAILED(result))
 		{
