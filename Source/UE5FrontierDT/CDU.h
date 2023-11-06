@@ -26,13 +26,17 @@ protected:
     UFUNCTION(BlueprintImplementableEvent)
     void Update_Color_by_Power(double Percentage);
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void Update_TextRender(double Value, const FString & Unit);
+
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FACabinetStruct CDU);
-    
+
     UPROPERTY(BlueprintReadWrite)
     int32 Cabinet_ID=0;
     

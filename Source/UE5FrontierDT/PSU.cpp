@@ -65,4 +65,5 @@ void APSU::Propagate_Json(FARectifierStruct Rectifier){
     double percentage = Rectifier.power / power_max;
     /** Please add a function description */
     Update_Color_According_to_Power(percentage);
+    Update_TextRender(Rectifier.power, "W");
 }

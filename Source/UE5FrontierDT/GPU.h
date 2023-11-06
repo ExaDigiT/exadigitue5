@@ -32,6 +32,9 @@ public:
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FAGPUStruct GPU);
     
+    UFUNCTION(BlueprintImplementableEvent)
+    void Update_TextRender(double Value, const FString& Unit);
+
     UPROPERTY(BlueprintReadWrite)
     int32 GPU_ID=0;
     

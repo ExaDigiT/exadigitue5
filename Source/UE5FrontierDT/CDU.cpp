@@ -35,4 +35,5 @@ void ACDU::Propagate_Json(FACabinetStruct CDU)
     double power_max = 12000.0;
     double percentage = CDU.power / power_max;
     Update_Color_by_Power(percentage);
+	Update_TextRender(CDU.power, "W");
 }

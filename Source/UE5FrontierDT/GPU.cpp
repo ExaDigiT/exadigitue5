@@ -30,4 +30,5 @@ void AGPU::Propagate_Json(FAGPUStruct GPU)
     double power_max = 480.0;
     double percentage = GPU.power / power_max;
     Update_Color_by_Power(percentage);
+	Update_TextRender(GPU.power, "W");
 }

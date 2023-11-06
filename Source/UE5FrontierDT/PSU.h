@@ -39,6 +39,9 @@ public:
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FARectifierStruct Rectifier);
 
+    UFUNCTION(BlueprintImplementableEvent)
+    void Update_TextRender(double Value, const FString& Unit);
+
     UPROPERTY(BlueprintReadWrite)
     int32 Rectifier_ID = 0;
 
