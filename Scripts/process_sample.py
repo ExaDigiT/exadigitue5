@@ -42,11 +42,11 @@ def generate_curve(lower_bound, upper_bound, length, scale = 1, smoothness = 10)
 
 def xname_from_pos(row, col, chassis = None, blade = None, node = None):
     if chassis == None and blade == None and node == None: # CDU
-        return f"x2{row}{col:02}c1"
+        return f"x{row}{col:02}c1"
     elif blade == None and node == None: # Chassis
-        return f"x2{row}{col:02}c{chassis}"
+        return f"x{row}{col:02}c{chassis}"
     else:
-        return f"x2{row}{col:02}c{chassis}s{blade}b{node}"
+        return f"x{row}{col:02}c{chassis}s{blade}b{node}"
 
 
 def cartesian_product(*arrays) -> pd.DataFrame:
