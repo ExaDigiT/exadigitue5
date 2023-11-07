@@ -199,8 +199,8 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=["real", "generate"])
     parser.add_argument("--input", type=Path, default="./SampleData/FrontierSample1Hr")
     parser.add_argument("--output", type=Path, default="./SampleData/FrontierSample1HrJson")
-    parser.add_argument("--start", type=datetime.fromisoformat, default="2023-09-11T00:00:00Z")
-    parser.add_argument("--end", type=datetime.fromisoformat, default="2023-09-11T01:00:00Z")
+    parser.add_argument("--start", type=datetime.fromisoformat, default="2023-09-11T00:00:00+00:00")
+    parser.add_argument("--end", type=datetime.fromisoformat, default="2023-09-11T01:00:00+00:00")
     args = parser.parse_args()
 
     if args.mode == "real":
