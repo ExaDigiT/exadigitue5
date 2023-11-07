@@ -78,7 +78,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
     interval = timedelta(seconds=15)
     l = int((end - start) / interval)
     timestamps = list(date_range(start, end, step = interval))
-    rows = list(range(0, 6 + 1))
+    rows = list(range(20, 26 + 1)) # 20 because I included the cluster id in the row
     cols = list(range(0, 11 + 1))
     chassis = list(range(0, 7 + 1))
     blades = [0, 1]
