@@ -1,5 +1,6 @@
 """
 Select subset of rows from the Frontier componentlevel data sample and export to CSV.
+Or, you can generate a dummy sample dataset.
 Later, we'll want to get rid of this and read from the Obsidian database directly.
 
 You'll need pandas==2.1.0 and pyarrow==13.0.0 for the script to work.
@@ -99,6 +100,20 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
         df['xname'] = df.apply(apply_hostname, axis="columns")
         df = df[~df['xname'].str.startswith(tuple(missing_cabinets))]
         return df
+    
+    def noise(df: pd.DataFrame, missing_frac = 0.05, null_frac = 0.05):
+        # Remove some random rows
+        df = df.drop(df.sample(frac=missing_frac, axis="rows").index, axis='rows')
+        df = df.convert_dtypes() # Use nullable dtypes
+        
+        # Null some more rows
+        required_cols = {'timestamp', 'xname', 'row', 'col', 'chassis', 'blade', 'node'}
+        cols = [c for c in df.columns if c not in required_cols]
+        for col in cols:
+            random_sample = df.sample(frac=null_frac, axis="rows")
+            df.loc[random_sample.index, col] = pd.NA
+
+        return df
 
     # CDUs
     cdu_df = create_components_df(timestamp = timestamps, row = rows, col = cols)
@@ -106,6 +121,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
     for xname in cdu_df['xname'].unique():
         selection = cdu_df['xname'] == xname
         cdu_df.loc[selection, 'power'] = generate_curve(700, 9500, l, scale=10)
+    cdu_df = noise(cdu_df)
     
     # Chassis
     chassis_df = create_components_df(timestamp = timestamps, row = rows, col = cols, chassis = chassis)
@@ -115,6 +131,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
         selection = chassis_df['xname'] == xname
         for col in rectifier_powers:
             chassis_df.loc[selection, col] = generate_curve(700, 8000, l, scale=10)
+    chassis_df = noise(chassis_df)
 
     # Nodes
     node_df = create_components_df(timestamp = timestamps, row = rows, col = cols, chassis = chassis, blade = blades, node = nodes)
@@ -127,6 +144,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
 
     node_df['allocation_id'] = np.random.randint(100_000, 999_999_999)
     node_df['allocation_id'] = node_df['allocation_id'].astype('str')
+    node_df = noise(node_df)
 
     return {
         'cduts': cdu_df,
