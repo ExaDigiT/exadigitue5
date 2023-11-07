@@ -80,6 +80,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
     timestamps = list(date_range(start, end, step = interval))
     rows = list(range(20, 26 + 1)) # 20 because I included the cluster id in the row
     cols = list(range(0, 11 + 1))
+    cdu_cols = [2, 3, 6, 9]
     chassis = list(range(0, 7 + 1))
     blades = [0, 1]
     nodes = [0, 1]
@@ -114,7 +115,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
         return df
 
     # CDUs
-    cdu_df = create_components_df(timestamp = timestamps, row = rows, col = cols)
+    cdu_df = create_components_df(timestamp = timestamps, row = rows, col = cdu_cols)
     cdu_df['power'] = 0.0
     for xname in cdu_df['xname'].unique():
         selection = cdu_df['xname'] == xname
