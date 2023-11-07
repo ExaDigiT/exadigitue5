@@ -6,19 +6,17 @@ Later, we'll want to get rid of this and read from the Obsidian database directl
 You'll need pandas==2.1.0 and pyarrow==13.0.0 for the script to work.
 """
 from typing import TypeVar
-from collections.abc import Iterable
 import argparse
 from pathlib import Path
 from datetime import datetime, date, timedelta
 import pandas as pd
 import json, random
 
-import matplotlib.pyplot as pl
 import numpy as np
 
 
 DateType = TypeVar("DateType", date, datetime)
-def date_range(start: DateType, end: DateType, step = timedelta(days=1)) -> Iterable[DateType]:
+def date_range(start: DateType, end: DateType, step = timedelta(days=1)):
     window_start = start
     while window_start < end:
         yield window_start
