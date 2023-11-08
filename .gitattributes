@@ -12,6 +12,4 @@
 *.jpg filter=lfs diff=lfs merge=lfs -text
 # Anything in `/RawContent` dir.
 RawContent/**/* filter=lfs diff=lfs merge=lfs -text
-# Anything in `/SampleData` dir.
-SampleData/**/* filter=lfs diff=lfs merge=lfs -text
 *.fmu filter=lfs diff=lfs merge=lfs -text
