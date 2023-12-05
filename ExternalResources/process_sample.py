@@ -82,7 +82,7 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
     cols = list(range(0, 11 + 1))
     cdu_cols = [2, 3, 6, 9]
     chassis = list(range(0, 7 + 1))
-    blades = [0, 1]
+    blades = list(range(0, 7 + 1))
     nodes = [0, 1]
     missing_cabinets = {
         'x2305',
