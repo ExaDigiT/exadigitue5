@@ -1,0 +1,3 @@
+[submodule "Plugins/UEFMI"]
+	path = Plugins/UEFMI
+	url = https://github.com/ORNL-Modelica/UnrealEngine-FMIPlugin.git
