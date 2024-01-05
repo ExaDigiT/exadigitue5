@@ -10,7 +10,7 @@
 #include "DIMM.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ADIMM : public AActor
+class EXADIGITUE5_API ADIMM : public AActor
 {
 	GENERATED_BODY()
 	

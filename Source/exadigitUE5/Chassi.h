@@ -6,33 +6,36 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "FourCab_1CDU1R2X.h"
-#include "FourCab_1CDU3R.h"
-#include "FourCab_1X2R1CDU.h"
+#include "PSU.h"
+#include "Blade.h"
 
-#include "Row_IrregularSeven.generated.h"
+
+#include "Chassi.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ARow_IrregularSeven : public AActor
+class EXADIGITUE5_API AChassi : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ARow_IrregularSeven();
+	AChassi();
 
 protected:
-	// Called when the game starts or when spawned
+	
+    // Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
+    
+    
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-    UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FARowStruct Row);
     
+    /** Please add a function description */
+    UFUNCTION(BlueprintCallable)
+    void Propagate_Json(FAChassiStruct Chassi);
+
     UPROPERTY(BlueprintReadWrite)
-    int32 Row_ID = 0;
+    int32 Chassi_ID=0;
     
 };

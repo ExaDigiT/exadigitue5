@@ -6,20 +6,19 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "FourCab_3R1CDU.h"
-#include "FourCab_1CDU3R.h"
-#include "FourCab_1CDU2R1X.h"
+#include "Cabinet.h"
+#include "CDU.h"
 
-#include "Row_IrregularFour.generated.h"
+#include "FourCab_1CDU3R.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ARow_IrregularFour : public AActor
+class EXADIGITUE5_API AFourCab_1CDU3R : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ARow_IrregularFour();
+	AFourCab_1CDU3R();
 
 protected:
 	// Called when the game starts or when spawned
@@ -28,11 +27,11 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
+    
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FARowStruct Row);
+    void Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0, FACabinetStruct Rack1, FACabinetStruct Rack2);
     
     UPROPERTY(BlueprintReadWrite)
-    int32 Row_ID = 0;
+    int32 First_Cab_ID=0;
     
 };

@@ -6,32 +6,36 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "Rack.h"
 
-#include "Cabinet.generated.h"
+#include "GPU.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ACabinet : public AActor
+class EXADIGITUE5_API AGPU : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ACabinet();
+	AGPU();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+    
+    UFUNCTION(BlueprintImplementableEvent)
+    void Update_Color_by_Power(double Percentage);
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-    
-    /** Please add a function description */
+
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FACabinetStruct Cabinet);
+    void Propagate_Json(FAGPUStruct GPU);
+    
+    UFUNCTION(BlueprintImplementableEvent)
+    void Update_TextRender(double Value, const FString& Unit);
 
     UPROPERTY(BlueprintReadWrite)
-    int32 Cabinet_ID=0;
+    int32 GPU_ID=0;
     
 };

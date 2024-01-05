@@ -6,36 +6,32 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "PSU.h"
-#include "Blade.h"
+#include "Rack.h"
 
-
-#include "Chassi.generated.h"
+#include "Cabinet.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API AChassi : public AActor
+class EXADIGITUE5_API ACabinet : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AChassi();
+	ACabinet();
 
 protected:
-	
-    // Called when the game starts or when spawned
+	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-    
-    
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
     
     /** Please add a function description */
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FAChassiStruct Chassi);
+    void Propagate_Json(FACabinetStruct Cabinet);
 
     UPROPERTY(BlueprintReadWrite)
-    int32 Chassi_ID=0;
+    int32 Cabinet_ID=0;
     
 };

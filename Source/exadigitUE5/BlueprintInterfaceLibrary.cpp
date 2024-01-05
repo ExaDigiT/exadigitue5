@@ -85,7 +85,7 @@ FADIMMStruct* FANodeStruct::GetDIMM(int32 Index) {
     return dimms.Find(Index);
 }
 
-FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary::ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage){
+FString EXADIGITUE5_API UBlueprintInterfaceLibrary::ReadStringFromFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage){
     if ( !FPlatformFileManager::Get().GetPlatformFile().FileExists(*FilePath))
     {
         bOutSuccess=false;
@@ -104,7 +104,7 @@ FString UE5FRONTIERDT_API UBlueprintInterfaceLibrary::ReadStringFromFile(FString
     return RetString;
 }
 
-TSharedPtr<FJsonObject> UE5FRONTIERDT_API UBlueprintInterfaceLibrary::ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage){
+TSharedPtr<FJsonObject> EXADIGITUE5_API UBlueprintInterfaceLibrary::ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage){
     FString JsonString = UBlueprintInterfaceLibrary::ReadStringFromFile(JsonFilePath, bOutSuccess, OutInfoMessage);
     if(!bOutSuccess){
         return nullptr;

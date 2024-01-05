@@ -4,20 +4,26 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Templates/UniquePtr.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "ComputeNode.h"
+#include "RowRegular.h"
+#include "Row_IrregularFour.h"
+#include "Row_IrregularSeven.h"
 
-#include "Blade.generated.h"
+
+
+
+#include "Frontier.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ABlade : public AActor
+class EXADIGITUE5_API AFrontier : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ABlade();
+	AFrontier();
 
 protected:
 	// Called when the game starts or when spawned
@@ -28,9 +34,10 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FABladeStruct Blade);
+    void Propagate_Json(FAClusterStruct Cluster);
     
-    UPROPERTY(BlueprintReadWrite)
-    int32 Blade_ID=0;
+    //UPROPERTY(BlueprintReadWrite)
+    //Unused?
+    //TUniquePtr<FAClusterStruct> TelemetryData = MakeUnique<FAClusterStruct>();
     
 };

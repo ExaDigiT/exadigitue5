@@ -7,37 +7,31 @@
 
 #include "BlueprintInterfaceLibrary.h"
 #include "Cabinet.h"
+#include "CDU.h"
 
-#include "CDU.generated.h"
+#include "FourCab_1CDU2R1X.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ACDU : public AActor
+class EXADIGITUE5_API AFourCab_1CDU2R1X : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ACDU();
+	AFourCab_1CDU2R1X();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-    
-    UFUNCTION(BlueprintImplementableEvent)
-    void Update_Color_by_Power(double Percentage);
-
-	UFUNCTION(BlueprintImplementableEvent)
-	void Update_TextRender(double Value, const FString & Unit);
-
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FACabinetStruct CDU);
-
+    void Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0, FACabinetStruct Rack1, FACabinetStruct Empty);
+    
     UPROPERTY(BlueprintReadWrite)
-    int32 Cabinet_ID=0;
+    int32 First_Cab_ID=0;
     
 };

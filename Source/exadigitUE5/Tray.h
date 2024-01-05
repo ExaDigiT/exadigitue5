@@ -6,20 +6,18 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "CPU.h"
-#include "GPU.h"
-#include "DIMM.h"
+#include "Chassi.h"
 
-#include "ComputeNode.generated.h"
+#include "Tray.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API AComputeNode : public AActor
+class EXADIGITUE5_API ATray : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AComputeNode();
+	ATray();
 
 protected:
 	// Called when the game starts or when spawned
@@ -29,10 +27,13 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+    /** Please add a function description */
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FANodeStruct Node);
-    
+    void Propagate_Json(FAChassiStruct Chassi_Left, FAChassiStruct Chassi_Right);
+
     UPROPERTY(BlueprintReadWrite)
-    int32 Node_ID=0;
+    int32 Chassi_ID_Left = 0;
+    UPROPERTY(BlueprintReadWrite)
+    int32 Chassi_ID_Right = 0;
     
 };

@@ -4,40 +4,35 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Templates/UniquePtr.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "RowRegular.h"
-#include "Row_IrregularFour.h"
-#include "Row_IrregularSeven.h"
 
-
-
-
-#include "Frontier.generated.h"
+#include "CPU.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API AFrontier : public AActor
+class EXADIGITUE5_API ACPU : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AFrontier();
+	ACPU();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+    
+    UFUNCTION(BlueprintImplementableEvent)
+    void Update_Color_by_Power(double Percentage);
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FAClusterStruct Cluster);
+    void Propagate_Json(FACPUStruct CPU);    
     
-    //UPROPERTY(BlueprintReadWrite)
-    //Unused?
-    //TUniquePtr<FAClusterStruct> TelemetryData = MakeUnique<FAClusterStruct>();
+    UPROPERTY(BlueprintReadWrite)
+    int32 CPU_ID=0;
     
 };
