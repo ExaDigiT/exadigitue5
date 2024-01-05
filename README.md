@@ -25,21 +25,22 @@ To setup the sample data run `Scripts/process_sample.py` (you may need to pip in
 
 
 ## Comments:
+
 Setup as recommended for git projects using lfs
-with configured .gitignore and .gitattributes
+with configured .gitignore and .gitattributes files.
 
 ## Authors:
-Many thanks to the contributors of exadigitUE5.
-The full list of contributors and organizations involved are found in CONTRIBUTORS.txt.
-The initial project for exadigitUE5 was created by Matthias Matierth, (maiterthm@ornl.gov).
+
+Many thanks to the contributors of exadigitUE5.  
+The full list of contributors and organizations involved are found in CONTRIBUTORS.txt.  
+The initial project for exadigitUE5 was created by Matthias Matierth, (maiterthm@ornl.gov).  
 
 ## License:
 
-exadigitUE5 is distributed under the terms of both the MIT license and the Apache License (Version 2.0).
-Users may choose either license, at their option.
+exadigitUE5 is distributed under the terms of both the MIT license and the Apache License (Version 2.0).  
+Users may choose either license, at their option.  
 
-All new contributions must be made under both the MIT and Apache-2.0 licenses.
+All new contributions must be made under both the MIT and Apache-2.0 licenses.  
+See LICENSE-MIT, LICENSE-APACHE, COPYRIGHT, NOTICE, and CONTRIBUTORS.txt for details.  
 
-See LICENSE-MIT, LICENSE-APACHE, COPYRIGHT, NOTICE, and CONTRIBUTORS.txt for details.
-
-SPDX-License-Identifier: (Apache-2.0 OR MIT)
+SPDX-License-Identifier: (Apache-2.0 OR MIT)  
