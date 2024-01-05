@@ -1,12 +1,12 @@
-# ExaDigiT-UE5
-## Exascale Digital Twin - UE5 
-Short EDT-UE5
+# exadigitUE5
 
-## Project Description
-
-This is the Digital Twin Project for Frontier, Lumi and other CrayEx Supercomputers in Unreal Engine 5.
-
-Further description to be added.
+## Unreal Engine Exascale Digital Twin - Project Description
+This project provides the basis for ORNL's exascale digital twin.
+The main functionality is a Desktop or Microsoft Hololens2 based visualization
+which ingests data from telemetry and simulations developed for the wider
+ExaDigiT project at ORNL, as well as for the LUMI system at CSC and other
+CrayEX Supercomputers using Unreal Engine 5.
+For the overarching project, see ExaDigiT at https://code.ornl.gov/whb/exadigit.
 
 ## Setup:
 ```
@@ -28,6 +28,17 @@ Setup as recommended for git projects using lfs
 with configured .gitignore and .gitattributes
 
 ## Authors:
-- Matthias Matierth (maiterthm@ornl.gov)
-- Jesse Hines (hinesjr@ornl.gov)
-- Scott Greenwood (greenwoodms@ornl.gov)
+Many thanks to the contributors of exadigitUE5.
+The full list of contributors and organizations involved are found in CONTRIBUTORS.txt.
+The initial project for exadigitUE5 was created by Matthias Matierth, (maiterthm@ornl.gov).
+
+## License:
+
+exadigitUE5 is distributed under the terms of both the MIT license and the Apache License (Version 2.0).
+Users may choose either license, at their option.
+
+All new contributions must be made under both the MIT and Apache-2.0 licenses.
+
+See LICENSE-MIT, LICENSE-APACHE, COPYRIGHT, NOTICE, and CONTRIBUTORS.txt for details.
+
+SPDX-License-Identifier: (Apache-2.0 OR MIT)
