@@ -18,6 +18,10 @@ public:
 	// Sets default values for this component's properties
 	UUFrontierDataComponent();
 
+	// Path relative to Project Dir for the sample data
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+    FString DataPath;
+
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -30,6 +34,6 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
-	void GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
+	void GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
 };
 

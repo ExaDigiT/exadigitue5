@@ -98,7 +98,11 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 	);
 }
 
-void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+void UUFrontierDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
+	// Absolute path probably isn't necessary but makes the path easier to read
+	FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
+
 	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
 	FString PrettyTimestamp = FDateTime::FromUnixTimestamp(Timestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
@@ -106,13 +110,13 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 	FAClusterStruct RetData = FAClusterStruct();
 	Data = FAClusterStruct();
 
-	if (!cachedFiles.Contains(DataPath + "/cduts/" + FileName)) {
+	if (!cachedFiles.Contains(FullDataPath + "/cduts/" + FileName)) {
 		cachedFiles.Empty(); // clear the cache
-		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading data files %s/*/%s"), *DataPath, *FileName));
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading data files %s/*/%s"), *FullDataPath, *FileName));
 	}
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading timestamp %s"), *PrettyTimestamp));
 
-	TSharedPtr<FJsonObject> CDUData = ReadFile(DataPath + "/cduts/" + FileName, bOutSuccess, OutInfoMessage);
+	TSharedPtr<FJsonObject> CDUData = ReadFile(FullDataPath + "/cduts/" + FileName, bOutSuccess, OutInfoMessage);
 	if (!bOutSuccess) return;
 	auto CDUTimestamps = CDUData->GetArrayField("timestamp");
 	auto CDUXnames = CDUData->GetArrayField("xname");
@@ -133,7 +137,7 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		}
 	}
 
-	TSharedPtr<FJsonObject> ChassisData = ReadFile(DataPath + "/chassists/" + FileName, bOutSuccess, OutInfoMessage);
+	TSharedPtr<FJsonObject> ChassisData = ReadFile(FullDataPath + "/chassists/" + FileName, bOutSuccess, OutInfoMessage);
 	if (!bOutSuccess) return;
 	auto ChassisTimestamps = ChassisData->GetArrayField("timestamp");
 	auto ChassisXnames = ChassisData->GetArrayField("xname");
@@ -161,7 +165,7 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		}
 	}
 
-	 TSharedPtr<FJsonObject> NodeData = ReadFile(DataPath + "/nodets/" + FileName, bOutSuccess, OutInfoMessage);
+	 TSharedPtr<FJsonObject> NodeData = ReadFile(FullDataPath + "/nodets/" + FileName, bOutSuccess, OutInfoMessage);
 	 if (!bOutSuccess) return;
 	 auto NodeTimestamps = NodeData->GetArrayField("timestamp");
 	 auto NodeXnames = NodeData->GetArrayField("xname");
