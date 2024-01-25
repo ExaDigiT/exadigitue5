@@ -7,17 +7,17 @@
 #include "Serialization/JsonSerializer.h"
 #include "BlueprintInterfaceLibrary.h"
 #include "SystemDataComponent.h"
-#include "FrontierDataComponent.generated.h"
+#include "FrontierSampleDataComponent.generated.h"
 
 
 UCLASS(meta=(BlueprintSpawnableComponent))
-class EXADIGITUE5_API UUFrontierDataComponent : public UActorComponent
+class EXADIGITUE5_API UFrontierSampleDataComponent : public USystemDataComponent
 {
 	GENERATED_BODY()
 
-public:	
+public:
 	// Sets default values for this component's properties
-	UFrontierDataComponent();
+	UFrontierSampleDataComponent();
 
 	// Path relative to Project Dir for the sample data
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)

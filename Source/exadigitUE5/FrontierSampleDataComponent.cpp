@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "FrontierDataComponent.h"
+#include "FrontierSampleDataComponent.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
@@ -9,7 +9,7 @@
 
 
 // Sets default values for this component's properties
-UFrontierDataComponent::UFrontierDataComponent()
+UFrontierSampleDataComponent::UFrontierSampleDataComponent()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
@@ -20,7 +20,7 @@ UFrontierDataComponent::UFrontierDataComponent()
 
 
 // Called when the game starts
-void UFrontierDataComponent::BeginPlay()
+void UFrontierSampleDataComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -30,7 +30,7 @@ void UFrontierDataComponent::BeginPlay()
 
 
 // Called every frame
-void UFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UFrontierSampleDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
@@ -38,13 +38,14 @@ void UFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 }
 
 
-TSharedPtr<FJsonObject> UFrontierDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
+TSharedPtr<FJsonObject> UFrontierSampleDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
 	if (!cachedFiles.Contains(FilePath)) {
 		auto Content = UBlueprintInterfaceLibrary::ReadJson(FilePath, bOutSuccess, OutInfoMessage);
 		if (bOutSuccess) {
 			OutInfoMessage = FString::Printf(TEXT("Loaded %s"), *FilePath);
 			cachedFiles.Add(FilePath, Content);
-		} else {
+		}
+		else {
 			return nullptr;
 		}
 	}
@@ -85,7 +86,7 @@ bool IsValidCDUIndex(int32 Row, int32 Col) {
 		20 <= Row && Row <= 26 &&
 		0 <= Col && Col <= 11 &&
 		CDUCabinetIndexes.Contains(Col)
-	);
+		);
 }
 
 bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
@@ -95,10 +96,10 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 		0 <= Chassis && Chassis <= 7 &&
 		0 <= Blade && Blade <= 7 &&
 		0 <= Node && Node <= 1
-	);
+		);
 }
 
-void UFrontierDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+void UFrontierSampleDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	// Absolute path probably isn't necessary but makes the path easier to read
 	FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
