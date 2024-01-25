@@ -6,17 +6,18 @@
 #include "Components/ActorComponent.h"
 #include "Serialization/JsonSerializer.h"
 #include "BlueprintInterfaceLibrary.h"
+#include "SystemDataComponent.h"
 #include "FrontierDataComponent.generated.h"
 
 
-UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+UCLASS(meta=(BlueprintSpawnableComponent))
 class EXADIGITUE5_API UUFrontierDataComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:	
 	// Sets default values for this component's properties
-	UUFrontierDataComponent();
+	UFrontierDataComponent();
 
 	// Path relative to Project Dir for the sample data
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
@@ -33,7 +34,7 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
-	void GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
+	// UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
+	virtual void GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
 };
 

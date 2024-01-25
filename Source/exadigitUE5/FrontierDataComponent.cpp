@@ -9,7 +9,7 @@
 
 
 // Sets default values for this component's properties
-UUFrontierDataComponent::UUFrontierDataComponent()
+UFrontierDataComponent::UFrontierDataComponent()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
@@ -20,7 +20,7 @@ UUFrontierDataComponent::UUFrontierDataComponent()
 
 
 // Called when the game starts
-void UUFrontierDataComponent::BeginPlay()
+void UFrontierDataComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -30,7 +30,7 @@ void UUFrontierDataComponent::BeginPlay()
 
 
 // Called every frame
-void UUFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
@@ -38,7 +38,7 @@ void UUFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType
 }
 
 
-TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
+TSharedPtr<FJsonObject> UFrontierDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
 	if (!cachedFiles.Contains(FilePath)) {
 		auto Content = UBlueprintInterfaceLibrary::ReadJson(FilePath, bOutSuccess, OutInfoMessage);
 		if (bOutSuccess) {
@@ -98,7 +98,7 @@ bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32
 	);
 }
 
-void UUFrontierDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+void UFrontierDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	// Absolute path probably isn't necessary but makes the path easier to read
 	FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
