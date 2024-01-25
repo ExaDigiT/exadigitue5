@@ -53,53 +53,56 @@ TSharedPtr<FJsonObject> UFrontierSampleDataComponent::ReadFile(FString FilePath,
 	return *cachedFiles.Find(FilePath);
 }
 
+namespace FrontierSampleDataComponentHelpers {
+	const TMap<int32, int32> CDUCabinetIndexes = {
+		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+		{2,  3},
+		{3,  4},
+		{6,  8},
+		{9, 12},
+	};
 
-const TMap<int32, int32> CDUCabinetIndexes = {
-	// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
-	{2,  3},
-	{3,  4},
-	{6,  8},
-	{9, 12},
-};
+	const TMap<int32, int32> ComputeRackCabinetIndexes = {
+		{ 0,  0},
+		{ 1,  1},
+		{ 2,  2},
+		// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+		{ 3,  5},
+		{ 4,  6},
+		{ 5,  7},
+		// cabinet_8 is a CDU
+		{ 6,  9},
+		{ 7, 10},
+		{ 8, 11},
+		// cabinet_12 is a CDU
+		{ 9, 13},
+		{10, 14},
+		{11, 15},
+	};
 
-const TMap<int32, int32> ComputeRackCabinetIndexes = {
-	{ 0,  0},
-	{ 1,  1},
-	{ 2,  2},
-	// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
-	{ 3,  5},
-	{ 4,  6},
-	{ 5,  7},
-	// cabinet_8 is a CDU
-	{ 6,  9},
-	{ 7, 10},
-	{ 8, 11},
-	// cabinet_12 is a CDU
-	{ 9, 13},
-	{10, 14},
-	{11, 15},
-};
-
-
-bool IsValidCDUIndex(int32 Row, int32 Col) {
-	return (
-		20 <= Row && Row <= 26 &&
-		0 <= Col && Col <= 11 &&
-		CDUCabinetIndexes.Contains(Col)
+	bool IsValidCDUIndex(int32 Row, int32 Col) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			CDUCabinetIndexes.Contains(Col)
 		);
-}
+	}
 
-bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
-	return (
-		20 <= Row && Row <= 26 &&
-		0 <= Col && Col <= 11 &&
-		0 <= Chassis && Chassis <= 7 &&
-		0 <= Blade && Blade <= 7 &&
-		0 <= Node && Node <= 1
+	bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			0 <= Chassis && Chassis <= 7 &&
+			0 <= Blade && Blade <= 7 &&
+			0 <= Node && Node <= 1
 		);
+	}
 }
 
 void UFrontierSampleDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+	using namespace FrontierSampleDataComponentHelpers;
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierSampleDataComponent")));
+
 	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	// Absolute path probably isn't necessary but makes the path easier to read
 	FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
