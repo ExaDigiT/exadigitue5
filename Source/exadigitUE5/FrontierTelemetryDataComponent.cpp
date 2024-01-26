@@ -118,12 +118,17 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	}
 
 	FHttpModule& httpModule = FHttpModule::Get();
-	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> pRequest = httpModule.CreateRequest();
-	pRequest->SetVerb(TEXT("GET"));
-	pRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	pRequest->SetURL(apiBase + "/example");
+	if (this->pRequest.IsValid()) { // cancel any existing requests
+		this->pRequest->CancelRequest();
+		this->pRequest = nullptr;
+	}
+
+	this->pRequest = httpModule.CreateRequest();
+	this->pRequest->SetVerb(TEXT("GET"));
+	this->pRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	this->pRequest->SetURL(apiBase + "/example");
 	// requests are async, callback executes when complete
-	pRequest->OnProcessRequestComplete().BindLambda([this, Cluster, Timestamp](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+	this->pRequest->OnProcessRequestComplete().BindLambda([this, Cluster, Timestamp](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
 		bool bSuccess = connectedSuccessfully;
 		FString InfoMessage;
 		TSharedPtr<FJsonObject> responseObject;
@@ -254,5 +259,5 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 			UE_LOG(LogTemp, Error, TEXT("Request failed"));
 		}
 	});
-	pRequest->ProcessRequest();
+	this->pRequest->ProcessRequest();
 }

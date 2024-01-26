@@ -105,9 +105,7 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 	bool bSuccess;
 	FString InfoMessage;
 
-	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
-	// Absolute path probably isn't necessary but makes the path easier to read
-	FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
+	FString FullDataPath = UBlueprintInterfaceLibrary::ResolvePath(this->DataPath);
 
 	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
