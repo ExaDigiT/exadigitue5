@@ -111,7 +111,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	FString InfoMessage;
 
 	FString apiBase = TEXT("APIURL");
-	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(TEXT("C:/Users/jhi/Documents/ue5frontierdt/.api-token"), bSuccess, InfoMessage);
+	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
 	if (!bSuccess) {
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 		return;
