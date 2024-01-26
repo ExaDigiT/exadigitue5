@@ -7,6 +7,9 @@
 #include "Serialization/JsonSerializer.h"
 #include "BlueprintInterfaceLibrary.h"
 #include "SystemDataComponent.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
 #include "FrontierTelemetryDataComponent.generated.h"
 
 
@@ -24,7 +27,12 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FString DataPath;
 
+	// Path relative to Project Dir for the sample data
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	FString TokenPath;
 protected:
+	TSharedPtr<IHttpRequest, ESPMode::ThreadSafe> pRequest;
+
 	// Called when the game starts
 	virtual void BeginPlay() override;
 

@@ -121,3 +121,7 @@ TSharedPtr<FJsonObject> EXADIGITUE5_API UBlueprintInterfaceLibrary::ReadJson(FSt
     
 }
 
+FString EXADIGITUE5_API UBlueprintInterfaceLibrary::ResolvePath(FString Path) {
+    return IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FPaths::Combine(FPaths::ProjectDir(), Path));
+}
+
