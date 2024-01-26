@@ -36,6 +36,5 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	// UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
-	virtual void GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
+	virtual void GetData(AFrontier* Cluster, int64 Timestamp);
 };
-
