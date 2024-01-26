@@ -6,6 +6,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
 #include "Misc/DefaultValueHelper.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
 
 
 // Sets default values for this component's properties
@@ -102,6 +105,34 @@ namespace FrontierTelemetryDataComponentHelpers {
 void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	using namespace FrontierTelemetryDataComponentHelpers;
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierTelemetryDataComponent")));
+
+	FString apiBase = TEXT("APIURL");
+	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(TEXT("C:/Users/jhi/Documents/ue5frontierdt/.api-token"), bOutSuccess, OutInfoMessage);
+	if (!bOutSuccess) return;
+
+	FHttpModule& httpModule = FHttpModule::Get();
+	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> pRequest = httpModule.CreateRequest();
+	pRequest->SetVerb(TEXT("GET"));
+	pRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	pRequest->SetURL(apiBase + "/example");
+	// requests are async, callback executes when complete
+	pRequest->OnProcessRequestComplete().BindLambda([this](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+		bool success = connectedSuccessfully;
+		TSharedPtr<FJsonObject> responseObject;
+
+		if (connectedSuccessfully) {
+			FString response = pResponse->GetContentAsString();
+			success = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(response), responseObject);
+		}
+
+		if (success) {
+			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, responseObject->GetStringField("message"));
+		} else {
+			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, "Request failed");
+			UE_LOG(LogTemp, Error, TEXT("Request failed"));
+		}
+	});
+	pRequest->ProcessRequest();
 
 	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	// Absolute path probably isn't necessary but makes the path easier to read
