@@ -25,5 +25,5 @@ void USystemDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 }
 
 
-void USystemDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+void USystemDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
 }

@@ -9,6 +9,7 @@
 #include "HttpModule.h"
 #include "Interfaces/IHttpRequest.h"
 #include "Interfaces/IHttpResponse.h"
+#include "Frontier.h"
 
 
 // Sets default values for this component's properties
@@ -102,13 +103,19 @@ namespace FrontierTelemetryDataComponentHelpers {
 	}
 }
 
-void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+
+void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
 	using namespace FrontierTelemetryDataComponentHelpers;
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierTelemetryDataComponent")));
+	bool bSuccess;
+	FString InfoMessage;
 
 	FString apiBase = TEXT("APIURL");
-	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(TEXT("C:/Users/jhi/Documents/ue5frontierdt/.api-token"), bOutSuccess, OutInfoMessage);
-	if (!bOutSuccess) return;
+	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(TEXT("C:/Users/jhi/Documents/ue5frontierdt/.api-token"), bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
 
 	FHttpModule& httpModule = FHttpModule::Get();
 	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> pRequest = httpModule.CreateRequest();
@@ -127,11 +134,12 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 
 		if (success) {
 			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, responseObject->GetStringField("message"));
-		} else {
+		}
+		else {
 			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, "Request failed");
 			UE_LOG(LogTemp, Error, TEXT("Request failed"));
 		}
-	});
+		});
 	pRequest->ProcessRequest();
 
 	FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
@@ -143,7 +151,6 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 	FString PrettyTimestamp = FDateTime::FromUnixTimestamp(Timestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
 
 	FAClusterStruct RetData = FAClusterStruct();
-	Data = FAClusterStruct();
 
 	if (!cachedFiles.Contains(FullDataPath + "/cduts/" + FileName)) {
 		cachedFiles.Empty(); // clear the cache
@@ -151,8 +158,11 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 	}
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading timestamp %s"), *PrettyTimestamp));
 
-	TSharedPtr<FJsonObject> CDUData = ReadFile(FullDataPath + "/cduts/" + FileName, bOutSuccess, OutInfoMessage);
-	if (!bOutSuccess) return;
+	TSharedPtr<FJsonObject> CDUData = ReadFile(FullDataPath + "/cduts/" + FileName, bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
 	auto CDUTimestamps = CDUData->GetArrayField("timestamp");
 	auto CDUXnames = CDUData->GetArrayField("xname");
 	auto CDURows = CDUData->GetArrayField("row");
@@ -163,8 +173,9 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 		if (Timestamp == CDUTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = CDURows[i]->AsNumber(), ColI = CDUCols[i]->AsNumber();
 			if (!IsValidCDUIndex(RowI, ColI)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d"), RowI, ColI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d"), RowI, ColI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
 			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
@@ -172,8 +183,11 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 		}
 	}
 
-	TSharedPtr<FJsonObject> ChassisData = ReadFile(FullDataPath + "/chassists/" + FileName, bOutSuccess, OutInfoMessage);
-	if (!bOutSuccess) return;
+	TSharedPtr<FJsonObject> ChassisData = ReadFile(FullDataPath + "/chassists/" + FileName, bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
 	auto ChassisTimestamps = ChassisData->GetArrayField("timestamp");
 	auto ChassisXnames = ChassisData->GetArrayField("xname");
 	auto ChassisRows = ChassisData->GetArrayField("row");
@@ -188,8 +202,9 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 		if (Timestamp == ChassisTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = ChassisRows[i]->AsNumber(), ColI = ChassisCols[i]->AsNumber(), ChassiI = ChassisChassis[i]->AsNumber();
 			if (!IsValidComputeIndex(RowI, ColI, ChassiI, 0, 0)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d"), RowI, ColI, ChassiI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d %d"), RowI, ColI, ChassiI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
 			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
@@ -200,38 +215,44 @@ void UFrontierTelemetryDataComponent::GetData(int64 Timestamp, FAClusterStruct& 
 		}
 	}
 
-	 TSharedPtr<FJsonObject> NodeData = ReadFile(FullDataPath + "/nodets/" + FileName, bOutSuccess, OutInfoMessage);
-	 if (!bOutSuccess) return;
-	 auto NodeTimestamps = NodeData->GetArrayField("timestamp");
-	 auto NodeXnames = NodeData->GetArrayField("xname");
-	 auto NodeRows = NodeData->GetArrayField("row");
-	 auto NodeCols = NodeData->GetArrayField("col");
-	 auto NodeChassis = NodeData->GetArrayField("chassis");
-	 auto NodeBlades = NodeData->GetArrayField("blade");
-	 auto NodeNodes = NodeData->GetArrayField("node");
-	 auto NodeAllocationIds = NodeData->GetArrayField("allocation_id");
-	 auto NodeGPU0Powers = NodeData->GetArrayField("gpu_0_power");
-	 auto NodeGPU1Powers = NodeData->GetArrayField("gpu_1_power");
-	 auto NodeGPU2Powers = NodeData->GetArrayField("gpu_2_power");
-	 auto NodeGPU3Powers = NodeData->GetArrayField("gpu_3_power");
+	TSharedPtr<FJsonObject> NodeData = ReadFile(FullDataPath + "/nodets/" + FileName, bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
+	auto NodeTimestamps = NodeData->GetArrayField("timestamp");
+	auto NodeXnames = NodeData->GetArrayField("xname");
+	auto NodeRows = NodeData->GetArrayField("row");
+	auto NodeCols = NodeData->GetArrayField("col");
+	auto NodeChassis = NodeData->GetArrayField("chassis");
+	auto NodeBlades = NodeData->GetArrayField("blade");
+	auto NodeNodes = NodeData->GetArrayField("node");
+	auto NodeAllocationIds = NodeData->GetArrayField("allocation_id");
+	auto NodeGPU0Powers = NodeData->GetArrayField("gpu_0_power");
+	auto NodeGPU1Powers = NodeData->GetArrayField("gpu_1_power");
+	auto NodeGPU2Powers = NodeData->GetArrayField("gpu_2_power");
+	auto NodeGPU3Powers = NodeData->GetArrayField("gpu_3_power");
 
-	 for (int32 i = 0; i < NodeTimestamps.Num(); i++) {
-	 	if (Timestamp == NodeTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
+	for (int32 i = 0; i < NodeTimestamps.Num(); i++) {
+		if (Timestamp == NodeTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = NodeRows[i]->AsNumber(), ColI = NodeCols[i]->AsNumber(), ChassiI = NodeChassis[i]->AsNumber(), BladeI = NodeBlades[i]->AsNumber(), NodeI = NodeNodes[i]->AsNumber();
 			if (!IsValidComputeIndex(RowI, ColI, ChassiI, BladeI, NodeI)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
-			
+
 			auto Node = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
 			Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
 			Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
 			Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();
 			Node->GetGPU(3)->power = NodeGPU3Powers[i]->AsNumber();
-	 	}
-	 }
+		}
+	}
 
-	bOutSuccess = true;
-	Data = RetData;
+	bSuccess = true;
+
+	// TODO: Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
+	Cluster->Propagate_Json(RetData);
 }
