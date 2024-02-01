@@ -27,7 +27,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	FString TokenPath;
 protected:
-	TSharedPtr<IHttpRequest, ESPMode::ThreadSafe> pRequest;
+	TArray<TSharedPtr<IHttpRequest, ESPMode::ThreadSafe>> pRequests;
 
 	// Called when the game starts
 	virtual void BeginPlay() override;
