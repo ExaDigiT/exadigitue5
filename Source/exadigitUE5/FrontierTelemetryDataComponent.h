@@ -33,12 +33,12 @@ protected:
 	virtual void BeginPlay() override;
 
 	// Number of seconds to query at once
-	int64 querySize = 5 * 60;
+	int64 QuerySize = 5 * 60;
 	// Number of seconds between time steps
-	int64 queryGranularity = 15;
-	TMap<int64, TSharedPtr<FJsonObject>> cachedQueries;
+	int64 QueryGranularity = 15;
+	TMap<int64, TSharedPtr<FJsonObject>> CachedQueries;
 
-	FAClusterStruct ParseRequests(TSharedPtr<FJsonObject> data, bool& bOutSuccess, FString& OutInfoMessage);
+	FAClusterStruct ParseRequests(TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage);
 
 public:	
 	// Called every frame
