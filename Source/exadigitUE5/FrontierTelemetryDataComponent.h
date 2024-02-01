@@ -24,10 +24,6 @@ public:
 	UFrontierTelemetryDataComponent();
 
 	// Path relative to Project Dir for the sample data
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-    FString DataPath;
-
-	// Path relative to Project Dir for the sample data
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	FString TokenPath;
 protected:
@@ -36,8 +32,12 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	TMap<FString, TSharedPtr<FJsonObject>> cachedFiles;
-	virtual TSharedPtr<FJsonObject> ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
+	// Number of seconds to query at once
+	int64 querySize = 5 * 60;
+	// Number of seconds between time steps
+	int64 queryGranularity = 15;
+
+	FAClusterStruct ParseRequests(TSharedPtr<FJsonObject> data, bool& bOutSuccess, FString& OutInfoMessage);
 
 public:	
 	// Called every frame
