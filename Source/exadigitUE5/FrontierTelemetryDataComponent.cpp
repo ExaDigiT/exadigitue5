@@ -43,6 +43,10 @@ void UFrontierTelemetryDataComponent::TickComponent(float DeltaTime, ELevelTick 
 
 
 FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonObject> data, bool& bOutSuccess, FString& OutInfoMessage) {
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *data->GetObjectField("cdu")->GetStringField("message")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *data->GetObjectField("chassis")->GetStringField("message")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *data->GetObjectField("node")->GetStringField("message")));
+
 	//FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	//// Absolute path probably isn't necessary but makes the path easier to read
 	//FullDataPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*FullDataPath);
@@ -222,17 +226,17 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		request->CancelRequest();
 	}
 	this->pRequests.Empty(); // This will already be empty as CancelRequests triggers OnProcessRequestComplete lambda which removes request from the list.
-
-	auto request = httpModule.CreateRequest();
-	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	request->SetURL(apiBase + "/example");
-	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([this, Cluster, Timestamp](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
-		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("OnProcessRequestComplete %d"), pRequest->GetResponse()->GetResponseCode()));
+	
+	auto handleResponse = [this, Cluster, Timestamp](FString key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
 		bool bSuccess;
 		FString InfoMessage;
 		TSharedPtr<FJsonObject> responseObject;
+		this->pRequests.Remove(pRequest); // Remove the request now that it's complete
+
+		if (!this->cachedQueries.Contains(Timestamp)) {
+			this->cachedQueries.Add(Timestamp, MakeShareable(new FJsonObject()));
+		}
+		auto responses = this->cachedQueries[Timestamp];
 
 		if (connectedSuccessfully) {
 			auto responseCode = pResponse->GetResponseCode();
@@ -254,23 +258,50 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 			InfoMessage = TEXT("Request Failed");
 		}
 
-		if (!bSuccess) {
+		if (bSuccess) {
+			responses->SetObjectField(key, responseObject);
+		} else {
 			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-			return;
+			responses->SetObjectField(key, nullptr);
 		}
 
-		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, responseObject->GetStringField("message"));
-
-		FAClusterStruct RetData = this->ParseRequests(responseObject, bSuccess, InfoMessage);
-		if (!bSuccess) {
-			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-			return;
+		if (responses->HasField("cdu") && responses->HasField("chassis") && responses->HasField("node")) { // All 3 requests have returned
+			FAClusterStruct RetData = this->ParseRequests(responses, bSuccess, InfoMessage);
+			// Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
+			Cluster->Propagate_Json(RetData);
 		}
+	};
 
-		this->pRequests.Remove(pRequest); // Remove the request once complete
 
-		// Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
-		Cluster->Propagate_Json(RetData);
+	auto request = httpModule.CreateRequest();
+	request->SetVerb(TEXT("GET"));
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	request->SetURL(apiBase + "/example");
+	// requests are async, callback executes when complete
+	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+		handleResponse("cdu", pRequest, pResponse, connectedSuccessfully);
+	});
+	request->ProcessRequest();
+	this->pRequests.Add(request);
+
+	request = httpModule.CreateRequest();
+	request->SetVerb(TEXT("GET"));
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	request->SetURL(apiBase + "/example");
+	// requests are async, callback executes when complete
+	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+		handleResponse("chassis", pRequest, pResponse, connectedSuccessfully);
+	});
+	request->ProcessRequest();
+	this->pRequests.Add(request);
+
+	request = httpModule.CreateRequest();
+	request->SetVerb(TEXT("GET"));
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	request->SetURL(apiBase + "/example");
+	// requests are async, callback executes when complete
+	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+		handleResponse("node", pRequest, pResponse, connectedSuccessfully);
 	});
 	request->ProcessRequest();
 	this->pRequests.Add(request);

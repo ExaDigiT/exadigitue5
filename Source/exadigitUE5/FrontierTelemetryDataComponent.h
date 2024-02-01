@@ -36,6 +36,7 @@ protected:
 	int64 querySize = 5 * 60;
 	// Number of seconds between time steps
 	int64 queryGranularity = 15;
+	TMap<int64, TSharedPtr<FJsonObject>> cachedQueries;
 
 	FAClusterStruct ParseRequests(TSharedPtr<FJsonObject> data, bool& bOutSuccess, FString& OutInfoMessage);
 
