@@ -42,10 +42,57 @@ void UFrontierTelemetryDataComponent::TickComponent(float DeltaTime, ELevelTick 
 }
 
 
-FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonObject> data, bool& bOutSuccess, FString& OutInfoMessage) {
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *data->GetObjectField("cdu")->GetStringField("message")));
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *data->GetObjectField("chassis")->GetStringField("message")));
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *data->GetObjectField("node")->GetStringField("message")));
+namespace FrontierTelemetryDataComponentHelpers {
+	const TMap<int32, int32> CDUCabinetIndexes = {
+		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+		{2,  3},
+		{3,  4},
+		{6,  8},
+		{9, 12},
+	};
+
+	const TMap<int32, int32> ComputeRackCabinetIndexes = {
+		{ 0,  0},
+		{ 1,  1},
+		{ 2,  2},
+		// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+		{ 3,  5},
+		{ 4,  6},
+		{ 5,  7},
+		// cabinet_8 is a CDU
+		{ 6,  9},
+		{ 7, 10},
+		{ 8, 11},
+		// cabinet_12 is a CDU
+		{ 9, 13},
+		{10, 14},
+		{11, 15},
+	};
+
+	bool IsValidCDUIndex(int32 Row, int32 Col) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			CDUCabinetIndexes.Contains(Col)
+			);
+	}
+
+	bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			0 <= Chassis && Chassis <= 7 &&
+			0 <= Blade && Blade <= 7 &&
+			0 <= Node && Node <= 1
+			);
+	}
+}
+
+
+FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage) {
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *Data->GetObjectField("cdu")->GetStringField("message")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *Data->GetObjectField("chassis")->GetStringField("message")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *Data->GetObjectField("node")->GetStringField("message")));
 
 	//FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	//// Absolute path probably isn't necessary but makes the path easier to read
@@ -161,96 +208,49 @@ FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonO
 }
 
 
-namespace FrontierTelemetryDataComponentHelpers {
-	const TMap<int32, int32> CDUCabinetIndexes = {
-		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
-		{2,  3},
-		{3,  4},
-		{6,  8},
-		{9, 12},
-	};
-
-	const TMap<int32, int32> ComputeRackCabinetIndexes = {
-		{ 0,  0},
-		{ 1,  1},
-		{ 2,  2},
-		// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
-		{ 3,  5},
-		{ 4,  6},
-		{ 5,  7},
-		// cabinet_8 is a CDU
-		{ 6,  9},
-		{ 7, 10},
-		{ 8, 11},
-		// cabinet_12 is a CDU
-		{ 9, 13},
-		{10, 14},
-		{11, 15},
-	};
-
-	bool IsValidCDUIndex(int32 Row, int32 Col) {
-		return (
-			20 <= Row && Row <= 26 &&
-			0 <= Col && Col <= 11 &&
-			CDUCabinetIndexes.Contains(Col)
-		);
-	}
-
-	bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
-		return (
-			20 <= Row && Row <= 26 &&
-			0 <= Col && Col <= 11 &&
-			0 <= Chassis && Chassis <= 7 &&
-			0 <= Blade && Blade <= 7 &&
-			0 <= Node && Node <= 1
-		);
-	}
-}
-
-
 void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
 	using namespace FrontierTelemetryDataComponentHelpers;
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierTelemetryDataComponent")));
 	bool bSuccess;
 	FString InfoMessage;
 
-	FString apiBase = TEXT("APIURL");
-	FString token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+	FString ApiBase = TEXT("APIURL");
+	FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
 	if (!bSuccess) {
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 		return;
 	}
 
-	FHttpModule& httpModule = FHttpModule::Get();
-	for (auto& request : this->pRequests) {
-		request->CancelRequest();
+	FHttpModule& HttpModule = FHttpModule::Get();
+	for (auto& Request : this->pRequests) {
+		Request->CancelRequest();
 	}
 	this->pRequests.Empty(); // This will already be empty as CancelRequests triggers OnProcessRequestComplete lambda which removes request from the list.
-	
-	auto handleResponse = [this, Cluster, Timestamp](FString key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+
+	auto HandleResponse = [this, Cluster, Timestamp](FString Key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 		bool bSuccess;
 		FString InfoMessage;
-		TSharedPtr<FJsonObject> responseObject;
+		TSharedPtr<FJsonObject> ResponseObject;
 		this->pRequests.Remove(pRequest); // Remove the request now that it's complete
 
-		if (!this->cachedQueries.Contains(Timestamp)) {
-			this->cachedQueries.Add(Timestamp, MakeShareable(new FJsonObject()));
+		if (!this->CachedQueries.Contains(Timestamp)) {
+			this->CachedQueries.Add(Timestamp, MakeShareable(new FJsonObject()));
 		}
-		auto responses = this->cachedQueries[Timestamp];
+		TSharedPtr<FJsonObject> Responses = this->CachedQueries[Timestamp];
 
-		if (connectedSuccessfully) {
-			auto responseCode = pResponse->GetResponseCode();
-			FString responseContent = pResponse->GetContentAsString();
-			bool parseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(responseContent), responseObject);
+		if (bConnectedSuccessfully) {
+			auto ResponseCode = pResponse->GetResponseCode();
+			FString ResponseContent = pResponse->GetContentAsString();
+			bool bParseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ResponseContent), ResponseObject);
 
-			if (200 <= responseCode && responseCode < 300 && parseable) {
+			if (200 <= ResponseCode && ResponseCode < 300 && bParseable) {
 				bSuccess = true;
 			} else {
 				bSuccess = false;
-				if (parseable && responseObject->HasField("message")) {
-					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *responseObject->GetStringField("message"));
+				if (bParseable && ResponseObject->HasField("message")) {
+					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseObject->GetStringField("message"));
 				} else {
-					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *responseContent);
+					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseContent);
 				}
 			}
 		} else {
@@ -259,49 +259,49 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		}
 
 		if (bSuccess) {
-			responses->SetObjectField(key, responseObject);
+			Responses->SetObjectField(Key, ResponseObject);
 		} else {
 			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-			responses->SetObjectField(key, nullptr);
+			Responses->SetObjectField(Key, nullptr);
 		}
 
-		if (responses->HasField("cdu") && responses->HasField("chassis") && responses->HasField("node")) { // All 3 requests have returned
-			FAClusterStruct RetData = this->ParseRequests(responses, bSuccess, InfoMessage);
+		if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) { // All 3 requests have returned
+			FAClusterStruct RetData = this->ParseRequests(Responses, bSuccess, InfoMessage);
 			// Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
 			Cluster->Propagate_Json(RetData);
 		}
 	};
 
 
-	auto request = httpModule.CreateRequest();
+	auto request = HttpModule.CreateRequest();
 	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	request->SetURL(apiBase + "/example");
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+	request->SetURL(ApiBase + "/example");
 	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
-		handleResponse("cdu", pRequest, pResponse, connectedSuccessfully);
+	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+		HandleResponse("cdu", pRequest, pResponse, bConnectedSuccessfully);
 	});
 	request->ProcessRequest();
 	this->pRequests.Add(request);
 
-	request = httpModule.CreateRequest();
+	request = HttpModule.CreateRequest();
 	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	request->SetURL(apiBase + "/example");
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+	request->SetURL(ApiBase + "/example");
 	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
-		handleResponse("chassis", pRequest, pResponse, connectedSuccessfully);
+	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+		HandleResponse("chassis", pRequest, pResponse, bConnectedSuccessfully);
 	});
 	request->ProcessRequest();
 	this->pRequests.Add(request);
 
-	request = httpModule.CreateRequest();
+	request = HttpModule.CreateRequest();
 	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	request->SetURL(apiBase + "/example");
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+	request->SetURL(ApiBase + "/example");
 	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([handleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
-		handleResponse("node", pRequest, pResponse, connectedSuccessfully);
+	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+		HandleResponse("node", pRequest, pResponse, bConnectedSuccessfully);
 	});
 	request->ProcessRequest();
 	this->pRequests.Add(request);
