@@ -218,17 +218,17 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	}
 
 	FHttpModule& httpModule = FHttpModule::Get();
-	if (this->pRequest.IsValid()) { // cancel any existing requests
-		this->pRequest->CancelRequest();
-		this->pRequest = nullptr;
+	for (auto& request : this->pRequests) {
+		request->CancelRequest();
 	}
+	this->pRequests.Empty(); // This will already be empty as CancelRequests triggers OnProcessRequestComplete lambda which removes request from the list.
 
-	this->pRequest = httpModule.CreateRequest();
-	this->pRequest->SetVerb(TEXT("GET"));
-	this->pRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
-	this->pRequest->SetURL(apiBase + "/example");
+	auto request = httpModule.CreateRequest();
+	request->SetVerb(TEXT("GET"));
+	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + token);
+	request->SetURL(apiBase + "/example");
 	// requests are async, callback executes when complete
-	this->pRequest->OnProcessRequestComplete().BindLambda([this, Cluster, Timestamp](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
+	request->OnProcessRequestComplete().BindLambda([this, Cluster, Timestamp](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool connectedSuccessfully) mutable {
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("OnProcessRequestComplete %d"), pRequest->GetResponse()->GetResponseCode()));
 		bool bSuccess;
 		FString InfoMessage;
@@ -267,10 +267,11 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 			return;
 		}
 
-		this->pRequest = nullptr;
+		this->pRequests.Remove(pRequest); // Remove the request once complete
 
 		// Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
 		Cluster->Propagate_Json(RetData);
 	});
-	this->pRequest->ProcessRequest();
+	request->ProcessRequest();
+	this->pRequests.Add(request);
 }
