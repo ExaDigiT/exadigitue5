@@ -26,20 +26,29 @@ public:
 	// Path relative to Project Dir for the sample data
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	FString TokenPath;
+
 protected:
-	TArray<TSharedPtr<IHttpRequest, ESPMode::ThreadSafe>> pRequests;
-
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
 	// Number of seconds to query at once
 	int64 QuerySize = 5 * 60;
 	// Number of seconds between time steps
 	int64 QueryGranularity = 15;
-	TMap<int64, TSharedPtr<FJsonObject>> CachedQueries;
+	
+	// A queue of timestamps we need telemetry data in the order they were submitted
+	TArray<int64> TimestampQueue;
+	// Timestamp of the data the current running queries are for
+	int64 CurrentRequestTimestamp = 0;
+	// List of currently running queries
+	TArray<TSharedPtr<IHttpRequest>> pRequests;
 
-	FAClusterStruct ParseRequests(TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage);
+	// Maps timestamp to data
+	TMap<int64, FAClusterStruct> QueryCache;
 
+	void PropagateAvailable(AFrontier* Cluster);
+
+	void CacheRequests(int64 QueryTimestamp, TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage);
+
+	// Called when the game starts
+	virtual void BeginPlay() override;
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
