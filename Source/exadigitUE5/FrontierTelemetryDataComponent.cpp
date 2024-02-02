@@ -88,6 +88,7 @@ namespace FrontierTelemetryDataComponentHelpers {
 	}
 
 	TSharedPtr<IHttpRequest> MakeLVARequest(FString Token, FString Url) {
+		// Docs for API available at: APIURL
 		FString ApiBase = TEXT("APIURL");
 		FHttpModule& HttpModule = FHttpModule::Get();
 		TSharedPtr<IHttpRequest> request = HttpModule.CreateRequest();
@@ -111,17 +112,21 @@ void UFrontierTelemetryDataComponent::PropagateAvailable(AFrontier* Cluster) {
 
 	// If we found available data, remove that timestamp and all before from the queue and propogate the latest one
 	if (LatestAvailableIndex >= 0) {
-		auto LatestAvailableData = this->QueryCache[this->TimestampQueue[LatestAvailableIndex]];
+		int64 LastAvailableTimestamp = this->TimestampQueue[LatestAvailableIndex];
+		FAClusterStruct LatestAvailableData = this->QueryCache[LastAvailableTimestamp];
 		this->TimestampQueue.RemoveAt(0, LatestAvailableIndex + 1);
+
+		FString PrettyTimestamp = FDateTime::FromUnixTimestamp(LastAvailableTimestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Showing data for %s"), *PrettyTimestamp));
 		Cluster->Propagate_Json(LatestAvailableData);
 	}
 }
 
 
 void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage) {
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *Data->GetObjectField("cdu")->GetStringField("message")));
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *Data->GetObjectField("chassis")->GetStringField("message")));
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *Data->GetObjectField("node")->GetStringField("message")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *Data->GetObjectField("cdu")->GetStringField("start")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *Data->GetObjectField("chassis")->GetStringField("start")));
+	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *Data->GetObjectField("node")->GetStringField("start")));
 	this->QueryCache.Empty();
 
 	for (int64 Offset = 0; Offset < this->QuerySize; Offset += this->QueryGranularity) {
@@ -318,7 +323,11 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 			}
 		};
 
-		auto request = MakeLVARequest(Token, "/example");
+		FString Fields = TEXT("pos,ac_input_power");
+		auto request = MakeLVARequest(Token, FString::Printf(
+			TEXT("/frontier/hpc-system/cdu/compact?fields=%s&start=%d&end=%d&granularity=PT%dS"),
+			*Fields, QueryTimestamp, QueryTimestamp + this->QueryGranularity, this->QueryGranularity
+		));
 		// requests are async, callback executes when complete
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("cdu", pRequest, pResponse, bConnectedSuccessfully);
@@ -326,14 +335,22 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 
-		request = MakeLVARequest(Token, "/example");
+		Fields = TEXT("pos,rectifier0_input_power,rectifier1_input_power,rectifier2_input_power,rectifier3_input_power");
+		request = MakeLVARequest(Token, FString::Printf(
+			TEXT("/frontier/hpc-system/chassis/compact?fields=%s&start=%d&end=%d&granularity=PT%dS"),
+			*Fields, QueryTimestamp, QueryTimestamp + this->QueryGranularity, this->QueryGranularity
+		));
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("chassis", pRequest, pResponse, bConnectedSuccessfully);
 		});
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 
-		request = MakeLVARequest(Token, "/example");
+		Fields = TEXT("pos,allocation_id,cpu0_power,gpu0_power,gpu1_power,gpu2_power,gpu3_power,node_power,ram_power");
+		request = MakeLVARequest(Token, FString::Printf(
+			TEXT("/frontier/hpc-system/nodes/compact?fields=%s&start=%d&end=%d&granularity=PT%dS"),
+			*Fields, QueryTimestamp, QueryTimestamp + this->QueryGranularity, this->QueryGranularity
+		));
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("node", pRequest, pResponse, bConnectedSuccessfully);
 		});
