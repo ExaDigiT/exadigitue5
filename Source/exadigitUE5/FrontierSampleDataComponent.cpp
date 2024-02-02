@@ -101,7 +101,6 @@ namespace FrontierSampleDataComponentHelpers {
 
 void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
 	using namespace FrontierSampleDataComponentHelpers;
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierSampleDataComponent")));
 	bool bSuccess;
 	FString InfoMessage;
 
