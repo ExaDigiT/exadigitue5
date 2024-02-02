@@ -86,13 +86,50 @@ namespace FrontierTelemetryDataComponentHelpers {
 			0 <= Node && Node <= 1
 			);
 	}
+
+	TSharedPtr<IHttpRequest> MakeLVARequest(FString Token, FString Url) {
+		FString ApiBase = TEXT("https://obsidian.ccs.ornl.gov/lva/api/v1");
+		FHttpModule& HttpModule = FHttpModule::Get();
+		TSharedPtr<IHttpRequest> request = HttpModule.CreateRequest();
+		request->SetVerb(TEXT("GET"));
+		request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+		request->SetURL(ApiBase + Url);
+		return request;
+	}
 }
 
 
-FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage) {
+void UFrontierTelemetryDataComponent::PropagateAvailable(AFrontier* Cluster) {
+	// Find latest enetry in queue that had data in the QueryCache
+	int64 LatestAvailableIndex = -1;
+	for (int32 Index = this->TimestampQueue.Num() - 1; Index >= 0; --Index) {
+		if (this->QueryCache.Contains(this->TimestampQueue[Index])) {
+			LatestAvailableIndex = Index;
+			break;
+		}
+	}
+
+	// If we found available data, remove that timestamp and all before from the queue and propogate the latest one
+	if (LatestAvailableIndex >= 0) {
+		auto LatestAvailableData = this->QueryCache[this->TimestampQueue[LatestAvailableIndex]];
+		this->TimestampQueue.RemoveAt(0, LatestAvailableIndex + 1);
+		Cluster->Propagate_Json(LatestAvailableData);
+	}
+}
+
+
+void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage) {
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("CDU %s"), *Data->GetObjectField("cdu")->GetStringField("message")));
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Chassis %s"), *Data->GetObjectField("chassis")->GetStringField("message")));
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Node %s"), *Data->GetObjectField("node")->GetStringField("message")));
+	this->QueryCache.Empty();
+
+	for (int64 Offset = 0; Offset < this->QuerySize; Offset += this->QueryGranularity) {
+		this->QueryCache.Add(QueryTimestamp + Offset, FAClusterStruct());
+	}
+
+	bOutSuccess = true;
+	OutInfoMessage = "Success";
 
 	//FString FullDataPath = FPaths::Combine(FPaths::ProjectDir(), this->DataPath);
 	//// Absolute path probably isn't necessary but makes the path easier to read
@@ -204,7 +241,6 @@ FAClusterStruct UFrontierTelemetryDataComponent::ParseRequests(TSharedPtr<FJsonO
 	//}
 
 	//bSuccess = true;
-	return FAClusterStruct();
 }
 
 
@@ -214,95 +250,96 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	bool bSuccess;
 	FString InfoMessage;
 
-	FString ApiBase = TEXT("https://obsidian.ccs.ornl.gov/lva/api/v1");
 	FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
 	if (!bSuccess) {
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 		return;
 	}
 
-	FHttpModule& HttpModule = FHttpModule::Get();
-	for (auto& Request : this->pRequests) {
-		Request->CancelRequest();
-	}
-	this->pRequests.Empty(); // This will already be empty as CancelRequests triggers OnProcessRequestComplete lambda which removes request from the list.
+	this->TimestampQueue.Add(Timestamp);
+	int64 QueryTimestamp = Timestamp - (Timestamp % this->QuerySize); // floor timestamp
 
-	auto HandleResponse = [this, Cluster, Timestamp](FString Key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-		bool bSuccess;
-		FString InfoMessage;
-		TSharedPtr<FJsonObject> ResponseObject;
-		this->pRequests.Remove(pRequest); // Remove the request now that it's complete
-
-		if (!this->CachedQueries.Contains(Timestamp)) {
-			this->CachedQueries.Add(Timestamp, MakeShareable(new FJsonObject()));
+	if (this->QueryCache.Contains(Timestamp)) {
+		// Will find and propogate the newly added Timestamp in TimestampQueue immediately
+		this->PropagateAvailable(Cluster);
+	} else if (this->CurrentRequestTimestamp != QueryTimestamp) { // A request for this timestamp isn't already running
+		// Cancel any existing requests
+		for (auto& Request : this->pRequests) {
+			Request->CancelRequest();
 		}
-		TSharedPtr<FJsonObject> Responses = this->CachedQueries[Timestamp];
+		// This will already be empty as CancelRequests seems to trigger OnProcessRequestComplete immediately which removes request from the list.
+		this->pRequests.Empty();
+		this->CurrentRequestTimestamp = QueryTimestamp;
 
-		if (bConnectedSuccessfully) {
-			auto ResponseCode = pResponse->GetResponseCode();
-			FString ResponseContent = pResponse->GetContentAsString();
-			bool bParseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ResponseContent), ResponseObject);
+		// We will collect the results of the 3 queries in here, and then trigger propagate when they are all ready
+		TSharedPtr<FJsonObject> Responses = MakeShareable(new FJsonObject());
 
-			if (200 <= ResponseCode && ResponseCode < 300 && bParseable) {
-				bSuccess = true;
+		auto HandleResponse = [this, Cluster, QueryTimestamp, Responses](FString Key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			bool bSuccess;
+			FString InfoMessage;
+			TSharedPtr<FJsonObject> ResponseObject;
+			this->pRequests.Remove(pRequest); // Remove the request now that it's complete
+
+			if (bConnectedSuccessfully) {
+				auto ResponseCode = pResponse->GetResponseCode();
+				FString ResponseContent = pResponse->GetContentAsString();
+				bool bParseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ResponseContent), ResponseObject);
+
+				if (200 <= ResponseCode && ResponseCode < 300 && bParseable) {
+					bSuccess = true;
+				} else {
+					bSuccess = false;
+					if (bParseable && ResponseObject->HasField("message")) {
+						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseObject->GetStringField("message"));
+					} else {
+						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseContent);
+					}
+				}
 			} else {
 				bSuccess = false;
-				if (bParseable && ResponseObject->HasField("message")) {
-					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseObject->GetStringField("message"));
+				InfoMessage = TEXT("Request Failed");
+			}
+
+			if (bSuccess) {
+				Responses->SetObjectField(Key, ResponseObject);
+			} else {
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+				Responses->SetObjectField(Key, nullptr);
+			}
+
+			// Check if all three requests have finished, if so cache and propagate the data
+			if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) {
+				this->CurrentRequestTimestamp = 0;
+				this->CacheRequests(QueryTimestamp, Responses, bSuccess, InfoMessage);
+				if (bSuccess) {
+					this->PropagateAvailable(Cluster);
 				} else {
-					InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseContent);
+					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				}
 			}
-		} else {
-			bSuccess = false;
-			InfoMessage = TEXT("Request Failed");
-		}
+		};
 
-		if (bSuccess) {
-			Responses->SetObjectField(Key, ResponseObject);
-		} else {
-			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-			Responses->SetObjectField(Key, nullptr);
-		}
+		auto request = MakeLVARequest(Token, "/example");
+		// requests are async, callback executes when complete
+		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			HandleResponse("cdu", pRequest, pResponse, bConnectedSuccessfully);
+		});
+		request->ProcessRequest();
+		this->pRequests.Add(request);
 
-		if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) { // All 3 requests have returned
-			FAClusterStruct RetData = this->ParseRequests(Responses, bSuccess, InfoMessage);
-			// Maybe Delegates or Events would be a better way of triggering the propagate after the request finishes?
-			Cluster->Propagate_Json(RetData);
-		}
-	};
+		request = MakeLVARequest(Token, "/example");
+		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			HandleResponse("chassis", pRequest, pResponse, bConnectedSuccessfully);
+		});
+		request->ProcessRequest();
+		this->pRequests.Add(request);
 
-
-	auto request = HttpModule.CreateRequest();
-	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
-	request->SetURL(ApiBase + "/example");
-	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-		HandleResponse("cdu", pRequest, pResponse, bConnectedSuccessfully);
-	});
-	request->ProcessRequest();
-	this->pRequests.Add(request);
-
-	request = HttpModule.CreateRequest();
-	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
-	request->SetURL(ApiBase + "/example");
-	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-		HandleResponse("chassis", pRequest, pResponse, bConnectedSuccessfully);
-	});
-	request->ProcessRequest();
-	this->pRequests.Add(request);
-
-	request = HttpModule.CreateRequest();
-	request->SetVerb(TEXT("GET"));
-	request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
-	request->SetURL(ApiBase + "/example");
-	// requests are async, callback executes when complete
-	request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-		HandleResponse("node", pRequest, pResponse, bConnectedSuccessfully);
-	});
-	request->ProcessRequest();
-	this->pRequests.Add(request);
+		request = MakeLVARequest(Token, "/example");
+		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			HandleResponse("node", pRequest, pResponse, bConnectedSuccessfully);
+		});
+		request->ProcessRequest();
+		this->pRequests.Add(request);
+	}
+	// else a request for the timestamp is already running, so just wait for it to finish
 }
