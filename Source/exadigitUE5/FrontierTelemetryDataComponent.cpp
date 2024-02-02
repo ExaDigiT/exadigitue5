@@ -133,6 +133,8 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 	this->QueryCache.Empty();
 
 	int32 CDUIndex = 0;
+	int32 ChassisIndex = 0;
+	int32 NodeIndex = 0;
 	for (int64 Timestamp = QueryTimestamp; Timestamp < QueryTimestamp + this->QuerySize; Timestamp += this->QueryGranularity) {
 		FString PrettyTimestamp = FDateTime::FromUnixTimestamp(Timestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
 		FAClusterStruct ParsedData = FAClusterStruct();
@@ -166,6 +168,44 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 					CDUIndex += 1;
 				}
 				// Its possible to have "missing" timestamps, and if so we'll just return empty data for them
+			}
+		}
+
+		auto ChassisData = Data->GetObjectField("chassis");
+		if (ChassisData != nullptr) {
+			auto ChassisTimestamps = ChassisData->GetArrayField("timestamp");
+			auto ChassisRows = ChassisData->GetArrayField("row");
+			auto ChassisCols = ChassisData->GetArrayField("col");
+			auto ChassisChassis = ChassisData->GetArrayField("chassis");
+
+			if (ChassisIndex < ChassisTimestamps.Num()) {
+				FDateTime ParsedDate;
+				bOutSuccess = FDateTime::ParseIso8601(*ChassisTimestamps[ChassisIndex]->AsString(), ParsedDate);
+				if (!bOutSuccess) {
+					OutInfoMessage = FString::Printf(TEXT("Invalid date %s"), *ChassisTimestamps[ChassisIndex]->AsString());
+					return;
+				}
+
+				if (ParsedDate.ToUnixTimestamp() == Timestamp) {
+					auto ChassisRect0Powers = ChassisData->GetObjectField("data")->GetArrayField("rectifier0_input_power")[ChassisIndex]->AsArray();
+					auto ChassisRect1Powers = ChassisData->GetObjectField("data")->GetArrayField("rectifier1_input_power")[ChassisIndex]->AsArray();
+					auto ChassisRect2Powers = ChassisData->GetObjectField("data")->GetArrayField("rectifier2_input_power")[ChassisIndex]->AsArray();
+					auto ChassisRect3Powers = ChassisData->GetObjectField("data")->GetArrayField("rectifier3_input_power")[ChassisIndex]->AsArray();
+					for (int32 i = 0; i < ChassisRows.Num(); i++) {
+						int32 RowI = ChassisRows[i]->AsNumber(), ColI = ChassisCols[i]->AsNumber(), ChassiI = ChassisChassis[i]->AsNumber();
+						if (!IsValidComputeIndex(RowI, ColI, ChassiI, 0, 0)) {
+							bOutSuccess = false;
+							OutInfoMessage = FString::Printf(TEXT("Invalid chassis index %d %d"), RowI, ColI);
+							return;
+						}
+						auto Chassi = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+						 Chassi->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
+						 Chassi->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
+						 Chassi->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
+						 Chassi->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
+					}
+					ChassisIndex += 1;
+				}
 			}
 		}
 
