@@ -195,16 +195,57 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 						int32 RowI = ChassisRows[i]->AsNumber(), ColI = ChassisCols[i]->AsNumber(), ChassiI = ChassisChassis[i]->AsNumber();
 						if (!IsValidComputeIndex(RowI, ColI, ChassiI, 0, 0)) {
 							bOutSuccess = false;
-							OutInfoMessage = FString::Printf(TEXT("Invalid chassis index %d %d"), RowI, ColI);
+							OutInfoMessage = FString::Printf(TEXT("Invalid chassis index %d %d %d"), RowI, ColI, ChassiI);
 							return;
 						}
-						auto Chassi = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
-						 Chassi->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
-						 Chassi->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
-						 Chassi->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
-						 Chassi->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
+						auto Chassis = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+						Chassis->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
+						Chassis->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
+						Chassis->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
+						Chassis->GetRectifier(3)->power = ChassisRect3Powers[i]->AsNumber();
 					}
 					ChassisIndex += 1;
+				}
+			}
+		}
+
+		auto NodeData = Data->GetObjectField("node");
+		if (NodeData != nullptr) {
+			auto NodeTimestamps = NodeData->GetArrayField("timestamp");
+			auto NodeRows = NodeData->GetArrayField("row");
+			auto NodeCols = NodeData->GetArrayField("col");
+			auto NodeChassis = NodeData->GetArrayField("chassis");
+			auto NodeBlades = NodeData->GetArrayField("blade");
+			auto NodeNodes = NodeData->GetArrayField("node");
+
+			if (NodeIndex < NodeTimestamps.Num()) {
+				FDateTime ParsedDate;
+				bOutSuccess = FDateTime::ParseIso8601(*NodeTimestamps[NodeIndex]->AsString(), ParsedDate);
+				if (!bOutSuccess) {
+					OutInfoMessage = FString::Printf(TEXT("Invalid date %s"), *NodeTimestamps[NodeIndex]->AsString());
+					return;
+				}
+
+				if (ParsedDate.ToUnixTimestamp() == Timestamp) {
+					// We can get a lot more columns, such as tempature, cpu metrics, ram metrics, or the allocation_id.
+					auto NodeGPU0Powers = NodeData->GetObjectField("data")->GetArrayField("gpu0_power")[NodeIndex]->AsArray();
+					auto NodeGPU1Powers = NodeData->GetObjectField("data")->GetArrayField("gpu1_power")[NodeIndex]->AsArray();
+					auto NodeGPU2Powers = NodeData->GetObjectField("data")->GetArrayField("gpu2_power")[NodeIndex]->AsArray();
+					auto NodeGPU3Powers = NodeData->GetObjectField("data")->GetArrayField("gpu3_power")[NodeIndex]->AsArray();
+					for (int32 i = 0; i < NodeRows.Num(); i++) {
+						int32 RowI = NodeRows[i]->AsNumber(), ColI = NodeCols[i]->AsNumber(), ChassiI = NodeChassis[i]->AsNumber(), BladeI = NodeBlades[i]->AsNumber(), NodeI = NodeNodes[i]->AsNumber();
+						if (!IsValidComputeIndex(RowI, ColI, ChassiI, BladeI, NodeI)) {
+							bOutSuccess = false;
+							OutInfoMessage = FString::Printf(TEXT("Invalid node index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
+							return;
+						}
+						auto Node = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
+						Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
+						Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
+						Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();
+						Node->GetGPU(3)->power = NodeGPU3Powers[i]->AsNumber();
+					}
+					NodeIndex += 1;
 				}
 			}
 		}
@@ -319,7 +360,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 
-		Fields = TEXT("pos,allocation_id,cpu0_power,gpu0_power,gpu1_power,gpu2_power,gpu3_power,node_power,ram_power");
+		Fields = TEXT("pos,gpu0_power,gpu1_power,gpu2_power,gpu3_power");
 		request = MakeLVARequest(Token, FString::Printf(
 			TEXT("/frontier/hpc-system/nodes/compact?fields=%s&start=%d&end=%d&granularity=PT%dS"),
 			*Fields, QueryTimestamp, QueryTimestamp + this->QuerySize, this->QueryGranularity
