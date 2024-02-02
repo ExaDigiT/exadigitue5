@@ -21,8 +21,11 @@ Get Unreal Engine 5.1 from the EpicGames Installer or
 https://github.com/EpicGames/UnrealEngine/tree/5.1 (You need to be part of the EpicGames Organization to see the repo.)
 
 ## Running
-To setup the sample data run `Scripts/process_sample.py` (you may need to pip install pandas and pyarrow)
+To setup the sample data run `ExternalResources/process_sample.py` (you may need to pip install pandas and pyarrow)
 
+To use the telemetry data run `ExternalResources\get_telemetry_api_token.py` and use your OLCF credentials to get an API token that will last 8 hours.
+
+Use the "O" key to switch between the Sample and Telmetry data sources, and the "8" key to move the timestamp forward.
 
 ## Comments:
 
