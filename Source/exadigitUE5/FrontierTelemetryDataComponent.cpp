@@ -246,7 +246,6 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 
 void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
 	using namespace FrontierTelemetryDataComponentHelpers;
-	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("FrontierTelemetryDataComponent")));
 	bool bSuccess;
 	FString InfoMessage;
 
