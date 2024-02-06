@@ -166,7 +166,7 @@ public:
  * 
  */
 UCLASS()
-class UE5FRONTIERDT_API UBlueprintInterfaceLibrary : public UBlueprintFunctionLibrary
+class EXADIGITUE5_API UBlueprintInterfaceLibrary : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 public:

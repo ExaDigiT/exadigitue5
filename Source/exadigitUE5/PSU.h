@@ -10,7 +10,7 @@
 #include "PSU.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API APSU : public AActor
+class EXADIGITUE5_API APSU : public AActor
 {
 	GENERATED_BODY()
 	

@@ -6,36 +6,31 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
+#include "ComputeNode.h"
 
-#include "GPU.generated.h"
+#include "Blade.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API AGPU : public AActor
+class EXADIGITUE5_API ABlade : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AGPU();
+	ABlade();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-    
-    UFUNCTION(BlueprintImplementableEvent)
-    void Update_Color_by_Power(double Percentage);
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FAGPUStruct GPU);
+    void Propagate_Json(FABladeStruct Blade);
     
-    UFUNCTION(BlueprintImplementableEvent)
-    void Update_TextRender(double Value, const FString& Unit);
-
     UPROPERTY(BlueprintReadWrite)
-    int32 GPU_ID=0;
+    int32 Blade_ID=0;
     
 };

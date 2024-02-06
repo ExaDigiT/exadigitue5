@@ -2,9 +2,9 @@
 
 using UnrealBuildTool;
 
-public class UE5FrontierDT : ModuleRules
+public class exadigitUE5 : ModuleRules
 {
-	public UE5FrontierDT(ReadOnlyTargetRules Target) : base(Target)
+	public exadigitUE5(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	

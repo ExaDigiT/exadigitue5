@@ -6,19 +6,20 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "Cabinet.h"
-#include "CDU.h"
+#include "CPU.h"
+#include "GPU.h"
+#include "DIMM.h"
 
-#include "FourCab_1CDU3R.generated.h"
+#include "ComputeNode.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API AFourCab_1CDU3R : public AActor
+class EXADIGITUE5_API AComputeNode : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AFourCab_1CDU3R();
+	AComputeNode();
 
 protected:
 	// Called when the game starts or when spawned
@@ -27,11 +28,11 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-    
+
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0, FACabinetStruct Rack1, FACabinetStruct Rack2);
+    void Propagate_Json(FANodeStruct Node);
     
     UPROPERTY(BlueprintReadWrite)
-    int32 First_Cab_ID=0;
+    int32 Node_ID=0;
     
 };

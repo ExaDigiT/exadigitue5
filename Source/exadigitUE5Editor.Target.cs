@@ -3,13 +3,13 @@
 using UnrealBuildTool;
 using System.Collections.Generic;
 
-public class UE5FrontierDTEditorTarget : TargetRules
+public class exadigitUE5EditorTarget : TargetRules
 {
-	public UE5FrontierDTEditorTarget(TargetInfo Target) : base(Target)
+	public exadigitUE5EditorTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V2;
 
-		ExtraModuleNames.AddRange( new string[] { "UE5FrontierDT" } );
+		ExtraModuleNames.AddRange( new string[] { "exadigitUE5" } );
 	}
 }

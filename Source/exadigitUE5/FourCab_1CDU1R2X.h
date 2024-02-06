@@ -6,21 +6,19 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "Tray.h"
+#include "Cabinet.h"
+#include "CDU.h"
 
-
-
-#include "Rack.generated.h"
-
+#include "FourCab_1CDU1R2X.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ARack : public AActor
+class EXADIGITUE5_API AFourCab_1CDU1R2X : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ARack();
+	AFourCab_1CDU1R2X();
 
 protected:
 	// Called when the game starts or when spawned
@@ -31,6 +29,8 @@ public:
 	virtual void Tick(float DeltaTime) override;
     
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FACabinetStruct Cabinet);    
-    
+    void Propagate_Json(FACabinetStruct CDU, FACabinetStruct Rack0, FACabinetStruct Empty, FACabinetStruct Empty2);
+
+    UPROPERTY(BlueprintReadWrite)
+    int32 First_Cab_ID=0;
 };

@@ -3,13 +3,13 @@
 using UnrealBuildTool;
 using System.Collections.Generic;
 
-public class UE5FrontierDTTarget : TargetRules
+public class exadigitUE5Target : TargetRules
 {
-	public UE5FrontierDTTarget(TargetInfo Target) : base(Target)
+	public exadigitUE5Target(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
 		DefaultBuildSettings = BuildSettingsVersion.V2;
 
-		ExtraModuleNames.AddRange( new string[] { "UE5FrontierDT" } );
+		ExtraModuleNames.AddRange( new string[] { "exadigitUE5" } );
 	}
 }

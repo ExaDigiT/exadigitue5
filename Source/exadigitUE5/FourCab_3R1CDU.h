@@ -6,18 +6,19 @@
 #include "GameFramework/Actor.h"
 
 #include "BlueprintInterfaceLibrary.h"
-#include "Chassi.h"
+#include "Cabinet.h"
+#include "CDU.h"
 
-#include "Tray.generated.h"
+#include "FourCab_3R1CDU.generated.h"
 
 UCLASS()
-class UE5FRONTIERDT_API ATray : public AActor
+class EXADIGITUE5_API AFourCab_3R1CDU : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ATray();
+	AFourCab_3R1CDU();
 
 protected:
 	// Called when the game starts or when spawned
@@ -29,11 +30,9 @@ public:
 
     /** Please add a function description */
     UFUNCTION(BlueprintCallable)
-    void Propagate_Json(FAChassiStruct Chassi_Left, FAChassiStruct Chassi_Right);
-
+    void Propagate_Json(FACabinetStruct Rack0, FACabinetStruct Rack1, FACabinetStruct Rack2, FACabinetStruct CDU);
+    
     UPROPERTY(BlueprintReadWrite)
-    int32 Chassi_ID_Left = 0;
-    UPROPERTY(BlueprintReadWrite)
-    int32 Chassi_ID_Right = 0;
+    int32 First_Cab_ID=0;
     
 };

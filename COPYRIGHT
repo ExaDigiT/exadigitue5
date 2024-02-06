@@ -1,0 +1,64 @@
+Intellectual Property Notice
+------------------------------
+
+exadigitUE5 is licensed under the Apache License, Version 2.0 (LICENSE-APACHE
+or http://www.apache.org/licenses/LICENSE-2.0) or the MIT license,
+(LICENSE-MIT or http://opensource.org/licenses/MIT), at your option.
+
+Copyrights and patents in the exadigitUE5 project are retained by contributors.
+No copyright assignment is required to contribute to exadigitUE5.
+
+
+SPDX usage
+------------
+
+Individual files contain SPDX tags instead of the full license text.
+This enables machine processing of license information based on the SPDX
+License Identifiers that are available here: https://spdx.org/licenses/
+
+Files that are dual-licensed as Apache-2.0 OR MIT contain the following
+text in the license header:
+
+    SPDX-License-Identifier: (Apache-2.0 OR MIT)
+
+
+External Packages and Software
+-------------------
+
+exadigitUE5 bundles most external dependencies in the ExternalResources or
+Plugins directories.
+These packages are covered by various permissive licenses.
+A summary listing follows. See the license included with each package for full
+details.
+
+
+SoftwareName: Unreal Engine 5.1
+SoftwareNote: exadigitUE5 uses the UnrealEngine 5.1, which is governed by an
+End User License Agreement (EULA) by EpicGames. The exadigitUE5 project does
+not grant any rights to the engine. Regarding the usage of UnrealEngine, note
+the  following Licensing text:
+```
+Your access to and use of Unreal Engine on GitHub is governed by an End User
+License Agreement (EULA). For the latest terms and conditions, see the license
+and FAQ on the Unreal Engine download page. If you don't agree to the terms in
+your chosen EULA, as amended from time to time, you are not permitted to access
+or use Unreal Engine.
+```
+PackageHomePage: https://github.com/EpicGames/UnrealEngine/tree/5.1
+PackageLicenseDeclared: EULA
+
+PackageName: UnrealEngine-FMIPlugin
+PackageHomePage: https://github.com/ORNL-Modelica/UnrealEngine-FMIPlugin
+PackageLicenseDeclared: Apache-2.0.
+
+PackageName: Microsoft-OpenXR-Unreal
+PackageHomePage: https://github.com/microsoft/Microsoft-OpenXR-Unreal/ 
+PackageLicenseDeclared: MIT
+
+PackageName: MixedReality-UXTools-Unreal
+PackageHomePage: https://github.com/microsoft/MixedReality-UXTools-Unreal/
+PackageLicenseDeclared: MIT
+
+PackageName: WorldLockingTools
+PackageHomePage: https://github.com/microsoft/WorldLockingTools-Unreal 
+PackageLicenseDeclared: MIT

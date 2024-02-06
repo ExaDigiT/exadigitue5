@@ -10,7 +10,7 @@
 
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
-class UE5FRONTIERDT_API UUFrontierDataComponent : public UActorComponent
+class EXADIGITUE5_API UUFrontierDataComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
