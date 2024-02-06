@@ -3,5 +3,5 @@ This also serves as acknowlegement by the individuals listed that their new cont
 
 Matthias Maiterth (maiterthm@ornl.gov), Oak Ridge National Laboratory
 Dane de Wet (dewetd@ornl.gov), Oak Ridge National Laboratory
-Jesse Hine (hinesjr@ornl.gov), Oak Ridge National Laboratory
+Jesse Hines (hinesjr@ornl.gov), Oak Ridge National Laboratory
 Scott Greenwood (greenwoodms@ornl.gov), Oak Ridge National Laboratory
