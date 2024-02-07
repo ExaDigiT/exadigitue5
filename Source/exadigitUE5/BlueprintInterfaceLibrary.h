@@ -175,4 +175,7 @@ public:
 
 public:
     static TSharedPtr<FJsonObject> ReadJson(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage);
+
+    UFUNCTION(BlueprintCallable)
+    static FString ResolvePath(FString Path);
 };
