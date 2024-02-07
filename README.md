@@ -7,18 +7,23 @@ Microsoft Hololens2 based visualization and interation with the system.
 The digital twin provides data ingestion from telemetry, as well as triggering
 and interacting with simulations developed for the wider ExaDigiT project at
 ORNL, as well as for the LUMI system at CSC and other CrayEX Supercomputers.
-For the overarching project, see ExaDigiT at https://code.ornl.gov/whb/exadigit.
+For the overarching project, see ExaDigiT at https://exadigit.github.io,
+with the code repositories at https://code.ornl.gov/exadigit.
 
 ## Setup:
 ```
-git clone --recurse-submodules git@code.ornl.gov:mnq/ue5frontierdt.git
+git clone --recurse-submodules git@code.ornl.gov:exadigit/exadigitue5.git
 ```
 or
 ```
-git clone --recurse-submodules https://code.ornl.gov/mnq/ue5frontierdt.git
+git clone --recurse-submodules https://code.ornl.gov/exadigit/exadigitue5.git
 ```
 Get Unreal Engine 5.1 from the EpicGames Installer or
 https://github.com/EpicGames/UnrealEngine/tree/5.1 (You need to be part of the EpicGames Organization to see the repo.)
+
+For UEFMI, which is a plugin to the project follow the installation guide at
+https://github.com/ORNL-Modelica/UnrealEngine-FMIPlugin
+Especially its contained submodules and fmikit setup! (See README.md#Installation of the project.)
 
 ## Running
 To setup the sample data run `ExternalResources/process_sample.py` (you may need to pip install pandas and pyarrow)
