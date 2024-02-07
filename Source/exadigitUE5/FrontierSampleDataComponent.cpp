@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "FrontierDataComponent.h"
+#include "FrontierSampleDataComponent.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
@@ -9,7 +9,7 @@
 
 
 // Sets default values for this component's properties
-UUFrontierDataComponent::UUFrontierDataComponent()
+UFrontierSampleDataComponent::UFrontierSampleDataComponent()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
@@ -20,7 +20,7 @@ UUFrontierDataComponent::UUFrontierDataComponent()
 
 
 // Called when the game starts
-void UUFrontierDataComponent::BeginPlay()
+void UFrontierSampleDataComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -30,7 +30,7 @@ void UUFrontierDataComponent::BeginPlay()
 
 
 // Called every frame
-void UUFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UFrontierSampleDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
@@ -38,13 +38,14 @@ void UUFrontierDataComponent::TickComponent(float DeltaTime, ELevelTick TickType
 }
 
 
-TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
+TSharedPtr<FJsonObject> UFrontierSampleDataComponent::ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage) {
 	if (!cachedFiles.Contains(FilePath)) {
 		auto Content = UBlueprintInterfaceLibrary::ReadJson(FilePath, bOutSuccess, OutInfoMessage);
 		if (bOutSuccess) {
 			OutInfoMessage = FString::Printf(TEXT("Loaded %s"), *FilePath);
 			cachedFiles.Add(FilePath, Content);
-		} else {
+		}
+		else {
 			return nullptr;
 		}
 	}
@@ -52,68 +53,76 @@ TSharedPtr<FJsonObject> UUFrontierDataComponent::ReadFile(FString FilePath, bool
 	return *cachedFiles.Find(FilePath);
 }
 
+namespace FrontierSampleDataComponentHelpers {
+	const TMap<int32, int32> CDUCabinetIndexes = {
+		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+		{2,  3},
+		{3,  4},
+		{6,  8},
+		{9, 12},
+	};
 
-const TMap<int32, int32> CDUCabinetIndexes = {
-	// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
-	{2,  3},
-	{3,  4},
-	{6,  8},
-	{9, 12},
-};
+	const TMap<int32, int32> ComputeRackCabinetIndexes = {
+		{ 0,  0},
+		{ 1,  1},
+		{ 2,  2},
+		// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+		{ 3,  5},
+		{ 4,  6},
+		{ 5,  7},
+		// cabinet_8 is a CDU
+		{ 6,  9},
+		{ 7, 10},
+		{ 8, 11},
+		// cabinet_12 is a CDU
+		{ 9, 13},
+		{10, 14},
+		{11, 15},
+	};
 
-const TMap<int32, int32> ComputeRackCabinetIndexes = {
-	{ 0,  0},
-	{ 1,  1},
-	{ 2,  2},
-	// cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
-	{ 3,  5},
-	{ 4,  6},
-	{ 5,  7},
-	// cabinet_8 is a CDU
-	{ 6,  9},
-	{ 7, 10},
-	{ 8, 11},
-	// cabinet_12 is a CDU
-	{ 9, 13},
-	{10, 14},
-	{11, 15},
-};
+	bool IsValidCDUIndex(int32 Row, int32 Col) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			CDUCabinetIndexes.Contains(Col)
+		);
+	}
 
-
-bool IsValidCDUIndex(int32 Row, int32 Col) {
-	return (
-		20 <= Row && Row <= 26 &&
-		0 <= Col && Col <= 11 &&
-		CDUCabinetIndexes.Contains(Col)
-	);
+	bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+		return (
+			20 <= Row && Row <= 26 &&
+			0 <= Col && Col <= 11 &&
+			0 <= Chassis && Chassis <= 7 &&
+			0 <= Blade && Blade <= 7 &&
+			0 <= Node && Node <= 1
+		);
+	}
 }
 
-bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
-	return (
-		20 <= Row && Row <= 26 &&
-		0 <= Col && Col <= 11 &&
-		0 <= Chassis && Chassis <= 7 &&
-		0 <= Blade && Blade <= 7 &&
-		0 <= Node && Node <= 1
-	);
-}
+void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) {
+	using namespace FrontierSampleDataComponentHelpers;
+	bool bSuccess;
+	FString InfoMessage;
 
-void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage) {
+	FString FullDataPath = UBlueprintInterfaceLibrary::ResolvePath(this->DataPath);
+
 	int64 FileTimestamp = Timestamp - (Timestamp % (5 * 60)); // floor timestamp to 5 minutes
 	FString FileName = FDateTime::FromUnixTimestamp(FileTimestamp).ToFormattedString(TEXT("%Y%m%dT%H%M%S")) + ".json";
 	FString PrettyTimestamp = FDateTime::FromUnixTimestamp(Timestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
 
 	FAClusterStruct RetData = FAClusterStruct();
-	Data = FAClusterStruct();
 
-	if (!cachedFiles.Contains(DataPath + "/cduts/" + FileName)) {
+	if (!cachedFiles.Contains(FullDataPath + "/cduts/" + FileName)) {
 		cachedFiles.Empty(); // clear the cache
-		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading data files %s/*/%s"), *DataPath, *FileName));
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading data files %s/*/%s"), *FullDataPath, *FileName));
 	}
 	GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Loading timestamp %s"), *PrettyTimestamp));
 
-	TSharedPtr<FJsonObject> CDUData = ReadFile(DataPath + "/cduts/" + FileName, bOutSuccess, OutInfoMessage);
-	if (!bOutSuccess) return;
+	TSharedPtr<FJsonObject> CDUData = ReadFile(FullDataPath + "/cduts/" + FileName, bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
 	auto CDUTimestamps = CDUData->GetArrayField("timestamp");
 	auto CDUXnames = CDUData->GetArrayField("xname");
 	auto CDURows = CDUData->GetArrayField("row");
@@ -124,8 +133,9 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		if (Timestamp == CDUTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = CDURows[i]->AsNumber(), ColI = CDUCols[i]->AsNumber();
 			if (!IsValidCDUIndex(RowI, ColI)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d"), RowI, ColI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d"), RowI, ColI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
 			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
@@ -133,8 +143,11 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		}
 	}
 
-	TSharedPtr<FJsonObject> ChassisData = ReadFile(DataPath + "/chassists/" + FileName, bOutSuccess, OutInfoMessage);
-	if (!bOutSuccess) return;
+	TSharedPtr<FJsonObject> ChassisData = ReadFile(FullDataPath + "/chassists/" + FileName, bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
 	auto ChassisTimestamps = ChassisData->GetArrayField("timestamp");
 	auto ChassisXnames = ChassisData->GetArrayField("xname");
 	auto ChassisRows = ChassisData->GetArrayField("row");
@@ -149,8 +162,9 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		if (Timestamp == ChassisTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = ChassisRows[i]->AsNumber(), ColI = ChassisCols[i]->AsNumber(), ChassiI = ChassisChassis[i]->AsNumber();
 			if (!IsValidComputeIndex(RowI, ColI, ChassiI, 0, 0)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d"), RowI, ColI, ChassiI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d %d"), RowI, ColI, ChassiI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
 			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
@@ -161,8 +175,11 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 		}
 	}
 
-	 TSharedPtr<FJsonObject> NodeData = ReadFile(DataPath + "/nodets/" + FileName, bOutSuccess, OutInfoMessage);
-	 if (!bOutSuccess) return;
+	 TSharedPtr<FJsonObject> NodeData = ReadFile(FullDataPath + "/nodets/" + FileName, bSuccess, InfoMessage);
+	 if (!bSuccess) {
+		 GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		 return;
+	 }
 	 auto NodeTimestamps = NodeData->GetArrayField("timestamp");
 	 auto NodeXnames = NodeData->GetArrayField("xname");
 	 auto NodeRows = NodeData->GetArrayField("row");
@@ -180,8 +197,9 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 	 	if (Timestamp == NodeTimestamps[i]->AsNumber()) { // Timestamp should be floored to 15 seconds to match data
 			int32 RowI = NodeRows[i]->AsNumber(), ColI = NodeCols[i]->AsNumber(), ChassiI = NodeChassis[i]->AsNumber(), BladeI = NodeBlades[i]->AsNumber(), NodeI = NodeNodes[i]->AsNumber();
 			if (!IsValidComputeIndex(RowI, ColI, ChassiI, BladeI, NodeI)) {
-				bOutSuccess = false;
-				OutInfoMessage = FString::Printf(TEXT("Invalid index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
+				bSuccess = false;
+				InfoMessage = FString::Printf(TEXT("Invalid index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
 			
@@ -193,6 +211,6 @@ void UUFrontierDataComponent::GetData(FString DataPath, int64 Timestamp, FAClust
 	 	}
 	 }
 
-	bOutSuccess = true;
-	Data = RetData;
+	bSuccess = true;
+	Cluster->Propagate_Json(RetData);
 }

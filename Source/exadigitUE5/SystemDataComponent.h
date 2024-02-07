@@ -4,32 +4,27 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "Serialization/JsonSerializer.h"
 #include "BlueprintInterfaceLibrary.h"
-#include "FrontierDataComponent.generated.h"
+#include "Frontier.h"
+#include "SystemDataComponent.generated.h"
 
 
-UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
-class EXADIGITUE5_API UUFrontierDataComponent : public UActorComponent
+UCLASS(Abstract, meta=(BlueprintSpawnableComponent))
+class EXADIGITUE5_API USystemDataComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:	
 	// Sets default values for this component's properties
-	UUFrontierDataComponent();
+	USystemDataComponent();
 
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
-
-	TMap<FString, TSharedPtr<FJsonObject>> cachedFiles;
-	virtual TSharedPtr<FJsonObject> ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
-
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
-	void GetData(FString DataPath, int64 Timestamp, FAClusterStruct& Data, bool& bOutSuccess, FString& OutInfoMessage);
+	virtual void GetData(AFrontier* Cluster, int64 Timestamp);
 };
-
