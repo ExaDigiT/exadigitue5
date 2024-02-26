@@ -32,6 +32,10 @@
 			"Name": "ModelingToolsEditorMode",
 			"Enabled": true
 		},
+		{
+			"Name": "DatasmithImporter",
+			"Enabled": true
+		}
 	],
 	"TargetPlatforms": [
 		"PS4",
