@@ -55,4 +55,7 @@ public:
 
 	// UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
 	virtual void GetData(AFrontier* Cluster, int64 Timestamp);
+	// UFUNCTION(BlueprintCallable, Category = "MM | Get Job Data")
+	virtual void GetJobData(AFrontier* Cluster, int64 Timestamp);
+
 };
