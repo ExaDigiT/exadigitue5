@@ -373,3 +373,110 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	}
 	// else a request for the timestamp is already running, so just wait for it to finish
 }
+
+
+void UFrontierTelemetryDataComponent::GetJobData(AFrontier* Cluster, int64 Timestamp) {
+	using namespace FrontierTelemetryDataComponentHelpers;
+	bool bSuccess;
+	FString InfoMessage;
+
+	FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+	if (!bSuccess) {
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+		return;
+	}
+
+	this->TimestampQueue.Add(Timestamp);
+	int64 QueryTimestamp = Timestamp - (Timestamp % this->QuerySize); // floor timestamp
+	FString PrettyQueryTimestamp = FDateTime::FromUnixTimestamp(QueryTimestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
+
+	if (this->QueryCache.Contains(Timestamp)) {
+		// Will find and propogate the newly added Timestamp in TimestampQueue immediately
+		this->PropagateAvailable(Cluster);
+	}
+	else if (this->CurrentRequestTimestamp != QueryTimestamp) { // A request for this timestamp isn't already running
+		// Cancel any existing requests
+		for (auto& Request : this->pRequests) {
+			Request->CancelRequest();
+		}
+		// This will already be empty as CancelRequests seems to trigger OnProcessRequestComplete immediately which removes request from the list.
+		this->pRequests.Empty();
+		this->CurrentRequestTimestamp = QueryTimestamp;
+
+		// We will collect the results of the 3 queries in here, and then trigger propagate when they are all ready
+		TSharedPtr<FJsonObject> Responses = MakeShareable(new FJsonObject());
+
+		auto HandleResponse = [this, Cluster, QueryTimestamp, PrettyQueryTimestamp, Responses](FString Key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			bool bSuccess;
+			FString InfoMessage;
+			TSharedPtr<FJsonObject> ResponseObject;
+			this->pRequests.Remove(pRequest); // Remove the request now that it's complete
+
+			if (bConnectedSuccessfully) {
+				auto ResponseCode = pResponse->GetResponseCode();
+				FString ResponseContent = pResponse->GetContentAsString();
+				bool bParseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ResponseContent), ResponseObject);
+
+				if (200 <= ResponseCode && ResponseCode < 300 && bParseable) {
+					bSuccess = true;
+				}
+				else {
+					bSuccess = false;
+					if (bParseable && ResponseObject->HasField("message")) {
+						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseObject->GetStringField("message"));
+					}
+					else {
+						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseContent);
+					}
+				}
+			}
+			else {
+				bSuccess = false;
+				InfoMessage = TEXT("Request Failed");
+			}
+
+			if (bSuccess) {
+				Responses->SetObjectField(Key, ResponseObject);
+			}
+			else {
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+				Responses->SetObjectField(Key, nullptr);
+			}
+
+			// Check if all three requests have finished, if so cache and propagate the data
+			if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) {
+				this->CurrentRequestTimestamp = 0;
+
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Got data for %s"), *PrettyQueryTimestamp));
+				this->CacheRequests(QueryTimestamp, Responses, bSuccess, InfoMessage);
+				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Finished parsing %s"), *PrettyQueryTimestamp));
+
+				if (bSuccess) {
+					this->PropagateAvailable(Cluster);
+				}
+				else {
+					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+				}
+			}
+			};
+
+		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Querying data for %s"), *PrettyQueryTimestamp));
+
+		
+		
+		//frontier/jobs/list?start=2024-01-01T00:00:00Z&end=2024-01-01T01:00:00Z&limit=9999&fields=allocation_id,xnames
+		FString Fields = TEXT("allocation_id,xnames");
+		auto request = MakeLVARequest(Token, FString::Printf(
+			TEXT("frontier/jobs/list?start=%d&end=%d&limit=9999&fields=%s"),
+			QueryTimestamp, QueryTimestamp + this->QuerySize,
+			*Fields)
+		);
+
+		// requests are async, callback executes when complete
+		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
+			HandleResponse("jobs", pRequest, pResponse, bConnectedSuccessfully);
+			});
+		request->ProcessRequest();
+		this->pRequests.Add(request);
+	}
+}

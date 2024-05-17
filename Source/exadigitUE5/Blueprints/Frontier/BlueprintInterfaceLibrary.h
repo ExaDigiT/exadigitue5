@@ -81,6 +81,9 @@ public:
     FACPUStruct* GetCPU(int32 Index);
     FAGPUStruct* GetGPU(int32 Index);
     FADIMMStruct* GetDIMM(int32 Index);
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "MM | Node")
+    int jobID = 0;
 };
 
 
