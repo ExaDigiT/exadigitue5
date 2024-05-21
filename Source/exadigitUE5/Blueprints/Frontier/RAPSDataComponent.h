@@ -86,19 +86,23 @@ public:
     // Called every frame
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
+    // UFUNCTION(BlueprintCallable, Category = "MM | Run Simulation")
+    virtual void RunSimulation();
+
     // UFUNCTION(BlueprintCallable, Category = "MM | Get Simulation List")
     virtual void GetSimulationList();
 
     // UFUNCTION(BlueprintCallable, Category = "MM | Get Simulation By ID")
-    virtual void GetSimulationById();
+    virtual void GetSimulationById(const FString& SimulationId);
 
-    // UFUNCTION(BlueprintCallable, Category = "MM | Get Simulation Output")
-    virtual void GetSimulationOutput();
+    // UFUNCTION(BlueprintCallable, Category = "MM | Get Cooling CDU")
+    virtual void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End);
 
-    // UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
-    //virtual void GetData(AFrontier* Cluster, int64 Timestamp);
-    // UFUNCTION(BlueprintCallable, Category = "MM | Get Job Data")
-    //virtual void GetJobData(AFrontier* Cluster, int64 Timestamp);
+    // UFUNCTION(BlueprintCallable, Category = "MM | Get Scheduler Jobs")
+    virtual void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End);
+
+    // UFUNCTION(BlueprintCallable, Category = "MM | Get Scheduler System Stats")
+    virtual void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End);
 
     // Function to populate the simulation queue from a JSON response
     void PopulateSimulationQueueFromJson(const FString& JsonString);
@@ -106,6 +110,18 @@ public:
 private:
     // Function to handle the HTTP response for GetSimulationList
     void OnGetSimulationListResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+
+    // Function to handle the HTTP response for GetSimulationById
+    void OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+
+    // Function to handle the HTTP response for GetCoolingCdu
+    void OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+
+    // Function to handle the HTTP response for GetSchedulerJobs
+    void OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+
+    // Function to handle the HTTP response for GetSchedulerSystemStats
+    void OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
     // Function to handle specific response codes
     void HandleResponseCode(int32 ResponseCode, const FString& ResponseContent);
