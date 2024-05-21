@@ -8,6 +8,10 @@
 #include "Interfaces/IHttpResponse.h"
 #include "JsonObjectConverter.h"
 #include "Frontier.h"
+#include "Engine/Engine.h"
+#include "Misc/OutputDeviceDebug.h"
+#include "Logging/LogMacros.h"
+
 
 // Sets default values for this component's properties
 URAPSDataComponent::URAPSDataComponent()
@@ -40,7 +44,7 @@ namespace RAPSDataComponentHelpers
         Request->SetVerb(Verb);
         Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
         Request->SetURL(ApiBase + Url);
-        if (Verb == TEXT("POST") || Verb == TEXT("PUT"))
+        if (Verb == TEXT("POST"))
         {
             Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
             Request->SetContentAsString(RequestBody);
@@ -56,12 +60,17 @@ void URAPSDataComponent::RunSimulation()
     bool bSuccess;
     FString InfoMessage;
 
+    UE_LOG(LogTemp, Log, TEXT("RunSimulation CALLED"));
+
     FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     if (!bSuccess)
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
         return;
     }
+
+    // Debugging, check that token is being generated
+    UE_LOG(LogTemp, Log, TEXT("Token: %s"), *Token);
 
     // Create JSON body for the POST request
     TSharedPtr<FJsonObject> JsonObject = MakeShareable(new FJsonObject);
@@ -126,7 +135,8 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
     {
     case 200:
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Simulation started successfully"));
-        // Handle the successful response here
+        // Handle the successful response here ...
+        
         break;
 
     case 422:
