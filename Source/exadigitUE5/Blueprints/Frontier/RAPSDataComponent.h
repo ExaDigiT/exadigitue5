@@ -8,8 +8,10 @@
 #include "HttpModule.h"
 #include "Interfaces/IHttpRequest.h"
 #include "Interfaces/IHttpResponse.h"
+#include "JsonObjectConverter.h"
 #include "RAPSDataComponent.generated.h"
 
+// Define the FSimulationResult struct
 USTRUCT(BlueprintType)
 struct FSimulationResult
 {
@@ -46,6 +48,90 @@ struct FSimulationResult
     TMap<FString, FString> Config;
 };
 
+USTRUCT(BlueprintType)
+struct FJob
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString Name;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    int32 AllocationNodes;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString TimeSubmission;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString TimeLimit;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    int32 CpuUtil;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    int32 GpuUtil;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    TArray<int32> CpuTrace;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    TArray<int32> GpuTrace;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString EndState;
+};
+
+USTRUCT(BlueprintType)
+struct FScheduler
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    bool Enabled;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    TArray<int32> DownNodes;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString JobsMode;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    TArray<FJob> Jobs;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    int32 Seed;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    int32 NumJobs;
+};
+
+USTRUCT(BlueprintType)
+struct FCooling
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    bool Enabled;
+};
+
+USTRUCT(BlueprintType)
+struct FSimulationConfig
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString Start;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString End;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FScheduler Scheduler;
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FCooling Cooling;
+};
+
 UCLASS(meta = (BlueprintSpawnableComponent))
 class EXADIGITUE5_API URAPSDataComponent : public USystemDataComponent
 {
@@ -62,7 +148,7 @@ public:
     FString TokenPath;
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void RunSimulation();
+    void RunSimulation(const FSimulationConfig& SimulationConfig);
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
     void GetSimulationList();
