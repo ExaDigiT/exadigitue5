@@ -65,9 +65,7 @@ void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig
     {
         UE_LOG(LogTemp, Error, TEXT("Failed to read token: %s"), *InfoMessage);
         return;
-    }
-
-    UE_LOG(LogTemp, Log, TEXT("Token: %s"), *Token);*/
+    };*/
 
     // Serialize SimulationConfig to JSON
     FString RequestBody;
@@ -179,6 +177,9 @@ void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FSt
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
     FString InfoMessage;
+
+    UE_LOG(LogTemp, Log, TEXT("TESTING"));
+    UE_LOG(LogTemp, Log, TEXT("Simulation Id: %s"), *SimulationId);
 
     FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     if (!bSuccess)
