@@ -55,17 +55,17 @@ namespace RAPSDataComponentHelpers
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
 {
     using namespace RAPSDataComponentHelpers;
-    //bool bSuccess;
+    bool bSuccess;
     FString InfoMessage;
 
     UE_LOG(LogTemp, Log, TEXT("RunSimulation called"));
 
-    /*FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     if (!bSuccess)
     {
         UE_LOG(LogTemp, Error, TEXT("Failed to read token: %s"), *InfoMessage);
         return;
-    };*/
+    };
 
     // Serialize SimulationConfig to JSON
     FString RequestBody;
@@ -75,14 +75,33 @@ void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig
         return;
     }
 
-    UE_LOG(LogTemp, Log, TEXT("Request Body: %s"), *RequestBody);
+    // UE_LOG(LogTemp, Log, TEXT("Request Body: %s"), *RequestBody);
 
     // Create the HTTP request
-    /*TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/run"), TEXT("POST"), RequestBody);
-    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnRunSimulationResponse);
-    Request->ProcessRequest();
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/run"), TEXT("POST"), RequestBody);
 
-    UE_LOG(LogTemp, Log, TEXT("HTTP request sent with body: %s"), *RequestBody);*/
+    if (!Request.IsValid())
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to create HTTP request"));
+        return;
+    }
+
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnRunSimulationResponse);
+
+    UE_LOG(LogTemp, Log, TEXT("About to process HTTP request"));
+    bool bRequestSent = Request->ProcessRequest();
+    if (bRequestSent)
+    {
+        UE_LOG(LogTemp, Log, TEXT("HTTP request sent with body: %s"), *RequestBody);
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to send HTTP request"));
+    }
+
+    //Request->ProcessRequest();
+
+    //UE_LOG(LogTemp, Log, TEXT("HTTP request sent with body: %s"), *RequestBody);
 }
 
 void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
