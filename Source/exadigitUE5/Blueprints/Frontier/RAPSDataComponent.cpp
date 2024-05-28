@@ -58,14 +58,12 @@ void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig
     bool bSuccess;
     FString InfoMessage;
 
-    UE_LOG(LogTemp, Log, TEXT("RunSimulation called"));
-
     FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     if (!bSuccess)
     {
-        UE_LOG(LogTemp, Error, TEXT("Failed to read token: %s"), *InfoMessage);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
         return;
-    };
+    }
 
     // Serialize SimulationConfig to JSON
     FString RequestBody;
@@ -75,33 +73,10 @@ void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig
         return;
     }
 
-    // UE_LOG(LogTemp, Log, TEXT("Request Body: %s"), *RequestBody);
-
-    // Create the HTTP request
+    // Create and process the HTTP request
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/run"), TEXT("POST"), RequestBody);
-
-    if (!Request.IsValid())
-    {
-        UE_LOG(LogTemp, Error, TEXT("Failed to create HTTP request"));
-        return;
-    }
-
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnRunSimulationResponse);
-
-    UE_LOG(LogTemp, Log, TEXT("About to process HTTP request"));
-    bool bRequestSent = Request->ProcessRequest();
-    if (bRequestSent)
-    {
-        UE_LOG(LogTemp, Log, TEXT("HTTP request sent with body: %s"), *RequestBody);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Error, TEXT("Failed to send HTTP request"));
-    }
-
-    //Request->ProcessRequest();
-
-    //UE_LOG(LogTemp, Log, TEXT("HTTP request sent with body: %s"), *RequestBody);
+    Request->ProcessRequest();
 }
 
 void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
@@ -115,9 +90,6 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
     int32 ResponseCode = Response->GetResponseCode();
     FString ResponseContent = Response->GetContentAsString();
 
-    UE_LOG(LogTemp, Log, TEXT("Response Code: %d"), ResponseCode);
-    UE_LOG(LogTemp, Log, TEXT("Response Content: %s"), *ResponseContent);
-
     switch (ResponseCode)
     {
     case 200:
@@ -126,7 +98,7 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
         break;
 
     case 422:
-        UE_LOG(LogTemp, Error, TEXT("Validation error: Check the parameters"));
+        UE_LOG(LogTemp, Error, TEXT("Status Code 422: %s"), *ResponseContent);
         break;
 
     default:
@@ -134,6 +106,7 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
         break;
     }
 }
+
 
 void URAPSDataComponent::GetSimulationList()
 {
