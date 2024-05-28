@@ -157,7 +157,8 @@ public:
     void GetSimulationById(const FString& SimulationId);
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End);
+    void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
     void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End);
@@ -166,7 +167,7 @@ public:
     void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End);
 
     // Function to populate the simulation queue from a JSON response
-    void PopulateSimulationQueueFromJson(const FString& JsonString);
+    // void PopulateSimulationQueueFromJson(const FString& JsonString);
 
 private:
     // Called when the game starts
@@ -189,9 +190,6 @@ private:
 
     // Function to handle the HTTP response for GetSchedulerSystemStats
     void OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
-
-    // Function to handle specific response codes
-    void HandleResponseCode(int32 ResponseCode, const FString& ResponseContent);
 
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
