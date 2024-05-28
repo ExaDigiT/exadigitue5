@@ -54,31 +54,31 @@ struct FJob
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString Name;
+    FString name;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 AllocationNodes;
+    int32 allocation_nodes;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString TimeSubmission;
+    FString time_submission;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString TimeLimit;
+    FString time_limit;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 CpuUtil;
+    int32 cpu_util;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 GpuUtil;
+    int32 gpu_util;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<int32> CpuTrace;
+    TArray<int32> cpu_trace;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<int32> GpuTrace;
+    TArray<int32> gpu_trace;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString EndState;
+    FString end_state;
 };
 
 USTRUCT(BlueprintType)
