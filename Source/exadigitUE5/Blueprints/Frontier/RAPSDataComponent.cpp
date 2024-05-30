@@ -93,7 +93,7 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
     switch (ResponseCode)
     {
     case 200:
-        UE_LOG(LogTemp, Log, TEXT("Simulation started successfully"));
+        UE_LOG(LogTemp, Log, TEXT("Simulation Ran Successfully: %s"), *ResponseContent);
         // Handle the successful response here
         break;
 
@@ -107,7 +107,7 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
     }
 }
 
-void URAPSDataComponent::GetSimulationList()
+void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields = TArray<FString>(), const int32 Limit = -1, const int32 Offset = -1)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -120,7 +120,32 @@ void URAPSDataComponent::GetSimulationList()
         return;
     }
 
-    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/list"));
+    // Start constructing the URL
+    FString Url = TEXT("/frontier/simulation/list");
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (Limit >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("limit=%d"), Limit));
+    }
+    if (Offset >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("offset=%d"), Offset));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSimulationListResponse);
     Request->ProcessRequest();
 }
@@ -283,7 +308,7 @@ void URAPSDataComponent::OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpR
     }
 }
 
-void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End)
+void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& TimeTravel = TEXT(""), const int32 Limit = -1, const int32 Offset = -1, const TArray<FString>& Fields = TArray<FString>())
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -296,7 +321,43 @@ void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FSt
         return;
     }
 
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/jobs?start=%s&end=%s"), *SimulationId, *Start, *End);
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/jobs"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (!TimeTravel.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("time_travel=%s"), *TimeTravel));
+    }
+    if (Limit >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("limit=%d"), Limit));
+    }
+    if (Offset >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("offset=%d"), Offset));
+    }
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerJobsResponse);
     Request->ProcessRequest();
@@ -331,7 +392,7 @@ void URAPSDataComponent::OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHt
     }
 }
 
-void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End)
+void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& Granularity = TEXT(""), const FString& Resolution = TEXT(""))
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -344,7 +405,34 @@ void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, co
         return;
     }
 
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/system?start=%s&end=%s"), *SimulationId, *Start, *End);
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/system"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (!Granularity.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("granularity=%s"), *Granularity));
+    }
+    if (!Resolution.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerSystemStatsResponse);
     Request->ProcessRequest();

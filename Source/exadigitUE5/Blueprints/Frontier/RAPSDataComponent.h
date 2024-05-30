@@ -151,7 +151,7 @@ public:
     void RunSimulation(const FSimulationConfig& SimulationConfig);
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void GetSimulationList();
+    void GetSimulationList(const TArray<FString>& Fields, const int32 Limit, const int32 offset);
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
     void GetSimulationById(const FString& SimulationId);
@@ -159,12 +159,11 @@ public:
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
     void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
+    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End, const FString& TimeTravel, const int32 Limit, const int32 Offset, const TArray<FString>& Fields);
 
     UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End);
-
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End);
+    void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End, const FString& Granularity, const FString& Resolution);
 
     // Function to populate the simulation queue from a JSON response
     // void PopulateSimulationQueueFromJson(const FString& JsonString);
