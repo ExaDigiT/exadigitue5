@@ -1,0 +1,492 @@
+#include "RAPSDataComponent.h"
+#include "Serialization/JsonSerializer.h"
+#include "Misc/FileHelper.h"
+#include "Misc/DateTime.h"
+#include "Misc/DefaultValueHelper.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
+#include "JsonObjectConverter.h"
+#include "Frontier.h"
+
+// Sets default values for this component's properties
+URAPSDataComponent::URAPSDataComponent()
+{
+    // Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
+    // off to improve performance if you don't need them.
+    PrimaryComponentTick.bCanEverTick = true;
+}
+
+// Called when the game starts
+void URAPSDataComponent::BeginPlay()
+{
+    Super::BeginPlay();
+}
+
+// Called every frame
+void URAPSDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+    // ...
+}
+
+namespace RAPSDataComponentHelpers
+{
+    TSharedPtr<IHttpRequest> MakeRAPSRequest(FString Token, FString Url, FString Verb = TEXT("GET"), FString RequestBody = TEXT(""))
+    {
+        // Docs for API available at: APIURL
+        FString ApiBase = TEXT("APIURL");
+        FHttpModule& HttpModule = FHttpModule::Get();
+        TSharedPtr<IHttpRequest> Request = HttpModule.CreateRequest();
+        Request->SetVerb(Verb);
+        Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+        Request->SetURL(ApiBase + Url);
+        if (Verb == TEXT("POST") || Verb == TEXT("PUT"))
+        {
+            Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+            Request->SetContentAsString(RequestBody);
+        }
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
+        return Request;
+    }
+}
+
+void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Serialize SimulationConfig to JSON
+    FString RequestBody;
+    if (!FJsonObjectConverter::UStructToJsonObjectString(SimulationConfig, RequestBody))
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to serialize SimulationConfig to JSON"));
+        return;
+    }
+
+    // Create and process the HTTP request
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/run"), TEXT("POST"), RequestBody);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnRunSimulationResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to run simulation"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Simulation Ran Successfully: %s"), *ResponseContent);
+        // Handle the successful response here
+        break;
+
+    case 422:
+        UE_LOG(LogTemp, Error, TEXT("Status Code 422: %s"), *ResponseContent);
+        break;
+
+    default:
+        UE_LOG(LogTemp, Error, TEXT("Unexpected error: %d"), ResponseCode);
+        break;
+    }
+}
+
+void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields = TArray<FString>(), const int32 Limit = -1, const int32 Offset = -1)
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = TEXT("/frontier/simulation/list");
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (Limit >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("limit=%d"), Limit));
+    }
+    if (Offset >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("offset=%d"), Offset));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSimulationListResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnGetSimulationListResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation list"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
+        //PopulateSimulationQueueFromJson(ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
+        break;
+
+    case 422:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        break;
+
+    default:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+        break;
+    }
+}
+
+void URAPSDataComponent::GetSimulationById(const FString& SimulationId)
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s"), *SimulationId);
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSimulationByIdResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation by id"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
+        // Handle the successful response here
+        break;
+
+    case 422:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        break;
+
+    default:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+        break;
+    }
+}
+
+void URAPSDataComponent::GetCoolingCdu(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const TArray<FString>& Fields = TArray<FString>(), const FString& Granularity = TEXT(""), const FString& Resolution = TEXT(""))
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/cooling/cdu"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (!Granularity.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("granularity=%s"), *Granularity));
+    }
+    if (!Resolution.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetCoolingCduResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+        // Handle the successful response here
+        break;
+
+    case 422:
+        UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        break;
+
+    default:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+        break;
+    }
+}
+
+void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& TimeTravel = TEXT(""), const int32 Limit = -1, const int32 Offset = -1, const TArray<FString>& Fields = TArray<FString>())
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/jobs"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (!TimeTravel.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("time_travel=%s"), *TimeTravel));
+    }
+    if (Limit >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("limit=%d"), Limit));
+    }
+    if (Offset >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("offset=%d"), Offset));
+    }
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerJobsResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get scheduler jobs data"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Scheduler Jobs: %s"), *ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved scheduler jobs data"));
+        // Handle the successful response here
+        break;
+
+    case 422:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        break;
+
+    default:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+        break;
+    }
+}
+
+void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& Granularity = TEXT(""), const FString& Resolution = TEXT(""))
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/system"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (!Granularity.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("granularity=%s"), *Granularity));
+    }
+    if (!Resolution.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerSystemStatsResponse);
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+{
+    if (!bWasSuccessful || !Response.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get scheduler system stats data"));
+        return;
+    }
+
+    int32 ResponseCode = Response->GetResponseCode();
+    FString ResponseContent = Response->GetContentAsString();
+
+    switch (ResponseCode)
+    {
+    case 200:
+        UE_LOG(LogTemp, Log, TEXT("Scheduler System Stats: %s"), *ResponseContent);
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved scheduler system stats data"));
+        // Handle the successful response here
+        break;
+
+    case 422:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        break;
+
+    default:
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+        break;
+    }
+}
+
+//void URAPSDataComponent::PopulateSimulationQueueFromJson(const FString& JsonString)
+//{
+//    TSharedPtr<FJsonObject> JsonObject;
+//    TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonString);
+//
+//    if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+//    {
+//        const TArray<TSharedPtr<FJsonValue>>* JsonResults;
+//        if (JsonObject->TryGetArrayField(TEXT("results"), JsonResults))
+//        {
+//            for (auto& JsonValue : *JsonResults)
+//            {
+//                TSharedPtr<FJsonObject> JsonResultObject = JsonValue->AsObject();
+//                if (JsonResultObject.IsValid())
+//                {
+//                    FSimulationResult Result;
+//                    FJsonObjectConverter::JsonObjectToUStruct(JsonResultObject.ToSharedRef(), &Result, 0, 0);
+//                    SimulationQueue.Add(Result);
+//                }
+//            }
+//        }
+//    }
+//}
