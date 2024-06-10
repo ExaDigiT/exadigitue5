@@ -1,7 +1,7 @@
 # exadigitUE5
 
 ## Exascale Digital Twin using Unreal Engine 5 - Project Description
-This project provides the basis for ORNL's exascale digital twin.
+This project provides the AR/VR interface to ORNL's exascale digital twin.
 The main functionality is implemented using Unreal Engine 5.1 for Desktop or
 Microsoft Hololens2 based visualization and interation with the system.
 The digital twin provides data ingestion from telemetry, as well as triggering
