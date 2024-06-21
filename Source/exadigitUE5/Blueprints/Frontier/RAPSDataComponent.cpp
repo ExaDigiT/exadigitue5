@@ -8,6 +8,12 @@
 #include "Interfaces/IHttpResponse.h"
 #include "JsonObjectConverter.h"
 #include "Frontier.h"
+#include "Misc/DateTime.h"
+#include "Misc/Timespan.h"
+#include "Logging/LogMacros.h"
+#include "CoreMinimal.h"
+#include "Containers/UnrealString.h"
+#include "Containers/Array.h"
 
 // Sets default values for this component's properties
 URAPSDataComponent::URAPSDataComponent()
@@ -51,6 +57,78 @@ namespace RAPSDataComponentHelpers
         return Request;
     }
 }
+
+TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward, const FString StartTime, const FString EndTime)
+{
+    // Initialize DateTime objects to hold the parsed date and time
+    FDateTime ParsedStartTimeStamp;
+    FDateTime ParsedEndTimeStamp;
+    FDateTime ParsedStartTime;
+    FDateTime ParsedEndTime;
+
+    // Parse the TimeStampStart, TimeStampEnd, StartTime, and EndTime strings into DateTime objects using ISO8601 format
+    if (FDateTime::ParseIso8601(*TimeStampStart, ParsedStartTimeStamp) &&
+        FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp) &&
+        FDateTime::ParseIso8601(*StartTime, ParsedStartTime) &&
+        FDateTime::ParseIso8601(*EndTime, ParsedEndTime))
+    {
+        // Create a Timespan object representing 15 seconds
+        FTimespan FifteenSeconds = FTimespan(0, 0, 15);
+
+        // Declare new DateTime objects for the adjusted timestamps
+        FDateTime NewStartDateTime;
+        FDateTime NewEndDateTime;
+
+        if (forward)
+        {
+            // Move both timestamps forward by 15 seconds
+            NewStartDateTime = ParsedStartTimeStamp + FifteenSeconds;
+            NewEndDateTime = ParsedEndTimeStamp + FifteenSeconds;
+
+            // Ensure NewEndDateTime does not exceed EndTime
+            if (NewEndDateTime > ParsedEndTime)
+            {
+                NewEndDateTime = ParsedEndTime;
+                NewStartDateTime = NewEndDateTime - FifteenSeconds;
+                // Log a warning message
+                UE_LOG(LogTemp, Warning, TEXT("End of simulation reached, cannot step forward"));
+            }
+        }
+        else
+        {
+            // Move both timestamps backward by 15 seconds
+            NewStartDateTime = ParsedStartTimeStamp - FifteenSeconds;
+            NewEndDateTime = ParsedEndTimeStamp - FifteenSeconds;
+
+            // Ensure NewStartDateTime does not go below StartTime
+            if (NewStartDateTime < ParsedStartTime)
+            {
+                NewStartDateTime = ParsedStartTime;
+                NewEndDateTime = NewStartDateTime + FifteenSeconds;
+                // Log a warning message
+                UE_LOG(LogTemp, Warning, TEXT("Beginning of simulation reached, cannot step backward"));
+            }
+        }
+
+        // Convert the new DateTime back to ISO8601 formatted strings
+        FString ResultStart = NewStartDateTime.ToIso8601();
+        FString ResultEnd = NewEndDateTime.ToIso8601();
+
+        // Return the new timestamps as a TArray of FString
+        TArray<FString> Result;
+        Result.Add(ResultStart);
+        Result.Add(ResultEnd);
+
+        return Result;
+    }
+    else
+    {
+        // If parsing fails, log an error and return an empty array
+        UE_LOG(LogTemp, Error, TEXT("Invalid DateTime Format for one or more inputs"));
+        return TArray<FString>(); // Return an empty array to indicate failure
+    }
+}
+
 
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
 {
