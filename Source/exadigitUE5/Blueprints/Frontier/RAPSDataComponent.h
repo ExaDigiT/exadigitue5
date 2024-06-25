@@ -149,7 +149,7 @@ public:
 
     // Function to move to next timestamp given a String of Start Time
     UFUNCTION(BlueprintCallable, Category = "Helper Methods")
-    TArray<FString> AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward, const FString StartTime, const FString EndTime);
+    TArray<FString> AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void RunSimulation(const FSimulationConfig& SimulationConfig);
@@ -196,4 +196,8 @@ private:
 
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
+
+    // Time bounds for a simulation
+    FDateTime MinTimeBound;
+    FDateTime MaxTimeBound;
 };
