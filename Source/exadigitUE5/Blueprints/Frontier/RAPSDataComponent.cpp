@@ -21,6 +21,10 @@ URAPSDataComponent::URAPSDataComponent()
     // Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
     // off to improve performance if you don't need them.
     PrimaryComponentTick.bCanEverTick = true;
+
+    // Initialize attributes
+    MinTimeBound = FDateTime::MinValue();
+    MaxTimeBound = FDateTime::MinValue();
 }
 
 // Called when the game starts
@@ -58,7 +62,7 @@ namespace RAPSDataComponentHelpers
     }
 }
 
-TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward, const FString StartTime, const FString EndTime)
+TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward)
 {
     // Initialize DateTime objects to hold the parsed date and time
     FDateTime ParsedStartTimeStamp;
@@ -68,9 +72,7 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
 
     // Parse the TimeStampStart, TimeStampEnd, StartTime, and EndTime strings into DateTime objects using ISO8601 format
     if (FDateTime::ParseIso8601(*TimeStampStart, ParsedStartTimeStamp) &&
-        FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp) &&
-        FDateTime::ParseIso8601(*StartTime, ParsedStartTime) &&
-        FDateTime::ParseIso8601(*EndTime, ParsedEndTime))
+        FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp))
     {
         // Create a Timespan object representing 15 seconds
         FTimespan FifteenSeconds = FTimespan(0, 0, 15);
@@ -86,9 +88,9 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
             NewEndDateTime = ParsedEndTimeStamp + FifteenSeconds;
 
             // Ensure NewEndDateTime does not exceed EndTime
-            if (NewEndDateTime > ParsedEndTime)
+            if (NewEndDateTime > MaxTimeBound)
             {
-                NewEndDateTime = ParsedEndTime;
+                NewEndDateTime = MaxTimeBound;
                 NewStartDateTime = NewEndDateTime - FifteenSeconds;
                 // Log a warning message
                 UE_LOG(LogTemp, Warning, TEXT("End of simulation reached, cannot step forward"));
@@ -101,9 +103,9 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
             NewEndDateTime = ParsedEndTimeStamp - FifteenSeconds;
 
             // Ensure NewStartDateTime does not go below StartTime
-            if (NewStartDateTime < ParsedStartTime)
+            if (NewStartDateTime < MinTimeBound)
             {
-                NewStartDateTime = ParsedStartTime;
+                NewStartDateTime = MinTimeBound;
                 NewEndDateTime = NewStartDateTime + FifteenSeconds;
                 // Log a warning message
                 UE_LOG(LogTemp, Warning, TEXT("Beginning of simulation reached, cannot step backward"));
@@ -287,12 +289,30 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     int32 ResponseCode = Response->GetResponseCode();
     FString ResponseContent = Response->GetContentAsString();
 
+    // Declare and initialize JsonObject and Reader before the switch statement
+    TSharedPtr<FJsonObject> JsonObject;
+    TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
     switch (ResponseCode)
     {
     case 200:
-        UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
+        //UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
-        // Handle the successful response here
+
+        // Parse the JSON response
+        if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+        {
+            FString StartTimeString = JsonObject->GetStringField("start");
+            FString EndTimeString = JsonObject->GetStringField("end");
+
+            // Convert FString to FDateTime, set time bounds
+            FDateTime::ParseIso8601(*StartTimeString, MinTimeBound);
+            FDateTime::ParseIso8601(*EndTimeString, MaxTimeBound);
+        }
+        else
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+        }
         break;
 
     case 422:
