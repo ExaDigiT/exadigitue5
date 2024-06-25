@@ -132,6 +132,41 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
 }
 
 
+TArray<FString> URAPSDataComponent::GetStartAndEnd(const int32 TimeStamp)
+{
+    TArray<FString> StartAndEnd;
+
+    // Calculate the range
+    FTimespan TimeRange = MaxTimeBound - MinTimeBound;
+    int32 TotalSeconds = TimeRange.GetTotalSeconds();
+
+    // Check if TimeStamp is within the range
+    if (TimeStamp < 0 || TimeStamp > TotalSeconds)
+    {
+        // Display error message if out of range
+        GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Timestamp is out of range"));
+        return StartAndEnd; // Return an empty array
+    }
+
+    // Calculate Start time
+    FDateTime StartTime = MinTimeBound + FTimespan(0, 0, TimeStamp);
+    FString StartTimeIso = StartTime.ToIso8601();
+
+    // Calculate End time (Start time + 15 seconds)
+    FDateTime EndTime = StartTime + FTimespan(0, 0, 15);
+    FString EndTimeIso = EndTime.ToIso8601();
+
+    // Add to array
+    StartAndEnd.Add(StartTimeIso);
+    StartAndEnd.Add(EndTimeIso);
+
+    // Log StartTimeIso and EndTimeIso to the console
+    UE_LOG(LogTemp, Log, TEXT("StartTimeIso: %s"), *StartTimeIso);
+    UE_LOG(LogTemp, Log, TEXT("EndTimeIso: %s"), *EndTimeIso);
+
+    return StartAndEnd;
+}
+
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
 {
     using namespace RAPSDataComponentHelpers;
