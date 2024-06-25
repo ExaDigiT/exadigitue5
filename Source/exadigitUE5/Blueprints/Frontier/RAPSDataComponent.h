@@ -151,6 +151,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Helper Methods")
     TArray<FString> AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward);
 
+    // Function to convert an integer TimeStamp into IsoStrings Start and End
+    UFUNCTION(BlueprintCallable, Category = "Helper Methods")
+    TArray<FString> GetStartAndEnd(const int32 TimeStamp);
+
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void RunSimulation(const FSimulationConfig& SimulationConfig);
 
@@ -187,6 +191,9 @@ private:
 
     // Function to handle the HTTP response for GetCoolingCdu
     void OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+
+    // Function to propagate cooling CDU data from a JSON object to relevant attributes
+    void PropagateCoolingCduData(TSharedPtr<FJsonObject> JsonObject);
 
     // Function to handle the HTTP response for GetSchedulerJobs
     void OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
