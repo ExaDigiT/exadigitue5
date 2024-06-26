@@ -160,7 +160,8 @@ TArray<FString> URAPSDataComponent::GetStartAndEnd(const int32 TimeStamp)
     StartAndEnd.Add(StartTimeIso);
     StartAndEnd.Add(EndTimeIso);
 
-    // Log StartTimeIso and EndTimeIso to the console
+    // Log StartTimeIso and EndTimeIso to engine and console
+    //GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Timestamp is out of range"));
     UE_LOG(LogTemp, Log, TEXT("StartTimeIso: %s"), *StartTimeIso);
     UE_LOG(LogTemp, Log, TEXT("EndTimeIso: %s"), *EndTimeIso);
 
@@ -343,6 +344,9 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
             // Convert FString to FDateTime, set time bounds
             FDateTime::ParseIso8601(*StartTimeString, MinTimeBound);
             FDateTime::ParseIso8601(*EndTimeString, MaxTimeBound);
+
+            GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, FString::Printf(TEXT("Minimum Time Bound: %s"), *StartTimeString));
+            GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, FString::Printf(TEXT("Maximum Time Bound: %s"), *EndTimeString));
         }
         else
         {
@@ -360,7 +364,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     }
 }
 
-void URAPSDataComponent::GetCoolingCdu(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const TArray<FString>& Fields = TArray<FString>(), const FString& Granularity = TEXT(""), const FString& Resolution = TEXT(""))
+void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -407,38 +411,88 @@ void URAPSDataComponent::GetCoolingCdu(const FString& SimulationId, const FStrin
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetCoolingCduResponse);
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+            // Define these variables before the switch statement
+            TSharedPtr<FJsonObject> JsonObject;
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(TEXT(""));
+
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
+                return;
+            }
+
+            int32 ResponseCode = Response->GetResponseCode();
+            FString ResponseContent = Response->GetContentAsString();
+
+            switch (ResponseCode)
+            {
+            case 200:
+                UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+
+                // Re-assign Reader to read actual response content
+                Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+                if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+                {
+                    // Convert JSON data to FAClusterStruct
+                    FAClusterStruct ClusterData;
+                    if (ConvertJsonToClusterStruct(JsonObject, ClusterData))
+                    {
+                        // Directly use the FAClusterStruct with Propagate_Json
+                        Cluster->Propagate_Json(ClusterData);
+                    }
+                }
+                break;
+
+            case 422:
+                UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                break;
+
+            default:
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                break;
+            }
+        });
+
     Request->ProcessRequest();
 }
 
-void URAPSDataComponent::OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+bool URAPSDataComponent::ConvertJsonToClusterStruct(TSharedPtr<FJsonObject> JsonObject, FAClusterStruct& OutClusterData)
 {
-    if (!bWasSuccessful || !Response.IsValid())
+    // Implement the mapping logic here based on your data structure
+
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (JsonObject->TryGetArrayField(TEXT("data"), DataArray))
     {
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
-        return;
+        for (const TSharedPtr<FJsonValue>& Value : *DataArray)
+        {
+            TSharedPtr<FJsonObject> DataObject = Value->AsObject();
+            if (DataObject.IsValid())
+            {
+                int32 Row = DataObject->GetIntegerField(TEXT("row"));
+                int32 Col = DataObject->GetIntegerField(TEXT("col"));
+
+                // Map to your structs
+                FARowStruct* RowStruct = OutClusterData.GetRow(Row);
+                if (RowStruct)
+                {
+                    FACabinetStruct* CabinetStruct = RowStruct->GetCDUCabinet(Col);
+                    if (CabinetStruct)
+                    {
+                        CabinetStruct->power = DataObject->GetNumberField(TEXT("total_power"));
+                        // Map other fields as necessary
+                    }
+                }
+            }
+        }
+        return true;
     }
 
-    int32 ResponseCode = Response->GetResponseCode();
-    FString ResponseContent = Response->GetContentAsString();
-
-    switch (ResponseCode)
-    {
-    case 200:
-        UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
-        // Handle the successful response here
-        break;
-
-    case 422:
-        UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
-        break;
-
-    default:
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
-        break;
-    }
+    return false;
 }
 
 void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& TimeTravel = TEXT(""), const int32 Limit = -1, const int32 Offset = -1, const TArray<FString>& Fields = TArray<FString>())

@@ -165,7 +165,7 @@ public:
     void GetSimulationById(const FString& SimulationId);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
-    void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+    void GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End, const FString& TimeTravel, const int32 Limit, const int32 Offset, const TArray<FString>& Fields);
@@ -189,11 +189,8 @@ private:
     // Function to handle the HTTP response for GetSimulationById
     void OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
-    // Function to handle the HTTP response for GetCoolingCdu
-    void OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
-
-    // Function to propagate cooling CDU data from a JSON object to relevant attributes
-    void PropagateCoolingCduData(TSharedPtr<FJsonObject> JsonObject);
+    // Function to convert Json to FAClusterStruct
+    bool ConvertJsonToClusterStruct(TSharedPtr<FJsonObject> JsonObject, FAClusterStruct& OutClusterData);
 
     // Function to handle the HTTP response for GetSchedulerJobs
     void OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
