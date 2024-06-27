@@ -43,6 +43,50 @@ void URAPSDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 
 namespace RAPSDataComponentHelpers
 {
+    const TMap<int32, int32> CDUCabinetIndexes = {
+        // xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+        {2,  3},
+        {3,  4},
+        {6,  8},
+        {9, 12},
+    };
+
+    const TMap<int32, int32> ComputeRackCabinetIndexes = {
+        { 0,  0},
+        { 1,  1},
+        { 2,  2},
+        // cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+        { 3,  5},
+        { 4,  6},
+        { 5,  7},
+        // cabinet_8 is a CDU
+        { 6,  9},
+        { 7, 10},
+        { 8, 11},
+        // cabinet_12 is a CDU
+        { 9, 13},
+        {10, 14},
+        {11, 15},
+    };
+
+    bool IsValidCDUIndex(int32 Row, int32 Col) {
+        return (
+            0 <= Row && Row <= 6 &&
+            0 <= Col && Col <= 11 &&
+            CDUCabinetIndexes.Contains(Col)
+            );
+    }
+
+    bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+        return (
+            0 <= Row && Row <= 6 &&
+            0 <= Col && Col <= 11 &&
+            0 <= Chassis && Chassis <= 7 &&
+            0 <= Blade && Blade <= 7 &&
+            0 <= Node && Node <= 1
+            );
+    }
+
     TSharedPtr<IHttpRequest> MakeRAPSRequest(FString Token, FString Url, FString Verb = TEXT("GET"), FString RequestBody = TEXT(""))
     {
         // Docs for API available at: https://obsidian.ccs.ornl.gov/exadigit/api/docs
@@ -413,9 +457,6 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
         {
-            // Define these variables before the switch statement
-            TSharedPtr<FJsonObject> JsonObject;
-            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(TEXT(""));
 
             if (!bWasSuccessful || !Response.IsValid())
             {
@@ -423,43 +464,54 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
                 return;
             }
 
+            // Get the response code
             int32 ResponseCode = Response->GetResponseCode();
+
+            // Get the response content as a string
             FString ResponseContent = Response->GetContentAsString();
 
-            switch (ResponseCode)
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject = MakeShareable(new FJsonObject());
+            
+            // Deserialize the JSON content
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
             {
-            case 200:
-                UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
-                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+                UE_LOG(LogTemp, Log, TEXT("Successfully parsed JSON response"));
 
-                // Re-assign Reader to read actual response content
-                Reader = TJsonReaderFactory<>::Create(ResponseContent);
-
-                if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+                switch (ResponseCode)
                 {
-                    // Convert JSON data to FAClusterStruct
-                    FAClusterStruct ClusterData;
-                    if (ConvertJsonToClusterStruct(JsonObject, ClusterData))
-                    {
-                        // Directly use the FAClusterStruct with Propagate_Json
-                        Cluster->Propagate_Json(ClusterData);
-                    }
+                case 200:
+                    //UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+                    
+                    // Add your JSON handling code here
+                    PropagateAvailable(ResponseObject);
+                    break;
+
+                case 422:
+                    UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
                 }
-                break;
-
-            case 422:
-                UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
-                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
-                break;
-
-            default:
-                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
-                break;
+            }
+            else
+            {
+                // Handle JSON parsing failure
+                UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON response"));
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
             }
         });
 
     Request->ProcessRequest();
 }
+
 
 bool URAPSDataComponent::ConvertJsonToClusterStruct(TSharedPtr<FJsonObject> JsonObject, FAClusterStruct& OutClusterData)
 {
@@ -651,6 +703,46 @@ void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Reque
     default:
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
         break;
+    }
+}
+
+void URAPSDataComponent::PropagateAvailable(TSharedPtr<FJsonObject> Data)
+{
+    using namespace RAPSDataComponentHelpers;
+
+    // Check if the "data" field exists and is an array
+    if (Data->HasField("data"))
+    {
+        const TArray<TSharedPtr<FJsonValue>>* DataArray;
+        if (Data->TryGetArrayField("data", DataArray))
+        {
+            for (const auto& Value : *DataArray)
+            {
+                if (Value.IsValid() && Value->Type == EJson::Object)
+                {
+                    TSharedPtr<FJsonObject> CDUData = Value->AsObject();
+
+                    // Print each element of the CDUData object
+                    FString CDUDataString;
+                    TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&CDUDataString);
+                    FJsonSerializer::Serialize(CDUData.ToSharedRef(), Writer);
+
+                    UE_LOG(LogTemp, Warning, TEXT("%s"), *CDUDataString);
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("Invalid JSON object in array."));
+                }
+            }
+        }
+        else
+        {
+            UE_LOG(LogJson, Warning, TEXT("Field 'data' is not an array."));
+        }
+    }
+    else
+    {
+        UE_LOG(LogJson, Warning, TEXT("Field 'data' is missing."));
     }
 }
 
