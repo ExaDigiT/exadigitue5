@@ -376,7 +376,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     switch (ResponseCode)
     {
     case 200:
-        //UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
+        UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
 
         // Parse the JSON response
@@ -475,7 +475,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
 
             // Define a JSON object
             TSharedPtr<FJsonObject> ResponseObject = MakeShareable(new FJsonObject());
-            
+
             // Deserialize the JSON content
             if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
             {
@@ -486,9 +486,9 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
                 case 200:
                     //UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
-                    
-                    // Add your JSON handling code here
-                    PropagateAvailable(ResponseObject);
+
+                    // Handle JSON
+                    PropagateData(Cluster, ResponseObject);
                     break;
 
                 case 422:
@@ -509,9 +509,175 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
             }
         });
 
-    Request->ProcessRequest();
+        Request->ProcessRequest();
 }
 
+void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    using namespace RAPSDataComponentHelpers;
+
+    // Make a new cluster struct
+    FAClusterStruct RetData = FAClusterStruct();
+
+    // Retrieve the "data" array directly from Data JsonObject
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
+    {
+        for (const auto& Value : *DataArray)
+        {
+            // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
+            TSharedPtr<FJsonObject> CDUData = Value->AsObject();
+
+            if (CDUData != nullptr)
+            {
+                // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
+                int32 CDURow = CDUData->GetIntegerField("row");
+                int32 CDUCol = CDUData->GetIntegerField("col");
+
+                UE_LOG(LogTemp, Warning, TEXT("CDU Row: %d, CDU Col: %d"), CDURow, CDUCol);
+
+                // Adjust CDUCol based on its initial value, populate rack and cdu cabinets accordingly
+                switch (CDUCol)
+                {
+                case 2:
+                {
+                    // No adjustment needed
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol - 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol - 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol + 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 3:
+                {
+                    CDUCol += 2;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 6:
+                {
+                    CDUCol += 3;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 9:
+                {
+                    CDUCol += 4;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                default:
+                    // Handle unexpected CDUCol values
+                    UE_LOG(LogTemp, Error, TEXT("Unexpected CDUCol value: %d"), CDUCol);
+                    continue; // Skip this iteration if the value is unexpected
+                }
+            }
+
+            FString CDUDataString;
+            TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&CDUDataString);
+            FJsonSerializer::Serialize(CDUData.ToSharedRef(), Writer);
+
+            UE_LOG(LogTemp, Warning, TEXT("Data Array Element"));
+            UE_LOG(LogTemp, Log, TEXT("%s"), *CDUDataString);
+        }
+    }
+
+    // Propagate json, sending in Cluster Struct we just populated
+    Cluster->Propagate_Json(RetData);
+}
 
 bool URAPSDataComponent::ConvertJsonToClusterStruct(TSharedPtr<FJsonObject> JsonObject, FAClusterStruct& OutClusterData)
 {
@@ -703,46 +869,6 @@ void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Reque
     default:
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
         break;
-    }
-}
-
-void URAPSDataComponent::PropagateAvailable(TSharedPtr<FJsonObject> Data)
-{
-    using namespace RAPSDataComponentHelpers;
-
-    // Check if the "data" field exists and is an array
-    if (Data->HasField("data"))
-    {
-        const TArray<TSharedPtr<FJsonValue>>* DataArray;
-        if (Data->TryGetArrayField("data", DataArray))
-        {
-            for (const auto& Value : *DataArray)
-            {
-                if (Value.IsValid() && Value->Type == EJson::Object)
-                {
-                    TSharedPtr<FJsonObject> CDUData = Value->AsObject();
-
-                    // Print each element of the CDUData object
-                    FString CDUDataString;
-                    TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&CDUDataString);
-                    FJsonSerializer::Serialize(CDUData.ToSharedRef(), Writer);
-
-                    UE_LOG(LogTemp, Warning, TEXT("%s"), *CDUDataString);
-                }
-                else
-                {
-                    UE_LOG(LogTemp, Warning, TEXT("Invalid JSON object in array."));
-                }
-            }
-        }
-        else
-        {
-            UE_LOG(LogJson, Warning, TEXT("Field 'data' is not an array."));
-        }
-    }
-    else
-    {
-        UE_LOG(LogJson, Warning, TEXT("Field 'data' is missing."));
     }
 }
 
