@@ -199,7 +199,7 @@ private:
     void OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
 
-    void PropagateAvailable(TSharedPtr<FJsonObject> Data);
+    void PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data);
 
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
