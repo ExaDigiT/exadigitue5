@@ -27,6 +27,7 @@ void ARowRegular::Tick(float DeltaTime)
 
 void ARowRegular::Propagate_Json(FARowStruct Row)
 {
+    UE_LOG(LogTemp, Log, TEXT("TESTING ROW Reg PROP JSON"));
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     TArray<int32> Combo1Is = { 0 };

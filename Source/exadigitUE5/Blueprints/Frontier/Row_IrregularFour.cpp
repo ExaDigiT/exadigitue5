@@ -27,6 +27,7 @@ void ARow_IrregularFour::Tick(float DeltaTime)
 
 void ARow_IrregularFour::Propagate_Json(FARowStruct Row)
 {
+    UE_LOG(LogTemp, Log, TEXT("TESTING ROW IR4 PROP JSON"));
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     for (auto* AttachedActor : AttachedActors)
