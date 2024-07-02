@@ -28,7 +28,6 @@ void ARack::Tick(float DeltaTime)
 void ARack::Propagate_Json(FACabinetStruct Cabinet) {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
-
     for (auto* AttachedActor : AttachedActors) {
         ATray* Tray = Cast<ATray>(AttachedActor);
         if (Tray != nullptr) {
@@ -37,4 +36,9 @@ void ARack::Propagate_Json(FACabinetStruct Cabinet) {
             Tray->Propagate_Json(*Chassi_Left, *Chassi_Right);
         }
     }
+
+    Update_TextRender(Cabinet.total_power, "W");
+    FString TotalPowerString = FString::Printf(TEXT("%f"), Cabinet.total_power);
+    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Total Power: %s"), *TotalPowerString));
+    UE_LOG(LogTemp, Log, TEXT("Total Power: %s"), *TotalPowerString);
 }

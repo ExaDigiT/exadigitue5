@@ -26,6 +26,10 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
+	// Update text displayed on Rack component
+	UFUNCTION(BlueprintImplementableEvent)
+	void Update_TextRender(double Value, const FString& Unit);
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
