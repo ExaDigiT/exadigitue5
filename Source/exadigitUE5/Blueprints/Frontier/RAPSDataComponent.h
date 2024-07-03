@@ -189,9 +189,6 @@ private:
     // Function to handle the HTTP response for GetSimulationById
     void OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
-    // Function to convert Json to FAClusterStruct
-    bool ConvertJsonToClusterStruct(TSharedPtr<FJsonObject> JsonObject, FAClusterStruct& OutClusterData);
-
     // Function to handle the HTTP response for GetSchedulerJobs
     void OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 

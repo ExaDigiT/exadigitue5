@@ -27,7 +27,6 @@ void ARow_IrregularFour::Tick(float DeltaTime)
 
 void ARow_IrregularFour::Propagate_Json(FARowStruct Row)
 {
-    UE_LOG(LogTemp, Log, TEXT("TESTING ROW IR4 PROP JSON"));
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     for (auto* AttachedActor : AttachedActors)
@@ -42,6 +41,11 @@ void ARow_IrregularFour::Propagate_Json(FARowStruct Row)
         if (Combo1 != nullptr && Combo1Is.Contains(Combo1->First_Cab_ID)) {
             int32 ID = Combo1->First_Cab_ID;
             Combo1->Propagate_Json(*Row.GetComputeRackCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetCDUCabinet(ID + 3));
+            
+            FString TotalPowerString = FString::Printf(TEXT("%f"), Row.GetComputeRackCabinet(2)->power);
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Total Power: %s"), *TotalPowerString));
+            UE_LOG(LogTemp, Log, TEXT("TESTING ROW IR4 PROP JSON Total Power: %s"), *TotalPowerString);
+
         } else if (Combo2 != nullptr && Combo2Is.Contains(Combo2->First_Cab_ID)) {
             int32 ID = Combo2->First_Cab_ID;
             Combo2->Propagate_Json(*Row.GetCDUCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetComputeRackCabinet(ID + 3));
