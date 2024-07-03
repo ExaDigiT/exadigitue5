@@ -28,7 +28,6 @@ void ARack::Tick(float DeltaTime)
 void ARack::Propagate_Json(FACabinetStruct Cabinet) {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
-
     for (auto* AttachedActor : AttachedActors) {
         ATray* Tray = Cast<ATray>(AttachedActor);
         if (Tray != nullptr) {
@@ -37,4 +36,6 @@ void ARack::Propagate_Json(FACabinetStruct Cabinet) {
             Tray->Propagate_Json(*Chassi_Left, *Chassi_Right);
         }
     }
+
+    //Update_TextRender(Cabinet.total_power, "W");
 }

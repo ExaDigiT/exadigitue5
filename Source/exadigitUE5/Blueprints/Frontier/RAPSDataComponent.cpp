@@ -8,6 +8,12 @@
 #include "Interfaces/IHttpResponse.h"
 #include "JsonObjectConverter.h"
 #include "Frontier.h"
+#include "Misc/DateTime.h"
+#include "Misc/Timespan.h"
+#include "Logging/LogMacros.h"
+#include "CoreMinimal.h"
+#include "Containers/UnrealString.h"
+#include "Containers/Array.h"
 
 // Sets default values for this component's properties
 URAPSDataComponent::URAPSDataComponent()
@@ -15,6 +21,10 @@ URAPSDataComponent::URAPSDataComponent()
     // Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
     // off to improve performance if you don't need them.
     PrimaryComponentTick.bCanEverTick = true;
+
+    // Initialize attributes
+    MinTimeBound = FDateTime::MinValue();
+    MaxTimeBound = FDateTime::MinValue();
 }
 
 // Called when the game starts
@@ -33,6 +43,50 @@ void URAPSDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 
 namespace RAPSDataComponentHelpers
 {
+    const TMap<int32, int32> CDUCabinetIndexes = {
+        // xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+        {2,  3},
+        {3,  4},
+        {6,  8},
+        {9, 12},
+    };
+
+    const TMap<int32, int32> ComputeRackCabinetIndexes = {
+        { 0,  0},
+        { 1,  1},
+        { 2,  2},
+        // cabinet_3 and cabinet_4 are CDUs and not part of xname numbering scheme
+        { 3,  5},
+        { 4,  6},
+        { 5,  7},
+        // cabinet_8 is a CDU
+        { 6,  9},
+        { 7, 10},
+        { 8, 11},
+        // cabinet_12 is a CDU
+        { 9, 13},
+        {10, 14},
+        {11, 15},
+    };
+
+    bool IsValidCDUIndex(int32 Row, int32 Col) {
+        return (
+            0 <= Row && Row <= 6 &&
+            0 <= Col && Col <= 11 &&
+            CDUCabinetIndexes.Contains(Col)
+            );
+    }
+
+    bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
+        return (
+            0 <= Row && Row <= 6 &&
+            0 <= Col && Col <= 11 &&
+            0 <= Chassis && Chassis <= 7 &&
+            0 <= Blade && Blade <= 7 &&
+            0 <= Node && Node <= 1
+            );
+    }
+
     TSharedPtr<IHttpRequest> MakeRAPSRequest(FString Token, FString Url, FString Verb = TEXT("GET"), FString RequestBody = TEXT(""))
     {
         // Docs for API available at: https://obsidian.ccs.ornl.gov/exadigit/api/docs
@@ -50,6 +104,112 @@ namespace RAPSDataComponentHelpers
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
         return Request;
     }
+}
+
+TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward)
+{
+    // Initialize DateTime objects to hold the parsed date and time
+    FDateTime ParsedStartTimeStamp;
+    FDateTime ParsedEndTimeStamp;
+    FDateTime ParsedStartTime;
+    FDateTime ParsedEndTime;
+
+    // Parse the TimeStampStart, TimeStampEnd, StartTime, and EndTime strings into DateTime objects using ISO8601 format
+    if (FDateTime::ParseIso8601(*TimeStampStart, ParsedStartTimeStamp) &&
+        FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp))
+    {
+        // Create a Timespan object representing 15 seconds
+        FTimespan FifteenSeconds = FTimespan(0, 0, 15);
+
+        // Declare new DateTime objects for the adjusted timestamps
+        FDateTime NewStartDateTime;
+        FDateTime NewEndDateTime;
+
+        if (forward)
+        {
+            // Move both timestamps forward by 15 seconds
+            NewStartDateTime = ParsedStartTimeStamp + FifteenSeconds;
+            NewEndDateTime = ParsedEndTimeStamp + FifteenSeconds;
+
+            // Ensure NewEndDateTime does not exceed EndTime
+            if (NewEndDateTime > MaxTimeBound)
+            {
+                NewEndDateTime = MaxTimeBound;
+                NewStartDateTime = NewEndDateTime - FifteenSeconds;
+                // Log a warning message
+                UE_LOG(LogTemp, Warning, TEXT("End of simulation reached, cannot step forward"));
+            }
+        }
+        else
+        {
+            // Move both timestamps backward by 15 seconds
+            NewStartDateTime = ParsedStartTimeStamp - FifteenSeconds;
+            NewEndDateTime = ParsedEndTimeStamp - FifteenSeconds;
+
+            // Ensure NewStartDateTime does not go below StartTime
+            if (NewStartDateTime < MinTimeBound)
+            {
+                NewStartDateTime = MinTimeBound;
+                NewEndDateTime = NewStartDateTime + FifteenSeconds;
+                // Log a warning message
+                UE_LOG(LogTemp, Warning, TEXT("Beginning of simulation reached, cannot step backward"));
+            }
+        }
+
+        // Convert the new DateTime back to ISO8601 formatted strings
+        FString ResultStart = NewStartDateTime.ToIso8601();
+        FString ResultEnd = NewEndDateTime.ToIso8601();
+
+        // Return the new timestamps as a TArray of FString
+        TArray<FString> Result;
+        Result.Add(ResultStart);
+        Result.Add(ResultEnd);
+
+        return Result;
+    }
+    else
+    {
+        // If parsing fails, log an error and return an empty array
+        UE_LOG(LogTemp, Error, TEXT("Invalid DateTime Format for one or more inputs"));
+        return TArray<FString>(); // Return an empty array to indicate failure
+    }
+}
+
+
+TArray<FString> URAPSDataComponent::GetStartAndEnd(const int32 TimeStamp)
+{
+    TArray<FString> StartAndEnd;
+
+    // Calculate the range
+    FTimespan TimeRange = MaxTimeBound - MinTimeBound;
+    int32 TotalSeconds = TimeRange.GetTotalSeconds();
+
+    // Check if TimeStamp is within the range
+    if (TimeStamp < 0 || TimeStamp > TotalSeconds)
+    {
+        // Display error message if out of range
+        GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Timestamp is out of range"));
+        return StartAndEnd; // Return an empty array
+    }
+
+    // Calculate Start time
+    FDateTime StartTime = MinTimeBound + FTimespan(0, 0, TimeStamp);
+    FString StartTimeIso = StartTime.ToIso8601();
+
+    // Calculate End time (Start time + 15 seconds)
+    FDateTime EndTime = StartTime + FTimespan(0, 0, 15);
+    FString EndTimeIso = EndTime.ToIso8601();
+
+    // Add to array
+    StartAndEnd.Add(StartTimeIso);
+    StartAndEnd.Add(EndTimeIso);
+
+    // Log StartTimeIso and EndTimeIso to engine and console
+    //GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Timestamp is out of range"));
+    UE_LOG(LogTemp, Log, TEXT("StartTimeIso: %s"), *StartTimeIso);
+    UE_LOG(LogTemp, Log, TEXT("EndTimeIso: %s"), *EndTimeIso);
+
+    return StartAndEnd;
 }
 
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
@@ -209,12 +369,33 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     int32 ResponseCode = Response->GetResponseCode();
     FString ResponseContent = Response->GetContentAsString();
 
+    // Declare and initialize JsonObject and Reader before the switch statement
+    TSharedPtr<FJsonObject> JsonObject;
+    TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
     switch (ResponseCode)
     {
     case 200:
         UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
-        // Handle the successful response here
+
+        // Parse the JSON response
+        if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+        {
+            FString StartTimeString = JsonObject->GetStringField("start");
+            FString EndTimeString = JsonObject->GetStringField("end");
+
+            // Convert FString to FDateTime, set time bounds
+            FDateTime::ParseIso8601(*StartTimeString, MinTimeBound);
+            FDateTime::ParseIso8601(*EndTimeString, MaxTimeBound);
+
+            GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, FString::Printf(TEXT("Minimum Time Bound: %s"), *StartTimeString));
+            GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, FString::Printf(TEXT("Maximum Time Bound: %s"), *EndTimeString));
+        }
+        else
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+        }
         break;
 
     case 422:
@@ -227,7 +408,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     }
 }
 
-void URAPSDataComponent::GetCoolingCdu(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const TArray<FString>& Fields = TArray<FString>(), const FString& Granularity = TEXT(""), const FString& Resolution = TEXT(""))
+void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -274,38 +455,220 @@ void URAPSDataComponent::GetCoolingCdu(const FString& SimulationId, const FStrin
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetCoolingCduResponse);
-    Request->ProcessRequest();
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
+                return;
+            }
+
+            // Get the response code
+            int32 ResponseCode = Response->GetResponseCode();
+
+            // Get the response content as a string
+            FString ResponseContent = Response->GetContentAsString();
+
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject = MakeShareable(new FJsonObject());
+
+            // Deserialize the JSON content
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+            {
+                UE_LOG(LogTemp, Log, TEXT("Successfully parsed JSON response"));
+
+                switch (ResponseCode)
+                {
+                case 200:
+                    //UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+
+                    // Handle JSON
+                    PropagateData(Cluster, ResponseObject);
+                    break;
+
+                case 422:
+                    UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
+                }
+            }
+            else
+            {
+                // Handle JSON parsing failure
+                UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON response"));
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+            }
+        });
+
+        Request->ProcessRequest();
 }
 
-void URAPSDataComponent::OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data)
 {
-    if (!bWasSuccessful || !Response.IsValid())
+    using namespace RAPSDataComponentHelpers;
+
+    // Make a new cluster struct
+    FAClusterStruct RetData = FAClusterStruct();
+
+    // Retrieve the "data" array directly from Data JsonObject
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
     {
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
-        return;
+        for (const auto& Value : *DataArray)
+        {
+            // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
+            TSharedPtr<FJsonObject> CDUData = Value->AsObject();
+
+            if (CDUData != nullptr)
+            {
+                // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
+                int32 CDURow = CDUData->GetIntegerField("row");
+                int32 CDUCol = CDUData->GetIntegerField("col");
+
+                // Adjust CDUCol based on its initial value, populate rack and cdu cabinets accordingly
+                // based on Frontier mapping diagram
+                switch (CDUCol)
+                {
+                case 2:
+                {
+                    // No adjustment needed
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol - 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol - 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol + 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 3:
+                {
+                    CDUCol += 2;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 6:
+                {
+                    CDUCol += 3;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                case 9:
+                {
+                    CDUCol += 4;
+                    // Create and populate Rack 1 cabinet
+                    FACabinetStruct* Rack1Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol);
+                    Rack1Cabinet->rack_power = CDUData->GetNumberField("rack_1_power");
+                    Rack1Cabinet->rack_loss = CDUData->GetNumberField("rack_1_loss");
+
+                    // Create and populate Rack 2 cabinet
+                    FACabinetStruct* Rack2Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 1);
+                    Rack2Cabinet->rack_power = CDUData->GetNumberField("rack_2_power");
+                    Rack2Cabinet->rack_loss = CDUData->GetNumberField("rack_2_loss");
+
+                    // Create and populate Rack 3 cabinet
+                    FACabinetStruct* Rack3Cabinet = RetData.GetRow(CDURow)->GetComputeRackCabinet(CDUCol + 2);
+                    Rack3Cabinet->rack_power = CDUData->GetNumberField("rack_3_power");
+                    Rack3Cabinet->rack_loss = CDUData->GetNumberField("rack_3_loss");
+
+                    // Create and populate CDU cabinet
+                    FACabinetStruct* CDU_Cabinet = RetData.GetRow(CDURow)->GetCDUCabinet(CDUCol - 1);
+                    CDU_Cabinet->total_power = CDUData->GetNumberField("total_power");
+                    CDU_Cabinet->total_loss = CDUData->GetNumberField("total_loss");
+                    CDU_Cabinet->work_done_by_cdup = CDUData->GetNumberField("work_done_by_cdup");
+                    CDU_Cabinet->rack_return_temp = CDUData->GetNumberField("rack_return_temp");
+                    CDU_Cabinet->rack_supply_temp = CDUData->GetNumberField("rack_supply_temp");
+                    CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
+                    CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
+                    CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+                    break;
+                }
+                default:
+                    // Handle unexpected CDUCol values
+                    UE_LOG(LogTemp, Error, TEXT("Unexpected CDUCol value: %d"), CDUCol);
+                    continue; // Skip this iteration if the value is unexpected
+                }
+            }
+        }
     }
 
-    int32 ResponseCode = Response->GetResponseCode();
-    FString ResponseContent = Response->GetContentAsString();
-
-    switch (ResponseCode)
-    {
-    case 200:
-        UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
-        // Handle the successful response here
-        break;
-
-    case 422:
-        UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
-        break;
-
-    default:
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
-        break;
-    }
+    // Propagate json, sending in Cluster Struct we just populated
+    Cluster->Propagate_Json(RetData);
 }
 
 void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& TimeTravel = TEXT(""), const int32 Limit = -1, const int32 Offset = -1, const TArray<FString>& Fields = TArray<FString>())

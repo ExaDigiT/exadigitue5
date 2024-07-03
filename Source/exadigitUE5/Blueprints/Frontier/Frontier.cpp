@@ -29,6 +29,7 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
 {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
+
     TArray<int32> RowRegularIs = { 0, 1, 2, 4, 5 };
 
     for (auto* AttachedActor : AttachedActors)
@@ -36,7 +37,6 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
         ARowRegular* RowR = Cast<ARowRegular>(AttachedActor);
         ARow_IrregularFour* RowIR4 = Cast<ARow_IrregularFour>(AttachedActor);
         ARow_IrregularSeven* RowIR7 = Cast<ARow_IrregularSeven>(AttachedActor);
-
 
         if (RowR != nullptr && RowRegularIs.Contains(RowR->Row_ID)) {
             RowR->Propagate_Json(*Cluster.GetRow(RowR->Row_ID));

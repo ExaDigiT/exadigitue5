@@ -132,6 +132,24 @@ public:
     FString type = "";
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     double power = 0.0;
+
+    // From RAPS, to be displayed on rack cabinets
+    double rack_power = 0.0;
+    double rack_loss = 0.0;
+
+    // From RAPS, to be displayed on cdu cabinets
+    double total_power = 0.0;
+    double total_loss = 0.0;
+
+    // FMU Outputs that are on Frontier
+    // Would only be populated on a CDU cabinet
+    double work_done_by_cdup = 0.0;
+    double rack_return_temp = 0.0;
+    double rack_supply_temp = 0.0;
+    double rack_supply_pressure = 0.0;
+    double rack_return_pressure = 0.0;
+    double rack_flowrate = 0.0;
+
     FAChassiStruct* GetChassi(int32 Index);
 };
 
@@ -148,6 +166,32 @@ protected:
 public:
     FACabinetStruct* GetComputeRackCabinet(int32 Index);
     FACabinetStruct* GetCDUCabinet(int32 Index);
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FACoolingStruct
+{
+    GENERATED_BODY()
+
+public:
+    double htw_ctw_flowrate = 0.0;
+    double htwr_htws_ctwr_ctws_pressure = 0.0;
+    double htwr_htws_ctwr_ctws_temp = 0.0;
+    double power_cunsumption_htwps = 0.0;
+    double power_consumption_ctwps = 0.0;
+    double power_consumption_fan = 0.0;
+    double htwp_speed = 0.0;
+    double nctwps_staged = 0.0;
+    double nhtwps_staged = 0.0;
+    double pue_output = 0.0;
+    double nehxs_staged = 0.0;
+    double ncts_staged = 0.0;
+    double facility_return_temp = 0.0;
+    double facility_supply_temp = 0.0;
+    double facility_supply_pressure = 0.0;
+    double facility_return_pressure = 0.0;
+    double cdu_loop_bypass_flowrate = 0.0;
+    double facility_flowrate = 0.0;
 };
 
 

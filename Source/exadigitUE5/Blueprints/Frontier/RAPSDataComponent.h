@@ -147,22 +147,30 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FString TokenPath;
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    // Function to move to next timestamp given a String of Start Time
+    UFUNCTION(BlueprintCallable, Category = "Helper Methods")
+    TArray<FString> AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward);
+
+    // Function to convert an integer TimeStamp into IsoStrings Start and End
+    UFUNCTION(BlueprintCallable, Category = "Helper Methods")
+    TArray<FString> GetStartAndEnd(const int32 TimeStamp);
+
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
     void RunSimulation(const FSimulationConfig& SimulationConfig);
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSimulationList(const TArray<FString>& Fields, const int32 Limit, const int32 offset);
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSimulationById(const FString& SimulationId);
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
-    void GetCoolingCdu(const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
+    void GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End, const FString& TimeTravel, const int32 Limit, const int32 Offset, const TArray<FString>& Fields);
 
-    UFUNCTION(BlueprintCallable, Category = "MM | Simulation")
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End, const FString& Granularity, const FString& Resolution);
 
     // Function to populate the simulation queue from a JSON response
@@ -181,15 +189,19 @@ private:
     // Function to handle the HTTP response for GetSimulationById
     void OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
-    // Function to handle the HTTP response for GetCoolingCdu
-    void OnGetCoolingCduResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
-
     // Function to handle the HTTP response for GetSchedulerJobs
     void OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
     // Function to handle the HTTP response for GetSchedulerSystemStats
     void OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
+
+    void PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data);
+
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
+
+    // Time bounds for a simulation
+    FDateTime MinTimeBound;
+    FDateTime MaxTimeBound;
 };
