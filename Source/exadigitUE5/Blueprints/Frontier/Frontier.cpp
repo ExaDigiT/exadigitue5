@@ -27,12 +27,13 @@ void AFrontier::Tick(float DeltaTime)
 
 void AFrontier::Propagate_Json(FAClusterStruct Cluster)
 {
-    UE_LOG(LogTemp, Log, TEXT("TESTING CLUSTER PROP JSON"));
+    //UE_LOG(LogTemp, Log, TEXT("TESTING CLUSTER PROP JSON"));
+
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
 
     // Log the number of attached actors
-    UE_LOG(LogTemp, Log, TEXT("Number of Attached Actors: %d"), AttachedActors.Num());
+    //UE_LOG(LogTemp, Log, TEXT("Number of Attached Actors: %d"), AttachedActors.Num());
 
     TArray<int32> RowRegularIs = { 0, 1, 2, 4, 5 };
 
@@ -50,7 +51,7 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
         UE_LOG(LogTemp, Log, TEXT("Row Regular ID: %d"), RowR->Row_ID);*/
 
         // Additional Logging
-        if (RowR != nullptr)
+        /*if (RowR != nullptr)
         {
             UE_LOG(LogTemp, Log, TEXT("Row Regular ID: %d"), RowR->Row_ID);
         }
@@ -61,7 +62,7 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
         if (RowIR7 != nullptr)
         {
             UE_LOG(LogTemp, Log, TEXT("Row Irregular 7 ID: %d"), RowIR7->Row_ID);
-        }
+        }*/
 
         if (RowR != nullptr && RowRegularIs.Contains(RowR->Row_ID)) {
             UE_LOG(LogTemp, Log, TEXT("Row regular"));
