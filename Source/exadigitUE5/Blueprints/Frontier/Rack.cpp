@@ -26,7 +26,6 @@ void ARack::Tick(float DeltaTime)
 }
 
 void ARack::Propagate_Json(FACabinetStruct Cabinet) {
-    UE_LOG(LogTemp, Warning, TEXT("TESTING RACK PROP JSON"));
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     for (auto* AttachedActor : AttachedActors) {
@@ -39,11 +38,4 @@ void ARack::Propagate_Json(FACabinetStruct Cabinet) {
     }
 
     //Update_TextRender(Cabinet.total_power, "W");
-
-    // Check that powers and losses have propagated down as expected
-    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Rack Power: %f"), Cabinet.rack_power));
-    UE_LOG(LogTemp, Log, TEXT("Rack Power: %f"), Cabinet.rack_power);
-
-    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Rack Loss: %f"), Cabinet.rack_loss));
-    UE_LOG(LogTemp, Log, TEXT("Rack Loss: %f"), Cabinet.rack_loss);
 }

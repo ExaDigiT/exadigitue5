@@ -32,16 +32,8 @@ void ACDU::Tick(float DeltaTime)
 
 void ACDU::Propagate_Json(FACabinetStruct CDU)
 {
-    UE_LOG(LogTemp, Warning, TEXT("TESTING CDU PROP JSON"));
     double power_max = 12000.0;
     double percentage = CDU.power / power_max;
     Update_Color_by_Power(percentage);
 	Update_TextRender(CDU.power, "W");
-
-    // Check that powers and losses have propagated down as expected
-    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Rack Power: %f"), CDU.rack_return_temp));
-    UE_LOG(LogTemp, Log, TEXT("Rack Return Temp: %f"), CDU.rack_return_temp);
-
-    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("Rack Loss: %f"), CDU.rack_supply_temp));
-    UE_LOG(LogTemp, Log, TEXT("Rack Supply Temp: %f"), CDU.rack_supply_temp);
 }
