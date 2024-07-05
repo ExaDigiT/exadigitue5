@@ -37,5 +37,11 @@ void ARack::Propagate_Json(FACabinetStruct Cabinet) {
         }
     }
 
-    //Update_TextRender(Cabinet.total_power, "W");
+    // Update power value text
+    Update_TextRender(Cabinet.rack_power, "kW");
+
+    // Change color of rack based on power percentage
+    double power_max = 118.0;
+    double percentage = Cabinet.rack_power / power_max;
+
 }

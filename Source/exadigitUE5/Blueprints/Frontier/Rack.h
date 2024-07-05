@@ -27,7 +27,12 @@ protected:
 	virtual void BeginPlay() override;
 
 	// Update text displayed on Rack component
-	
+	UFUNCTION(BlueprintImplementableEvent)
+	void Update_TextRender(double Value, const FString& Unit);
+
+	// Update rack color based on power percentage
+	UFUNCTION(BlueprintImplementableEvent)
+	void Update_Color_by_Power(double Percentage);
 
 public:	
 	// Called every frame
@@ -35,7 +40,4 @@ public:
     
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FACabinetStruct Cabinet);
-
-    UFUNCTION(BlueprintImplementableEvent)
-	void Update_TextRender(double Value, const FString& Unit);
 };
