@@ -138,6 +138,9 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
                 NewStartDateTime = NewEndDateTime - FifteenSeconds;
                 // Log a warning message
                 UE_LOG(LogTemp, Warning, TEXT("End of simulation reached, cannot step forward"));
+
+                // Display the message on the screen
+                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("End of simulation reached, cannot step forward"));
             }
         }
         else
@@ -153,6 +156,9 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
                 NewEndDateTime = NewStartDateTime + FifteenSeconds;
                 // Log a warning message
                 UE_LOG(LogTemp, Warning, TEXT("Beginning of simulation reached, cannot step backward"));
+
+                // Display the message on the screen
+                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Beginning of simulation reached, cannot step backward"));
             }
         }
 
@@ -599,8 +605,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
-
-                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol + 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 3:
@@ -631,8 +635,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
-
-                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 6:
@@ -663,8 +665,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
-
-                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 9:
@@ -695,8 +695,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
-
-                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 default:
