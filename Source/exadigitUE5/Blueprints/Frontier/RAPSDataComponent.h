@@ -198,6 +198,8 @@ private:
 
     void PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data);
 
+    void LogArray(const TArray<double>& Array, const FString& ArrayName);
+
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
 

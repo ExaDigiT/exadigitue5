@@ -516,13 +516,31 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
 {
     using namespace RAPSDataComponentHelpers;
 
-    // Make a new cluster struct
+    // Make new cluster and cooling struct
     FAClusterStruct RetData = FAClusterStruct();
+    FACoolingStruct CEPData = FACoolingStruct();
 
     // Retrieve the "data" array directly from Data JsonObject
     const TArray<TSharedPtr<FJsonValue>>* DataArray;
     if (Data->TryGetArrayField("data", DataArray))
     {
+        // Create arrays for outputs that go on the central energy plant
+        TArray<double> Q_fac_Out;
+        TArray<double> p_fac_Out;
+        TArray<double> T_fac_Out;
+        TArray<double> W_HTWP_Out;
+        TArray<double> W_CTWP_Out;
+        TArray<double> W_CT_Out;
+        TArray<double> N_HTWP_Out;
+        TArray<double> N_CTWP_Out;
+        TArray<double> n_CTWPs_Out;
+        TArray<double> n_HTWPs_Out;
+        TArray<double> PUE_Out;
+        TArray<double> n_EHXs_Out;
+        TArray<double> n_CTs_Out;
+        TArray<double> Q_bypass_Out;
+
+
         for (const auto& Value : *DataArray)
         {
             // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
@@ -530,6 +548,21 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
 
             if (CDUData != nullptr)
             {
+                // Populate CEP arrays
+                /*Q_fac_Out.Add(CDUData->GetIntegerField("htw_ctw_flowrate"));
+                p_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_pressure"));
+                T_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_temp"));
+                W_HTWP_Out.Add(CDUData->GetIntegerField("power_cunsumption_htwps"));
+                W_CTWP_Out.Add(CDUData->GetIntegerField("power_consumption_ctwps"));
+                W_CT_Out.Add(CDUData->GetIntegerField("power_consumption_fan"));
+                N_HTWP_Out.Add(CDUData->GetIntegerField("htwp_speed"));
+                n_CTWPs_Out.Add(CDUData->GetIntegerField("nctwps_staged"));
+                n_HTWPs_Out.Add(CDUData->GetIntegerField("nhtwps_staged"));
+                PUE_Out.Add(CDUData->GetIntegerField("pue_output"));
+                n_EHXs_Out.Add(CDUData->GetIntegerField("nehxs_staged"));
+                n_CTs_Out.Add(CDUData->GetIntegerField("n_CTs_Out"));
+                Q_bypass_Out.Add(CDUData->GetIntegerField("cdu_loop_bypass_flowrate"));*/
+
                 // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
                 int32 CDURow = CDUData->GetIntegerField("row");
                 int32 CDUCol = CDUData->GetIntegerField("col");
@@ -566,6 +599,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+
+                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol + 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 3:
@@ -596,6 +631,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+
+                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 6:
@@ -626,6 +663,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+
+                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 case 9:
@@ -656,6 +695,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                     CDU_Cabinet->rack_supply_pressure = CDUData->GetNumberField("rack_supply_pressure");
                     CDU_Cabinet->rack_return_pressure = CDUData->GetNumberField("rack_return_pressure");
                     CDU_Cabinet->rack_flowrate = CDUData->GetNumberField("rack_flowrate");
+
+                    UE_LOG(LogTemp, Log, TEXT("(%d, %d) CDU Supply Pressure: %f"), CDURow, CDUCol - 1, CDU_Cabinet->rack_supply_pressure);
                     break;
                 }
                 default:
@@ -665,10 +706,50 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                 }
             }
         }
+
+        // Populate properties of CoolingStruct
+        /*CEPData.Q_fac_Out = Q_fac_Out;
+        CEPData.p_fac_Out = p_fac_Out;
+        CEPData.T_fac_Out = T_fac_Out;
+        CEPData.W_HTWP_Out = W_HTWP_Out;
+        CEPData.W_CTWP_Out = W_CTWP_Out;
+        CEPData.W_CT_Out = W_CT_Out;
+        CEPData.N_HTWP_Out = N_HTWP_Out;
+        CEPData.N_CTWP_Out = N_CTWP_Out;
+        CEPData.n_CTWPs_Out = n_CTWPs_Out;
+        CEPData.n_HTWPs_Out = n_HTWPs_Out;
+        CEPData.PUE_Out = PUE_Out;
+        CEPData.n_EHXs_Out = n_EHXs_Out;
+        CEPData.n_CTs_Out = n_CTs_Out;
+        CEPData.Q_bypass_Out = Q_bypass_Out;*/
     }
 
     // Propagate json, sending in Cluster Struct we just populated
     Cluster->Propagate_Json(RetData);
+
+    // debug
+    /*LogArray(CEPData.Q_fac_Out, TEXT("Q_fac_Out"));
+    LogArray(CEPData.p_fac_Out, TEXT("p_fac_Out"));
+    LogArray(CEPData.T_fac_Out, TEXT("T_fac_Out"));
+    LogArray(CEPData.W_HTWP_Out, TEXT("W_HTWP_Out"));
+    LogArray(CEPData.W_CTWP_Out, TEXT("W_CTWP_Out"));
+    LogArray(CEPData.W_CT_Out, TEXT("W_CT_Out"));
+    LogArray(CEPData.N_HTWP_Out, TEXT("N_HTWP_Out"));
+    LogArray(CEPData.N_CTWP_Out, TEXT("N_CTWP_Out"));
+    LogArray(CEPData.n_CTWPs_Out, TEXT("n_CTWPs_Out"));
+    LogArray(CEPData.n_HTWPs_Out, TEXT("n_HTWPs_Out"));
+    LogArray(CEPData.PUE_Out, TEXT("PUE_Out"));
+    LogArray(CEPData.n_EHXs_Out, TEXT("n_EHXs_Out"));
+    LogArray(CEPData.n_CTs_Out, TEXT("n_CTs_Out"));
+    LogArray(CEPData.Q_bypass_Out, TEXT("Q_bypass_Out"));*/
+}
+
+void URAPSDataComponent::LogArray(const TArray<double>& Array, const FString& ArrayName)
+{
+    for (int32 i = 0; i < Array.Num(); ++i)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("%s[%d]: %f"), *ArrayName, i, Array[i]);
+    }
 }
 
 void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FString& Start = TEXT(""), const FString& End = TEXT(""), const FString& TimeTravel = TEXT(""), const int32 Limit = -1, const int32 Offset = -1, const TArray<FString>& Fields = TArray<FString>())
