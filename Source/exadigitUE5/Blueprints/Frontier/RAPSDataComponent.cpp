@@ -555,7 +555,7 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
             if (CDUData != nullptr)
             {
                 // Populate CEP arrays
-                /*Q_fac_Out.Add(CDUData->GetIntegerField("htw_ctw_flowrate"));
+                Q_fac_Out.Add(CDUData->GetIntegerField("htw_ctw_flowrate"));
                 p_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_pressure"));
                 T_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_temp"));
                 W_HTWP_Out.Add(CDUData->GetIntegerField("power_cunsumption_htwps"));
@@ -566,8 +566,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
                 n_HTWPs_Out.Add(CDUData->GetIntegerField("nhtwps_staged"));
                 PUE_Out.Add(CDUData->GetIntegerField("pue_output"));
                 n_EHXs_Out.Add(CDUData->GetIntegerField("nehxs_staged"));
-                n_CTs_Out.Add(CDUData->GetIntegerField("n_CTs_Out"));
-                Q_bypass_Out.Add(CDUData->GetIntegerField("cdu_loop_bypass_flowrate"));*/
+                //n_CTs_Out.Add(CDUData->GetIntegerField("n_CTs_Out"));
+                Q_bypass_Out.Add(CDUData->GetIntegerField("cdu_loop_bypass_flowrate"));
 
                 // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
                 int32 CDURow = CDUData->GetIntegerField("row");
@@ -706,28 +706,42 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
         }
 
         // Populate properties of CoolingStruct
-        /*CEPData.Q_fac_Out = Q_fac_Out;
-        CEPData.p_fac_Out = p_fac_Out;
-        CEPData.T_fac_Out = T_fac_Out;
-        CEPData.W_HTWP_Out = W_HTWP_Out;
-        CEPData.W_CTWP_Out = W_CTWP_Out;
-        CEPData.W_CT_Out = W_CT_Out;
-        CEPData.N_HTWP_Out = N_HTWP_Out;
-        CEPData.N_CTWP_Out = N_CTWP_Out;
-        CEPData.n_CTWPs_Out = n_CTWPs_Out;
-        CEPData.n_HTWPs_Out = n_HTWPs_Out;
-        CEPData.PUE_Out = PUE_Out;
-        CEPData.n_EHXs_Out = n_EHXs_Out;
-        CEPData.n_CTs_Out = n_CTs_Out;
-        CEPData.Q_bypass_Out = Q_bypass_Out;*/
+        // Q_Fac_Out
+        //LogArray(Q_fac_Out, TEXT("Q_fac_Out"));
+        CEPData.htw_flowrate = Q_fac_Out[0];
+        UE_LOG(LogTemp, Log, TEXT("HTW Flowrate: %f"), CEPData.htw_flowrate);
+        CEPData.ctw_flowrate = Q_fac_Out[1];
+        UE_LOG(LogTemp, Log, TEXT("CTW Flowrate: %f"), CEPData.ctw_flowrate);
+
+        // p_fac_Out
+        //LogArray(p_fac_Out, TEXT("p_fac_Out"));
+        CEPData.htwr_pressure = p_fac_Out[0];
+        UE_LOG(LogTemp, Log, TEXT("HTWR Pressure: %f"), CEPData.htwr_pressure);
+        CEPData.htws_pressure = p_fac_Out[1];
+        UE_LOG(LogTemp, Log, TEXT("HTWS Pressure: %f"), CEPData.htws_pressure);
+        CEPData.ctwr_pressure = p_fac_Out[2];
+        UE_LOG(LogTemp, Log, TEXT("CTWR Pressure: %f"), CEPData.ctwr_pressure);
+        CEPData.ctws_pressure = p_fac_Out[3];
+        UE_LOG(LogTemp, Log, TEXT("CTWS Pressure: %f"), CEPData.ctws_pressure);
+
+        // T_fac_Out
+        //LogArray(T_fac_Out, TEXT("T_fac_Out"));
+        CEPData.htwr_temp = T_fac_Out[0];
+        UE_LOG(LogTemp, Log, TEXT("HTWR Temperature: %f"), CEPData.htwr_temp);
+        CEPData.htws_temp = T_fac_Out[1];
+        UE_LOG(LogTemp, Log, TEXT("HTWS Temperature: %f"), CEPData.htws_temp);
+        CEPData.ctwr_temp = T_fac_Out[2];
+        UE_LOG(LogTemp, Log, TEXT("CTWR Temperature: %f"), CEPData.ctwr_temp);
+        CEPData.ctws_temp = T_fac_Out[3];
+        UE_LOG(LogTemp, Log, TEXT("CTWS Temperature: %f"), CEPData.ctws_temp);
     }
 
     // Propagate json, sending in Cluster Struct we just populated
     Cluster->Propagate_Json(RetData);
 
     // debug
-    /*LogArray(CEPData.Q_fac_Out, TEXT("Q_fac_Out"));
-    LogArray(CEPData.p_fac_Out, TEXT("p_fac_Out"));
+    
+    /*LogArray(CEPData.p_fac_Out, TEXT("p_fac_Out"));
     LogArray(CEPData.T_fac_Out, TEXT("T_fac_Out"));
     LogArray(CEPData.W_HTWP_Out, TEXT("W_HTWP_Out"));
     LogArray(CEPData.W_CTWP_Out, TEXT("W_CTWP_Out"));

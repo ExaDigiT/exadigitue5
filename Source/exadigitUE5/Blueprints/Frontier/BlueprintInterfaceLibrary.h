@@ -174,24 +174,27 @@ struct FACoolingStruct
     GENERATED_BODY()
 
 public:
-    double htw_ctw_flowrate = 0.0;
-    double htwr_htws_ctwr_ctws_pressure = 0.0;
-    double htwr_htws_ctwr_ctws_temp = 0.0;
-    double power_cunsumption_htwps = 0.0;
-    double power_consumption_ctwps = 0.0;
-    double power_consumption_fan = 0.0;
-    double htwp_speed = 0.0;
-    double nctwps_staged = 0.0;
-    double nhtwps_staged = 0.0;
-    double pue_output = 0.0;
-    double nehxs_staged = 0.0;
-    double ncts_staged = 0.0;
-    double facility_return_temp = 0.0;
-    double facility_supply_temp = 0.0;
-    double facility_supply_pressure = 0.0;
-    double facility_return_pressure = 0.0;
-    double cdu_loop_bypass_flowrate = 0.0;
-    double facility_flowrate = 0.0;
+    // Q_fac_Out
+    double htw_flowrate;
+    double ctw_flowrate;
+
+    // p_fac_Out
+    double htwr_pressure;
+    double htws_pressure;
+    double ctwr_pressure;
+    double ctws_pressure;
+
+    // T_fac_Out
+    double htwr_temp;
+    double htws_temp;
+    double ctwr_temp;
+    double ctws_temp;
+
+    /*double htwps_power_cons;
+    double ctwps_power_cons;
+    double htwp_speed;
+    double ctwp_speed;
+    double pue_output;*/
 };
 
 
