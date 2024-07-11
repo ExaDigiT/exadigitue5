@@ -28,7 +28,9 @@ Especially its contained submodules and fmikit setup! (See README.md#Installatio
 ## Running
 To setup the sample data run `ExternalResources/process_sample.py` (you may need to pip install pandas and pyarrow)
 
-To use the telemetry data run `ExternalResources\get_telemetry_api_token.py` and use your OLCF credentials to get an API token that will last 8 hours.
+To use telemetry service, either implement your centers api calls or use the internal services.
+If you have internal access, point the APIURL to the correct location/URLs for the api calls already implemented.
+(This is not available to the public, sorry. If you know that you have internal acces, see internal documentation.). 
 
 Use the "O" key to switch between the Sample and Telmetry data sources, and the "8" key to move the timestamp forward.
 
