@@ -5,8 +5,13 @@ The token lasts 8 hours. You may need to pip install "requests" first.
 # Later we should add a login screen to UE.
 import requests, getpass, argparse
 from pathlib import Path
+from dotenv import load_dotenv
+import os
 
-BASE_URL = "APIURL"
+# Load environment variables from .env file
+load_dotenv()
+
+BASE_URL = os.getenv("BASE_URL")
 
 
 if __name__ == "__main__":

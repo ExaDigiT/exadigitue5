@@ -2,6 +2,7 @@
 
 
 #include "FrontierTelemetryDataComponent.h"
+#include "EnvUtils.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
@@ -11,7 +12,6 @@
 #include "Interfaces/IHttpResponse.h"
 #include "Frontier.h"
 
-
 // Sets default values for this component's properties
 UFrontierTelemetryDataComponent::UFrontierTelemetryDataComponent()
 {
@@ -19,7 +19,9 @@ UFrontierTelemetryDataComponent::UFrontierTelemetryDataComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// ...
+	// Load environment variables
+	FString EnvFilePath = FPaths::ProjectDir() / TEXT(".env");
+	LoadEnvFile(EnvFilePath);
 }
 
 
@@ -89,7 +91,7 @@ namespace FrontierTelemetryDataComponentHelpers {
 
 	TSharedPtr<IHttpRequest> MakeLVARequest(FString Token, FString Url) {
 		// Docs for API available at: APIURL
-		FString ApiBase = TEXT("APIURL");
+		FString ApiBase = GetEnvVariable(TEXT("TELEMETRY_URL"));
 		FHttpModule& HttpModule = FHttpModule::Get();
 		TSharedPtr<IHttpRequest> request = HttpModule.CreateRequest();
 		request->SetVerb(TEXT("GET"));

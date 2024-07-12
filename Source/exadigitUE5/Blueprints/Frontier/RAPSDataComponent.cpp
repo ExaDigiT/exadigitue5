@@ -1,4 +1,5 @@
 #include "RAPSDataComponent.h"
+#include "EnvUtils.h"
 #include "Serialization/JsonSerializer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
@@ -25,6 +26,10 @@ URAPSDataComponent::URAPSDataComponent()
     // Initialize attributes
     MinTimeBound = FDateTime::MinValue();
     MaxTimeBound = FDateTime::MinValue();
+
+    // Load .env file in the constructor
+    FString EnvFilePath = FPaths::ProjectDir() / TEXT(".env");
+    LoadEnvFile(EnvFilePath);
 }
 
 // Called when the game starts
@@ -90,7 +95,8 @@ namespace RAPSDataComponentHelpers
     TSharedPtr<IHttpRequest> MakeRAPSRequest(FString Token, FString Url, FString Verb = TEXT("GET"), FString RequestBody = TEXT(""))
     {
         // Docs for API available at: APIURL
-        FString ApiBase = TEXT("APIURL");
+        FString ApiBase = GetEnvVariable(TEXT("RAPS_URL"));
+
         FHttpModule& HttpModule = FHttpModule::Get();
         TSharedPtr<IHttpRequest> Request = HttpModule.CreateRequest();
         Request->SetVerb(Verb);
