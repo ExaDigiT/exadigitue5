@@ -279,16 +279,19 @@ void URAPSDataComponent::OnRunSimulationResponse(FHttpRequestPtr Request, FHttpR
     }
 }
 
-void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields = TArray<FString>(), const int32 Limit = -1, const int32 Offset = -1)
+void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const int32 Limit, const int32 Offset)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
     FString InfoMessage;
 
-    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    // Ensure the TokenPath includes the filename
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
+    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     if (!bSuccess)
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        UE_LOG(LogTemp, Error, TEXT("Failed to read token: %s"), *InfoMessage);
         return;
     }
 
@@ -318,38 +321,82 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields = TArra
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSimulationListResponse);
-    Request->ProcessRequest();
-}
-
-void URAPSDataComponent::OnGetSimulationListResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
-{
-    if (!bWasSuccessful || !Response.IsValid())
+    if (!Request.IsValid())
     {
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation list"));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to create HTTP request"));
+        UE_LOG(LogTemp, Error, TEXT("Failed to create HTTP request"));
         return;
     }
 
-    int32 ResponseCode = Response->GetResponseCode();
-    FString ResponseContent = Response->GetContentAsString();
+    Request->OnProcessRequestComplete().BindLambda([this](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation list"));
+                UE_LOG(LogTemp, Error, TEXT("Request was unsuccessful or response is invalid"));
+                return;
+            }
 
-    switch (ResponseCode)
-    {
-    case 200:
-        UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
-        //PopulateSimulationQueueFromJson(ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
-        break;
+            int32 ResponseCode = Response->GetResponseCode();
+            FString ResponseContent = Response->GetContentAsString();
 
-    case 422:
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
-        break;
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
 
-    default:
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
-        break;
-    }
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject;
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+            {
+                switch (ResponseCode)
+                {
+                case 200:
+                    //UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
+
+                    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+                    // Handle JSON
+                    if (ResponseObject->TryGetArrayField("results", DataArray))
+                    {
+                        // Create array to store all simulation ids
+                        TArray<FString> SimIdList;
+
+                        for (const auto& Value : *DataArray)
+                        {
+                            // Each element of DataArray is a Simulation object containing info like id, user, etc.
+                            TSharedPtr<FJsonObject> SimData = Value->AsObject();
+
+                            if (SimData != nullptr)
+                            {
+                                // Populate CEP arrays
+                                SimIdList.Add(SimData->GetStringField("id"));
+                            }
+                        }
+
+                        // Set current simulation id to the 9th id in the list
+                        TestVal = SimIdList[8];
+                        UE_LOG(LogTemp, Warning, TEXT("TestVal in GetSimulationList: %s"), *TestVal);
+                        
+                    }
+                    break;
+
+                case 422:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
+                }
+            }
+            else
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+            }
+        });
+
+    Request->ProcessRequest();
 }
+
 
 void URAPSDataComponent::GetSimulationById(const FString& SimulationId)
 {
@@ -426,7 +473,10 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
     bool bSuccess;
     FString InfoMessage;
 
-    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    UE_LOG(LogTemp, Warning, TEXT("DEBUGGING GetCooling Cdu"));
+    UE_LOG(LogTemp, Warning, TEXT("Sim Id: %s"), *SimulationId);
+    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
     if (!bSuccess)
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
@@ -740,6 +790,11 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
         UE_LOG(LogTemp, Log, TEXT("CTWR Temperature: %f"), CEPData.ctwr_temp);
         CEPData.ctws_temp = T_fac_Out[3];
         UE_LOG(LogTemp, Log, TEXT("CTWS Temperature: %f"), CEPData.ctws_temp);
+
+        // n_EHXs_Out
+        //LogArray(n_EHXs_Out, TEXT("n_EHXs_Out"));
+        CEPData.n_ehxs_out = n_EHXs_Out[0];
+        UE_LOG(LogTemp, Log, TEXT("Heat Exhangers Staged: %f"), CEPData.n_ehxs_out);
     }
 
     // Propagate json, sending in Cluster Struct we just populated
@@ -831,7 +886,7 @@ void URAPSDataComponent::OnGetSchedulerJobsResponse(FHttpRequestPtr Request, FHt
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get scheduler jobs data"));
         return;
-    }
+    }   
 
     int32 ResponseCode = Response->GetResponseCode();
     FString ResponseContent = Response->GetContentAsString();
@@ -898,6 +953,12 @@ void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, co
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerSystemStatsResponse);
     Request->ProcessRequest();
+}
+
+FString URAPSDataComponent::GetCurrentSimId()
+{
+    UE_LOG(LogTemp, Error, TEXT("VALUE IN C++: %s"), *TestVal);
+    return TestVal;
 }
 
 void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)

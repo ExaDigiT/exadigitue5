@@ -138,6 +138,9 @@ class EXADIGITUE5_API URAPSDataComponent : public USystemDataComponent
     GENERATED_BODY()
 
 public:
+    UPROPERTY(BlueprintReadWrite, Category = "Simulation")
+    FString TestVal;
+
     // Sets default values for this component's properties
     URAPSDataComponent();
 
@@ -173,15 +176,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End, const FString& Granularity, const FString& Resolution);
 
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
+    FString GetCurrentSimId();
+
     // Function to populate the simulation queue from a JSON response
     // void PopulateSimulationQueueFromJson(const FString& JsonString);
 
 private:
     // Called when the game starts
     virtual void BeginPlay() override;
-
-    // Function to handle the HTTP response for GetSimulationList
-    void OnGetSimulationListResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
     // Function to handle the HTTP response for RunSimulation
     void OnRunSimulationResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);

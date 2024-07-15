@@ -190,11 +190,8 @@ public:
     double ctwr_temp;
     double ctws_temp;
 
-    /*double htwps_power_cons;
-    double ctwps_power_cons;
-    double htwp_speed;
-    double ctwp_speed;
-    double pue_output;*/
+    // # of heat exchangers in use
+    double n_ehxs_out;
 };
 
 
