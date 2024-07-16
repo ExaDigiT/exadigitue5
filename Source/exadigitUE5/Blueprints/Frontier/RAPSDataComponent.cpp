@@ -120,10 +120,16 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
     FDateTime ParsedStartTime;
     FDateTime ParsedEndTime;
 
+    UE_LOG(LogTemp, Log, TEXT("Input Start Time: %s"), *TimeStampStart);
+    UE_LOG(LogTemp, Log, TEXT("Input End Time: %s"), *TimeStampEnd);
+
     // Parse the TimeStampStart, TimeStampEnd, StartTime, and EndTime strings into DateTime objects using ISO8601 format
     if (FDateTime::ParseIso8601(*TimeStampStart, ParsedStartTimeStamp) &&
         FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp))
     {
+        UE_LOG(LogTemp, Log, TEXT("Parsed Start Time: %s"), *ParsedStartTimeStamp.ToString());
+        UE_LOG(LogTemp, Log, TEXT("Parsed End Time: %s"), *ParsedEndTimeStamp.ToString());
+
         // Create a Timespan object representing 15 seconds
         FTimespan FifteenSeconds = FTimespan(0, 0, 15);
 
@@ -168,9 +174,15 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
             }
         }
 
+        UE_LOG(LogTemp, Log, TEXT("New Start DateTime: %s"), *NewStartDateTime.ToString());
+        UE_LOG(LogTemp, Log, TEXT("New End DateTime: %s"), *NewEndDateTime.ToString());
+
         // Convert the new DateTime back to ISO8601 formatted strings
         FString ResultStart = NewStartDateTime.ToIso8601();
         FString ResultEnd = NewEndDateTime.ToIso8601();
+
+        UE_LOG(LogTemp, Log, TEXT("Result Start Time: %s"), *ResultStart);
+        UE_LOG(LogTemp, Log, TEXT("Result End Time: %s"), *ResultEnd);
 
         // Return the new timestamps as a TArray of FString
         TArray<FString> Result;
@@ -186,6 +198,7 @@ TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStam
         return TArray<FString>(); // Return an empty array to indicate failure
     }
 }
+
 
 
 TArray<FString> URAPSDataComponent::GetStartAndEnd(const int32 TimeStamp)
@@ -373,9 +386,7 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id to the 9th id in the list
-                        TestVal = SimIdList[8];
-                        UE_LOG(LogTemp, Warning, TEXT("TestVal in GetSimulationList: %s"), *TestVal);
-                        
+                        CurrentSimId = SimIdList[8];                        
                     }
                     break;
 
@@ -404,7 +415,8 @@ void URAPSDataComponent::GetSimulationById(const FString& SimulationId)
     bool bSuccess;
     FString InfoMessage;
 
-    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
     if (!bSuccess)
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
@@ -419,6 +431,7 @@ void URAPSDataComponent::GetSimulationById(const FString& SimulationId)
 
 void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
 {
+    UE_LOG(LogTemp, Warning, TEXT("OnGetSimByIdResponse"));
     if (!bWasSuccessful || !Response.IsValid())
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation by id"));
@@ -458,7 +471,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
         break;
 
     case 422:
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("GetSimById Validation error: Check the parameters"));
         break;
 
     default:
@@ -473,8 +486,6 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
     bool bSuccess;
     FString InfoMessage;
 
-    UE_LOG(LogTemp, Warning, TEXT("DEBUGGING GetCooling Cdu"));
-    UE_LOG(LogTemp, Warning, TEXT("Sim Id: %s"), *SimulationId);
     //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
     if (!bSuccess)
@@ -953,12 +964,6 @@ void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, co
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSchedulerSystemStatsResponse);
     Request->ProcessRequest();
-}
-
-FString URAPSDataComponent::GetCurrentSimId()
-{
-    UE_LOG(LogTemp, Error, TEXT("VALUE IN C++: %s"), *TestVal);
-    return TestVal;
 }
 
 void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)

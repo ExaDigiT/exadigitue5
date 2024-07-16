@@ -139,7 +139,7 @@ class EXADIGITUE5_API URAPSDataComponent : public USystemDataComponent
 
 public:
     UPROPERTY(BlueprintReadWrite, Category = "Simulation")
-    FString TestVal;
+    FString CurrentSimId;
 
     // Sets default values for this component's properties
     URAPSDataComponent();
@@ -175,9 +175,6 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End, const FString& Granularity, const FString& Resolution);
-
-    UFUNCTION(BlueprintCallable, Category = "Simulation")
-    FString GetCurrentSimId();
 
     // Function to populate the simulation queue from a JSON response
     // void PopulateSimulationQueueFromJson(const FString& JsonString);
