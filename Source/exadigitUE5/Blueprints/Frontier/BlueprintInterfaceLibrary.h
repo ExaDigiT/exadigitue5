@@ -132,6 +132,24 @@ public:
     FString type = "";
     UPROPERTY(BlueprintReadWrite,EditAnywhere,Category = "MM | Propagate Json")
     double power = 0.0;
+
+    // From RAPS, to be displayed on rack cabinets
+    double rack_power = 0.0;
+    double rack_loss = 0.0;
+
+    // From RAPS, to be displayed on cdu cabinets
+    double total_power = 0.0;
+    double total_loss = 0.0;
+
+    // FMU Outputs that are on Frontier
+    // Would only be populated on a CDU cabinet
+    double work_done_by_cdup = 0.0;
+    double rack_return_temp = 0.0;
+    double rack_supply_temp = 0.0;
+    double rack_supply_pressure = 0.0;
+    double rack_return_pressure = 0.0;
+    double rack_flowrate = 0.0;
+
     FAChassiStruct* GetChassi(int32 Index);
 };
 
@@ -148,6 +166,32 @@ protected:
 public:
     FACabinetStruct* GetComputeRackCabinet(int32 Index);
     FACabinetStruct* GetCDUCabinet(int32 Index);
+};
+
+USTRUCT(BlueprintType, Category = "MM | Propagate Json")
+struct FACoolingStruct
+{
+    GENERATED_BODY()
+
+public:
+    // Q_fac_Out
+    double htw_flowrate;
+    double ctw_flowrate;
+
+    // p_fac_Out
+    double htwr_pressure;
+    double htws_pressure;
+    double ctwr_pressure;
+    double ctws_pressure;
+
+    // T_fac_Out
+    double htwr_temp;
+    double htws_temp;
+    double ctwr_temp;
+    double ctws_temp;
+
+    // # of heat exchangers in use
+    double n_ehxs_out;
 };
 
 

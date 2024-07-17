@@ -6,6 +6,7 @@
 #include "Engine/Blueprint.h"
 #include "Engine/World.h"
 #include "Editor/EditorEngine.h"
+#include "CDU_Internal.h"
 
 // Sets default values
 ACDU::ACDU()
@@ -32,6 +33,23 @@ void ACDU::Tick(float DeltaTime)
 
 void ACDU::Propagate_Json(FACabinetStruct CDU)
 {
+	TArray<AActor*> AttachedActors;
+	GetAttachedActors(AttachedActors);
+
+	for (auto* AttachedActor : AttachedActors)
+	{
+        ACDU_Internal* CduInternal = Cast<ACDU_Internal>(AttachedActor);
+        if (CduInternal)
+        {
+            // Call the method only if the cast was successful
+            CduInternal->Propagate_Json(CDU);
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Failed to cast %s to ACDU_Internal"), *AttachedActor->GetName());
+        }
+	}
+
     double power_max = 12000.0;
     double percentage = CDU.power / power_max;
     Update_Color_by_Power(percentage);

@@ -28,7 +28,6 @@ void ARack::Tick(float DeltaTime)
 void ARack::Propagate_Json(FACabinetStruct Cabinet) {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
-
     for (auto* AttachedActor : AttachedActors) {
         ATray* Tray = Cast<ATray>(AttachedActor);
         if (Tray != nullptr) {
@@ -37,4 +36,12 @@ void ARack::Propagate_Json(FACabinetStruct Cabinet) {
             Tray->Propagate_Json(*Chassi_Left, *Chassi_Right);
         }
     }
+
+    // Update power value text
+    Update_TextRender(Cabinet.rack_power, "kW");
+
+    // Change color of rack based on power percentage
+    double power_max = 118.0;
+    double percentage = Cabinet.rack_power / power_max;
+
 }

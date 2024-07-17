@@ -4,6 +4,9 @@ SampleData
 # Visual Studio 2015 user specific files
 .vs/
 
+# Environment variables
+*.env
+
 # Compiled Object files
 *.slo
 *.lo

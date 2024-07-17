@@ -41,6 +41,7 @@ void ARow_IrregularFour::Propagate_Json(FARowStruct Row)
         if (Combo1 != nullptr && Combo1Is.Contains(Combo1->First_Cab_ID)) {
             int32 ID = Combo1->First_Cab_ID;
             Combo1->Propagate_Json(*Row.GetComputeRackCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetCDUCabinet(ID + 3));
+
         } else if (Combo2 != nullptr && Combo2Is.Contains(Combo2->First_Cab_ID)) {
             int32 ID = Combo2->First_Cab_ID;
             Combo2->Propagate_Json(*Row.GetCDUCabinet(ID), *Row.GetComputeRackCabinet(ID + 1), *Row.GetComputeRackCabinet(ID + 2), *Row.GetComputeRackCabinet(ID + 3));
