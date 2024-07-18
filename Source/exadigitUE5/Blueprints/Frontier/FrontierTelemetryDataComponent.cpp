@@ -75,7 +75,7 @@ namespace FrontierTelemetryDataComponentHelpers {
 		return (
 			0 <= Row && Row <= 6 &&
 			0 <= Col && Col <= 11 &&
-			CDUCabinetIndexes.Contains(Col)
+			FrontierTelemetryDataComponentHelpers::CDUCabinetIndexes.Contains(Col)
 			);
 	}
 
@@ -164,7 +164,7 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 							OutInfoMessage = FString::Printf(TEXT("Invalid CDU index %d %d"), RowI, ColI);
 							return;
 						}
-						FACabinetStruct* Cabinet = ParsedData.GetRow(RowI)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
+						FACabinetStruct* Cabinet = ParsedData.GetRow(RowI)->GetCDUCabinet(FrontierTelemetryDataComponentHelpers::CDUCabinetIndexes[ColI]);
 						Cabinet->power = CDUPowers[i]->AsNumber();
 					}
 					CDUIndex += 1;
