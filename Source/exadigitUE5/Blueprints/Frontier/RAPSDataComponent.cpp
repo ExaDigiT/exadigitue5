@@ -15,6 +15,7 @@
 #include "CoreMinimal.h"
 #include "Containers/UnrealString.h"
 #include "Containers/Array.h"
+#include "../CentralEnergyPlant/CentralEnergyPlant.h"
 
 // Sets default values for this component's properties
 URAPSDataComponent::URAPSDataComponent()
@@ -382,11 +383,12 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                             {
                                 // Populate CEP arrays
                                 SimIdList.Add(SimData->GetStringField("id"));
+                                //UE_LOG(LogTemp, Warning, TEXT("Sim Element: %s"), *SimData->GetStringField("id"));
                             }
                         }
 
-                        // Set current simulation id to the 9th id in the list
-                        CurrentSimId = SimIdList[8];                        
+                        // Set current simulation id to the first id in the list
+                        CurrentSimId = SimIdList[0];
                     }
                     break;
 
@@ -480,7 +482,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     }
 }
 
-void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -528,7 +530,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster, CoolingPlant](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
         {
 
             if (!bWasSuccessful || !Response.IsValid())
@@ -561,7 +563,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
 
                     // Handle JSON
-                    PropagateData(Cluster, ResponseObject);
+                    PropagateData(Cluster, CoolingPlant, ResponseObject);
                     break;
 
                 case 422:
@@ -585,7 +587,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
         Request->ProcessRequest();
 }
 
-void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data)
+void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data)
 {
     using namespace RAPSDataComponentHelpers;
 
@@ -810,6 +812,9 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
 
     // Propagate json, sending in Cluster Struct we just populated
     Cluster->Propagate_Json(RetData);
+
+    // Propagate json, sending in CoolingStruct we just populated
+    CoolingPlant->Propagate_Json(CEPData);
 
     // debug
     
