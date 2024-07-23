@@ -177,9 +177,6 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerSystemStats(const FString& SimulationId, const FString& Start, const FString& End, const FString& Granularity, const FString& Resolution);
 
-    // Function to populate the simulation queue from a JSON response
-    // void PopulateSimulationQueueFromJson(const FString& JsonString);
-
 private:
     // Called when the game starts
     virtual void BeginPlay() override;
