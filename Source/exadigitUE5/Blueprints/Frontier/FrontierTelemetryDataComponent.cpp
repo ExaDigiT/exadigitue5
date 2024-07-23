@@ -75,7 +75,7 @@ namespace FrontierTelemetryDataComponentHelpers {
 		return (
 			0 <= Row && Row <= 6 &&
 			0 <= Col && Col <= 11 &&
-			CDUCabinetIndexes.Contains(Col)
+			FrontierTelemetryDataComponentHelpers::CDUCabinetIndexes.Contains(Col)
 			);
 	}
 
@@ -164,7 +164,7 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 							OutInfoMessage = FString::Printf(TEXT("Invalid CDU index %d %d"), RowI, ColI);
 							return;
 						}
-						FACabinetStruct* Cabinet = ParsedData.GetRow(RowI)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
+						FACabinetStruct* Cabinet = ParsedData.GetRow(RowI)->GetCDUCabinet(FrontierTelemetryDataComponentHelpers::CDUCabinetIndexes[ColI]);
 						Cabinet->power = CDUPowers[i]->AsNumber();
 					}
 					CDUIndex += 1;
@@ -200,7 +200,7 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 							OutInfoMessage = FString::Printf(TEXT("Invalid chassis index %d %d %d"), RowI, ColI, ChassiI);
 							return;
 						}
-						auto Chassis = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+						auto Chassis = ParsedData.GetRow(RowI)->GetComputeRackCabinet(FrontierTelemetryDataComponentHelpers::ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
 						Chassis->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
 						Chassis->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
 						Chassis->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
@@ -241,7 +241,7 @@ void UFrontierTelemetryDataComponent::CacheRequests(int64 QueryTimestamp, TShare
 							OutInfoMessage = FString::Printf(TEXT("Invalid node index %d %d %d %d %d"), RowI, ColI, ChassiI, BladeI, NodeI);
 							return;
 						}
-						auto Node = ParsedData.GetRow(RowI)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
+						auto Node = ParsedData.GetRow(RowI)->GetComputeRackCabinet(FrontierTelemetryDataComponentHelpers::ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
 						Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
 						Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
 						Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();

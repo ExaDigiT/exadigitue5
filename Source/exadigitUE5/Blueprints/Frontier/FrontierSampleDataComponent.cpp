@@ -138,7 +138,7 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
-			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
+			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(FrontierSampleDataComponentHelpers::CDUCabinetIndexes[ColI]);
 			Cabinet->power = CDUPowers[i]->AsNumber();
 		}
 	}
@@ -167,7 +167,7 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
-			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(FrontierSampleDataComponentHelpers::ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
 			Chassi->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
 			Chassi->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
 			Chassi->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
@@ -203,7 +203,7 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				return;
 			};
 			
-			auto Node = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
+			auto Node = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(FrontierSampleDataComponentHelpers::ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
 			Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
 			Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
 			Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();

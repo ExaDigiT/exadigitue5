@@ -15,6 +15,7 @@
 #include "CoreMinimal.h"
 #include "Containers/UnrealString.h"
 #include "Containers/Array.h"
+#include "../CentralEnergyPlant/CentralEnergyPlant.h"
 
 // Sets default values for this component's properties
 URAPSDataComponent::URAPSDataComponent()
@@ -382,11 +383,12 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                             {
                                 // Populate CEP arrays
                                 SimIdList.Add(SimData->GetStringField("id"));
+                                //UE_LOG(LogTemp, Warning, TEXT("Sim Element: %s"), *SimData->GetStringField("id"));
                             }
                         }
 
-                        // Set current simulation id to the 9th id in the list
-                        CurrentSimId = SimIdList[8];                        
+                        // Set current simulation id to the first id in the list
+                        CurrentSimId = SimIdList[0];
                     }
                     break;
 
@@ -480,7 +482,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     }
 }
 
-void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -528,7 +530,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster, CoolingPlant](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
         {
 
             if (!bWasSuccessful || !Response.IsValid())
@@ -561,7 +563,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
 
                     // Handle JSON
-                    PropagateData(Cluster, ResponseObject);
+                    PropagateData(Cluster, CoolingPlant, ResponseObject);
                     break;
 
                 case 422:
@@ -585,7 +587,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, const FString& Simula
         Request->ProcessRequest();
 }
 
-void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data)
+void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data)
 {
     using namespace RAPSDataComponentHelpers;
 
@@ -773,59 +775,24 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, TSharedPtr<FJsonObjec
         }
 
         // Populate properties of CoolingStruct
-        // Q_Fac_Out
-        //LogArray(Q_fac_Out, TEXT("Q_fac_Out"));
         CEPData.htw_flowrate = Q_fac_Out[0];
-        UE_LOG(LogTemp, Log, TEXT("HTW Flowrate: %f"), CEPData.htw_flowrate);
         CEPData.ctw_flowrate = Q_fac_Out[1];
-        UE_LOG(LogTemp, Log, TEXT("CTW Flowrate: %f"), CEPData.ctw_flowrate);
-
-        // p_fac_Out
-        //LogArray(p_fac_Out, TEXT("p_fac_Out"));
         CEPData.htwr_pressure = p_fac_Out[0];
-        UE_LOG(LogTemp, Log, TEXT("HTWR Pressure: %f"), CEPData.htwr_pressure);
         CEPData.htws_pressure = p_fac_Out[1];
-        UE_LOG(LogTemp, Log, TEXT("HTWS Pressure: %f"), CEPData.htws_pressure);
         CEPData.ctwr_pressure = p_fac_Out[2];
-        UE_LOG(LogTemp, Log, TEXT("CTWR Pressure: %f"), CEPData.ctwr_pressure);
         CEPData.ctws_pressure = p_fac_Out[3];
-        UE_LOG(LogTemp, Log, TEXT("CTWS Pressure: %f"), CEPData.ctws_pressure);
-
-        // T_fac_Out
-        //LogArray(T_fac_Out, TEXT("T_fac_Out"));
         CEPData.htwr_temp = T_fac_Out[0];
-        UE_LOG(LogTemp, Log, TEXT("HTWR Temperature: %f"), CEPData.htwr_temp);
         CEPData.htws_temp = T_fac_Out[1];
-        UE_LOG(LogTemp, Log, TEXT("HTWS Temperature: %f"), CEPData.htws_temp);
         CEPData.ctwr_temp = T_fac_Out[2];
-        UE_LOG(LogTemp, Log, TEXT("CTWR Temperature: %f"), CEPData.ctwr_temp);
         CEPData.ctws_temp = T_fac_Out[3];
-        UE_LOG(LogTemp, Log, TEXT("CTWS Temperature: %f"), CEPData.ctws_temp);
-
-        // n_EHXs_Out
-        //LogArray(n_EHXs_Out, TEXT("n_EHXs_Out"));
         CEPData.n_ehxs_out = n_EHXs_Out[0];
-        UE_LOG(LogTemp, Log, TEXT("Heat Exhangers Staged: %f"), CEPData.n_ehxs_out);
     }
 
     // Propagate json, sending in Cluster Struct we just populated
     Cluster->Propagate_Json(RetData);
 
-    // debug
-    
-    /*LogArray(CEPData.p_fac_Out, TEXT("p_fac_Out"));
-    LogArray(CEPData.T_fac_Out, TEXT("T_fac_Out"));
-    LogArray(CEPData.W_HTWP_Out, TEXT("W_HTWP_Out"));
-    LogArray(CEPData.W_CTWP_Out, TEXT("W_CTWP_Out"));
-    LogArray(CEPData.W_CT_Out, TEXT("W_CT_Out"));
-    LogArray(CEPData.N_HTWP_Out, TEXT("N_HTWP_Out"));
-    LogArray(CEPData.N_CTWP_Out, TEXT("N_CTWP_Out"));
-    LogArray(CEPData.n_CTWPs_Out, TEXT("n_CTWPs_Out"));
-    LogArray(CEPData.n_HTWPs_Out, TEXT("n_HTWPs_Out"));
-    LogArray(CEPData.PUE_Out, TEXT("PUE_Out"));
-    LogArray(CEPData.n_EHXs_Out, TEXT("n_EHXs_Out"));
-    LogArray(CEPData.n_CTs_Out, TEXT("n_CTs_Out"));
-    LogArray(CEPData.Q_bypass_Out, TEXT("Q_bypass_Out"));*/
+    // Propagate json, sending in CoolingStruct we just populated
+    CoolingPlant->Propagate_Json(CEPData);
 }
 
 void URAPSDataComponent::LogArray(const TArray<double>& Array, const FString& ArrayName)
@@ -994,27 +961,3 @@ void URAPSDataComponent::OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Reque
         break;
     }
 }
-
-//void URAPSDataComponent::PopulateSimulationQueueFromJson(const FString& JsonString)
-//{
-//    TSharedPtr<FJsonObject> JsonObject;
-//    TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonString);
-//
-//    if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
-//    {
-//        const TArray<TSharedPtr<FJsonValue>>* JsonResults;
-//        if (JsonObject->TryGetArrayField(TEXT("results"), JsonResults))
-//        {
-//            for (auto& JsonValue : *JsonResults)
-//            {
-//                TSharedPtr<FJsonObject> JsonResultObject = JsonValue->AsObject();
-//                if (JsonResultObject.IsValid())
-//                {
-//                    FSimulationResult Result;
-//                    FJsonObjectConverter::JsonObjectToUStruct(JsonResultObject.ToSharedRef(), &Result, 0, 0);
-//                    SimulationQueue.Add(Result);
-//                }
-//            }
-//        }
-//    }
-//}
