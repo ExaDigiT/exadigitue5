@@ -19,34 +19,34 @@ struct FSimulationResult
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString Id;
+    FString Id = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString User;
+    FString User = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString State;
+    FString State = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString ErrorMessages;
+    FString ErrorMessages = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString Start;
+    FString Start = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString End;
+    FString End = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString ExecutionStart;
+    FString ExecutionStart = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString ExecutionEnd;
+    FString ExecutionEnd = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 Progress;
+    int32 Progress = 0;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TMap<FString, FString> Config;
+    TMap<FString, FString> Config = {{ TEXT(""), TEXT("") }};
 };
 
 USTRUCT(BlueprintType)
@@ -55,31 +55,31 @@ struct FJob
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString name;
+    FString name = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 allocation_nodes;
+    int32 allocation_nodes = 0;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString time_submission;
+    FString time_submission = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString time_limit;
+    FString time_limit = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 cpu_util;
+    int32 cpu_util = 0;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 gpu_util;
+    int32 gpu_util = 0;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<int32> cpu_trace;
+    TArray<int32> cpu_trace = { {0} };
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<int32> gpu_trace;
+    TArray<int32> gpu_trace = { {0} };
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString end_state;
+    FString end_state = "";
 };
 
 USTRUCT(BlueprintType)
@@ -88,22 +88,22 @@ struct FScheduler
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    bool Enabled;
+    bool Enabled = false;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<int32> DownNodes;
+    TArray<int32> DownNodes = { {0} };
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString JobsMode;
+    FString JobsMode = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    TArray<FJob> Jobs;
+    TArray<FJob> Jobs = { {""}};
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 Seed;
+    int32 Seed = 0;
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    int32 NumJobs;
+    int32 NumJobs = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -112,7 +112,7 @@ struct FCooling
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    bool Enabled;
+    bool Enabled = false;
 };
 
 USTRUCT(BlueprintType)
@@ -121,16 +121,16 @@ struct FSimulationConfig
     GENERATED_BODY()
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString Start;
+    FString Start = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FString End;
+    FString End = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FScheduler Scheduler;
+    FScheduler Scheduler = FScheduler();
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
-    FCooling Cooling;
+    FCooling Cooling = FCooling();
 };
 
 UCLASS(meta = (BlueprintSpawnableComponent))
@@ -140,7 +140,7 @@ class EXADIGITUE5_API URAPSDataComponent : public USystemDataComponent
 
 public:
     UPROPERTY(BlueprintReadWrite, Category = "Simulation")
-    FString CurrentSimId;
+    FString CurrentSimId = "";
 
     // Sets default values for this component's properties
     URAPSDataComponent();
@@ -202,6 +202,6 @@ private:
     TArray<FSimulationResult> SimulationQueue;
 
     // Time bounds for a simulation
-    FDateTime MinTimeBound;
-    FDateTime MaxTimeBound;
+    FDateTime MinTimeBound = FDateTime::MinValue();
+    FDateTime MaxTimeBound = FDateTime::MaxValue();
 };

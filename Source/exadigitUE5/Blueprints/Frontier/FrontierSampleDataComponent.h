@@ -21,13 +21,14 @@ public:
 
 	// Path relative to Project Dir for the sample data
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-    FString DataPath;
+    FString DataPath = "";
 
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
 	TMap<FString, TSharedPtr<FJsonObject>> cachedFiles;
+
 	virtual TSharedPtr<FJsonObject> ReadFile(FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
 
 public:	

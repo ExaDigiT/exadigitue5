@@ -25,7 +25,7 @@ public:
 
 	// Path relative to Project Dir for the sample data
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	FString TokenPath;
+	FString TokenPath = "";
 
 protected:
 	// Number of seconds to query at once
@@ -41,7 +41,7 @@ protected:
 	TArray<TSharedPtr<IHttpRequest>> pRequests;
 
 	// Maps timestamp to data
-	TMap<int64, FAClusterStruct> QueryCache;
+	TMap<int64, FAClusterStruct> QueryCache = {{0, FAClusterStruct()}};
 
 	void PropagateAvailable(AFrontier* Cluster);
 
