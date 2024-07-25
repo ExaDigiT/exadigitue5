@@ -39,15 +39,6 @@ void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
 
-    // Handle case when CEP isn't spawned yet
-    UE_LOG(LogTemp, Warning, TEXT("ATTACHED ACTORS TEST"));
-
-    if (AttachedActors.Num() == 0)
-    {
-        UE_LOG(LogTemp, Error, TEXT("No Attached Actors found"));
-        return;
-    }
-
     for (auto* AttachedActor : AttachedActors)
     {
         if (AttachedActor)
