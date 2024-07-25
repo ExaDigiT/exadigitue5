@@ -29,8 +29,24 @@ void ACentralEnergyPlant::Tick(float DeltaTime)
 
 void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
 {
+    if (!this)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
+        return;
+    }
+
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
+
+    // Handle case when CEP isn't spawned yet
+    UE_LOG(LogTemp, Warning, TEXT("ATTACHED ACTORS TEST"));
+
+    if (AttachedActors.Num() == 0)
+    {
+        UE_LOG(LogTemp, Error, TEXT("No Attached Actors found"));
+        return;
+    }
 
     for (auto* AttachedActor : AttachedActors)
     {
@@ -40,22 +56,18 @@ void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
 
             if (AHTWR* Htwr = Cast<AHTWR>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to HTWR"));
                 Htwr->Propagate_Json(CoolingPlant);
             }
             else if (AHTWS* Htws = Cast<AHTWS>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to HTWS"));
                 Htws->Propagate_Json(CoolingPlant);
             }
             else if (ACTWR* Ctwr = Cast<ACTWR>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to CTWR"));
                 Ctwr->Propagate_Json(CoolingPlant);
             }
             else if (ACTWS* Ctws = Cast<ACTWS>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to CTWS"));
                 Ctws->Propagate_Json(CoolingPlant);
             }
             else
