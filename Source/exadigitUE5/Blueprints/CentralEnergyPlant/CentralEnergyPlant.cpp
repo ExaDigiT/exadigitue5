@@ -29,13 +29,6 @@ void ACentralEnergyPlant::Tick(float DeltaTime)
 
 void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
 {
-    if (!this)
-    {
-        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
-        return;
-    }
-
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
 

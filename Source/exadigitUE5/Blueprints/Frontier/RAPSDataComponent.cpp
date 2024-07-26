@@ -555,7 +555,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
                 switch (ResponseCode)
                 {
                 case 200:
-                    //UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+                    UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
 
                     // Handle JSON
@@ -815,10 +815,26 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
     }
 
     // Propagate json, sending in Cluster Struct we just populated
-    Cluster->Propagate_Json(RetData);
+    if (!Cluster)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Cluster so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Cluster so all values can be displayed.")));
+    }
+    else
+    {
+        Cluster->Propagate_Json(RetData);
+    }
 
     // Propagate json, sending in CoolingStruct we just populated
-    CoolingPlant->Propagate_Json(CEPData);
+    if (!CoolingPlant)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
+    }
+    else
+    {
+        CoolingPlant->Propagate_Json(CEPData);
+    }
 }
 
 void URAPSDataComponent::LogArray(const TArray<double>& Array, const FString& ArrayName)
