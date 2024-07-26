@@ -40,22 +40,18 @@ void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
 
             if (AHTWR* Htwr = Cast<AHTWR>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to HTWR"));
                 Htwr->Propagate_Json(CoolingPlant);
             }
             else if (AHTWS* Htws = Cast<AHTWS>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to HTWS"));
                 Htws->Propagate_Json(CoolingPlant);
             }
             else if (ACTWR* Ctwr = Cast<ACTWR>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to CTWR"));
                 Ctwr->Propagate_Json(CoolingPlant);
             }
             else if (ACTWS* Ctws = Cast<ACTWS>(AttachedActor))
             {
-                UE_LOG(LogTemp, Log, TEXT("Propagating JSON to CTWS"));
                 Ctws->Propagate_Json(CoolingPlant);
             }
             else

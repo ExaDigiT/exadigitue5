@@ -24,10 +24,6 @@ URAPSDataComponent::URAPSDataComponent()
     // off to improve performance if you don't need them.
     PrimaryComponentTick.bCanEverTick = true;
 
-    // Initialize attributes
-    MinTimeBound = FDateTime::MinValue();
-    MaxTimeBound = FDateTime::MinValue();
-
     // Load .env file in the constructor
     FString EnvFilePath = FPaths::ProjectDir() / TEXT(".env");
     LoadEnvFile(EnvFilePath);
@@ -559,7 +555,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
                 switch (ResponseCode)
                 {
                 case 200:
-                    //UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
+                    UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
 
                     // Handle JSON
@@ -599,22 +595,50 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
     const TArray<TSharedPtr<FJsonValue>>* DataArray;
     if (Data->TryGetArrayField("data", DataArray))
     {
-        // Create arrays for outputs that go on the central energy plant
+        // Initialize arrays for outputs that go on the central energy plant
         TArray<double> Q_fac_Out;
-        TArray<double> p_fac_Out;
-        TArray<double> T_fac_Out;
-        TArray<double> W_HTWP_Out;
-        TArray<double> W_CTWP_Out;
-        TArray<double> W_CT_Out;
-        TArray<double> N_HTWP_Out;
-        TArray<double> N_CTWP_Out;
-        TArray<double> n_CTWPs_Out;
-        TArray<double> n_HTWPs_Out;
-        TArray<double> PUE_Out;
-        TArray<double> n_EHXs_Out;
-        TArray<double> n_CTs_Out;
-        TArray<double> Q_bypass_Out;
+        Q_fac_Out.Init(0.0, 25);
 
+        TArray<double> p_fac_Out;
+        p_fac_Out.Init(0.0, 25);
+
+        TArray<double> T_fac_Out;
+        T_fac_Out.Init(0.0, 25);
+
+        TArray<double> W_HTWP_Out;
+        W_HTWP_Out.Init(0.0, 25);
+
+        TArray<double> W_CTWP_Out;
+        W_CTWP_Out.Init(0.0, 25);
+
+        TArray<double> W_CT_Out;
+        W_CT_Out.Init(0.0, 25);
+
+        TArray<double> N_HTWP_Out;
+        N_HTWP_Out.Init(0.0, 25);
+
+        TArray<double> N_CTWP_Out;
+        N_CTWP_Out.Init(0.0, 25);
+
+        TArray<double> n_CTWPs_Out;
+        n_CTWPs_Out.Init(0.0, 25);
+
+        TArray<double> n_HTWPs_Out;
+        n_HTWPs_Out.Init(0.0, 25);
+
+        TArray<double> PUE_Out;
+        PUE_Out.Init(0.0, 25);
+
+        TArray<double> n_EHXs_Out;
+        n_EHXs_Out.Init(0.0, 25);
+
+        TArray<double> n_CTs_Out;
+        n_CTs_Out.Init(0.0, 25);
+
+        TArray<double> Q_bypass_Out;
+        Q_bypass_Out.Init(0.0, 25);
+
+        int32 Index = 0;
 
         for (const auto& Value : *DataArray)
         {
@@ -624,19 +648,19 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
             if (CDUData != nullptr)
             {
                 // Populate CEP arrays
-                Q_fac_Out.Add(CDUData->GetIntegerField("htw_ctw_flowrate"));
-                p_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_pressure"));
-                T_fac_Out.Add(CDUData->GetIntegerField("htwr_htws_ctwr_ctws_temp"));
-                W_HTWP_Out.Add(CDUData->GetIntegerField("power_cunsumption_htwps"));
-                W_CTWP_Out.Add(CDUData->GetIntegerField("power_consumption_ctwps"));
-                W_CT_Out.Add(CDUData->GetIntegerField("power_consumption_fan"));
-                N_HTWP_Out.Add(CDUData->GetIntegerField("htwp_speed"));
-                n_CTWPs_Out.Add(CDUData->GetIntegerField("nctwps_staged"));
-                n_HTWPs_Out.Add(CDUData->GetIntegerField("nhtwps_staged"));
-                PUE_Out.Add(CDUData->GetIntegerField("pue_output"));
-                n_EHXs_Out.Add(CDUData->GetIntegerField("nehxs_staged"));
-                //n_CTs_Out.Add(CDUData->GetIntegerField("n_CTs_Out"));
-                Q_bypass_Out.Add(CDUData->GetIntegerField("cdu_loop_bypass_flowrate"));
+                Q_fac_Out[Index] = CDUData->GetIntegerField("htw_ctw_flowrate");
+                p_fac_Out[Index] = CDUData->GetIntegerField("htwr_htws_ctwr_ctws_pressure");
+                T_fac_Out[Index] = CDUData->GetIntegerField("htwr_htws_ctwr_ctws_temp");
+                W_HTWP_Out[Index] = CDUData->GetIntegerField("power_cunsumption_htwps");
+                W_CTWP_Out[Index] = CDUData->GetIntegerField("power_consumption_ctwps");
+                W_CT_Out[Index] = CDUData->GetIntegerField("power_consumption_fan");
+                N_HTWP_Out[Index] = CDUData->GetIntegerField("htwp_speed");
+                n_CTWPs_Out[Index] = CDUData->GetIntegerField("nctwps_staged");
+                n_HTWPs_Out[Index] = CDUData->GetIntegerField("nhtwps_staged");
+                PUE_Out[Index] = CDUData->GetIntegerField("pue_output");
+                n_EHXs_Out[Index] = CDUData->GetIntegerField("nehxs_staged");
+                //n_CTs_Out[Index] = CDUData->GetIntegerField("n_CTs_Out");
+                Q_bypass_Out[Index] = CDUData->GetIntegerField("cdu_loop_bypass_flowrate");
 
                 // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
                 int32 CDURow = CDUData->GetIntegerField("row");
@@ -771,6 +795,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
                     UE_LOG(LogTemp, Error, TEXT("Unexpected CDUCol value: %d"), CDUCol);
                     continue; // Skip this iteration if the value is unexpected
                 }
+
+                Index++;
             }
         }
 
@@ -789,10 +815,26 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
     }
 
     // Propagate json, sending in Cluster Struct we just populated
-    Cluster->Propagate_Json(RetData);
+    if (!Cluster)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Cluster so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Cluster so all values can be displayed.")));
+    }
+    else
+    {
+        Cluster->Propagate_Json(RetData);
+    }
 
     // Propagate json, sending in CoolingStruct we just populated
-    CoolingPlant->Propagate_Json(CEPData);
+    if (!CoolingPlant)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
+    }
+    else
+    {
+        CoolingPlant->Propagate_Json(CEPData);
+    }
 }
 
 void URAPSDataComponent::LogArray(const TArray<double>& Array, const FString& ArrayName)
