@@ -175,23 +175,29 @@ struct FACoolingStruct
 
 public:
     // Q_fac_Out
-    double htw_flowrate;
-    double ctw_flowrate;
+    double htw_flowrate = 0.0;
+    double ctw_flowrate = 0.0;
 
     // p_fac_Out
-    double htwr_pressure;
-    double htws_pressure;
-    double ctwr_pressure;
-    double ctws_pressure;
+    double htwr_pressure = 0.0;
+    double htws_pressure = 0.0;
+    double ctwr_pressure = 0.0;
+    double ctws_pressure = 0.0;
 
     // T_fac_Out
-    double htwr_temp;
-    double htws_temp;
-    double ctwr_temp;
-    double ctws_temp;
+    double htwr_temp = 0.0;
+    double htws_temp = 0.0;
+    double ctwr_temp =0.0;
+    double ctws_temp = 0.0;
 
     // # of heat exchangers in use
-    double n_ehxs_out;
+    int32 n_ehxs_staged = 0;
+
+    // # of cooling towers in use
+    int32 n_cts_staged = 0;
+
+    // # of heat pumps in use
+    int32 n_htwps_staged = 0;
 };
 
 
