@@ -109,129 +109,9 @@ namespace RAPSDataComponentHelpers
     }
 }
 
-TArray<FString> URAPSDataComponent::AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward)
+FString URAPSDataComponent::DateTimeToISO8601String(const FDateTime& DateTime)
 {
-    // Initialize DateTime objects to hold the parsed date and time
-    FDateTime ParsedStartTimeStamp;
-    FDateTime ParsedEndTimeStamp;
-    FDateTime ParsedStartTime;
-    FDateTime ParsedEndTime;
-
-    UE_LOG(LogTemp, Log, TEXT("Input Start Time: %s"), *TimeStampStart);
-    UE_LOG(LogTemp, Log, TEXT("Input End Time: %s"), *TimeStampEnd);
-
-    // Parse the TimeStampStart, TimeStampEnd, StartTime, and EndTime strings into DateTime objects using ISO8601 format
-    if (FDateTime::ParseIso8601(*TimeStampStart, ParsedStartTimeStamp) &&
-        FDateTime::ParseIso8601(*TimeStampEnd, ParsedEndTimeStamp))
-    {
-        UE_LOG(LogTemp, Log, TEXT("Parsed Start Time: %s"), *ParsedStartTimeStamp.ToString());
-        UE_LOG(LogTemp, Log, TEXT("Parsed End Time: %s"), *ParsedEndTimeStamp.ToString());
-
-        // Create a Timespan object representing 15 seconds
-        FTimespan FifteenSeconds = FTimespan(0, 0, 15);
-
-        // Declare new DateTime objects for the adjusted timestamps
-        FDateTime NewStartDateTime;
-        FDateTime NewEndDateTime;
-
-        if (forward)
-        {
-            // Move both timestamps forward by 15 seconds
-            NewStartDateTime = ParsedStartTimeStamp + FifteenSeconds;
-            NewEndDateTime = ParsedEndTimeStamp + FifteenSeconds;
-
-            // Ensure NewEndDateTime does not exceed EndTime
-            if (NewEndDateTime > MaxTimeBound)
-            {
-                NewEndDateTime = MaxTimeBound;
-                NewStartDateTime = NewEndDateTime - FifteenSeconds;
-                // Log a warning message
-                UE_LOG(LogTemp, Warning, TEXT("End of simulation reached, cannot step forward"));
-
-                // Display the message on the screen
-                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("End of simulation reached, cannot step forward"));
-            }
-        }
-        else
-        {
-            // Move both timestamps backward by 15 seconds
-            NewStartDateTime = ParsedStartTimeStamp - FifteenSeconds;
-            NewEndDateTime = ParsedEndTimeStamp - FifteenSeconds;
-
-            // Ensure NewStartDateTime does not go below StartTime
-            if (NewStartDateTime < MinTimeBound)
-            {
-                NewStartDateTime = MinTimeBound;
-                NewEndDateTime = NewStartDateTime + FifteenSeconds;
-                // Log a warning message
-                UE_LOG(LogTemp, Warning, TEXT("Beginning of simulation reached, cannot step backward"));
-
-                // Display the message on the screen
-                GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Beginning of simulation reached, cannot step backward"));
-            }
-        }
-
-        UE_LOG(LogTemp, Log, TEXT("New Start DateTime: %s"), *NewStartDateTime.ToString());
-        UE_LOG(LogTemp, Log, TEXT("New End DateTime: %s"), *NewEndDateTime.ToString());
-
-        // Convert the new DateTime back to ISO8601 formatted strings
-        FString ResultStart = NewStartDateTime.ToIso8601();
-        FString ResultEnd = NewEndDateTime.ToIso8601();
-
-        UE_LOG(LogTemp, Log, TEXT("Result Start Time: %s"), *ResultStart);
-        UE_LOG(LogTemp, Log, TEXT("Result End Time: %s"), *ResultEnd);
-
-        // Return the new timestamps as a TArray of FString
-        TArray<FString> Result;
-        Result.Add(ResultStart);
-        Result.Add(ResultEnd);
-
-        return Result;
-    }
-    else
-    {
-        // If parsing fails, log an error and return an empty array
-        UE_LOG(LogTemp, Error, TEXT("Invalid DateTime Format for one or more inputs"));
-        return TArray<FString>(); // Return an empty array to indicate failure
-    }
-}
-
-
-
-TArray<FString> URAPSDataComponent::GetStartAndEnd(const int32 TimeStamp)
-{
-    TArray<FString> StartAndEnd;
-
-    // Calculate the range
-    FTimespan TimeRange = MaxTimeBound - MinTimeBound;
-    int32 TotalSeconds = TimeRange.GetTotalSeconds();
-
-    // Check if TimeStamp is within the range
-    if (TimeStamp < 0 || TimeStamp > TotalSeconds)
-    {
-        // Display error message if out of range
-        GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Timestamp is out of range"));
-        return StartAndEnd; // Return an empty array
-    }
-
-    // Calculate Start time
-    FDateTime StartTime = MinTimeBound + FTimespan(0, 0, TimeStamp);
-    FString StartTimeIso = StartTime.ToIso8601();
-
-    // Calculate End time (Start time + 15 seconds)
-    FDateTime EndTime = StartTime + FTimespan(0, 0, 15);
-    FString EndTimeIso = EndTime.ToIso8601();
-
-    // Add to array
-    StartAndEnd.Add(StartTimeIso);
-    StartAndEnd.Add(EndTimeIso);
-
-    // Log StartTimeIso and EndTimeIso to engine and console
-    //GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Timestamp is out of range"));
-    UE_LOG(LogTemp, Log, TEXT("StartTimeIso: %s"), *StartTimeIso);
-    UE_LOG(LogTemp, Log, TEXT("EndTimeIso: %s"), *EndTimeIso);
-
-    return StartAndEnd;
+    return DateTime.ToIso8601();
 }
 
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
@@ -369,6 +249,8 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                     {
                         // Create array to store all simulation ids
                         TArray<FString> SimIdList;
+                        TArray<FString> SimStart;
+                        TArray<FString> SimEnd;
 
                         for (const auto& Value : *DataArray)
                         {
@@ -379,12 +261,17 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                             {
                                 // Populate CEP arrays
                                 SimIdList.Add(SimData->GetStringField("id"));
+                                SimStart.Add(SimData->GetStringField("start"));
+                                SimEnd.Add(SimData->GetStringField("end"));
+
                                 //UE_LOG(LogTemp, Warning, TEXT("Sim Element: %s"), *SimData->GetStringField("id"));
                             }
                         }
 
-                        // Set current simulation id to the first id in the list
+                        // Set current simulation id, min, and max to the first element in the lists
                         CurrentSimId = SimIdList[0];
+                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
                     }
                     break;
 
@@ -659,7 +546,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
                 n_HTWPs_Out[Index] = CDUData->GetIntegerField("nhtwps_staged");
                 PUE_Out[Index] = CDUData->GetIntegerField("pue_output");
                 n_EHXs_Out[Index] = CDUData->GetIntegerField("nehxs_staged");
-                //n_CTs_Out[Index] = CDUData->GetIntegerField("n_CTs_Out");
                 Q_bypass_Out[Index] = CDUData->GetIntegerField("cdu_loop_bypass_flowrate");
 
                 // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
@@ -811,7 +697,9 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
         CEPData.htws_temp = T_fac_Out[1];
         CEPData.ctwr_temp = T_fac_Out[2];
         CEPData.ctws_temp = T_fac_Out[3];
-        CEPData.n_ehxs_out = n_EHXs_Out[0];
+        CEPData.n_ehxs_staged = n_EHXs_Out[0];
+        CEPData.n_cts_staged = n_CTs_Out[0];
+        CEPData.n_htwps_staged = n_HTWPs_Out[0];
     }
 
     // Propagate json, sending in Cluster Struct we just populated

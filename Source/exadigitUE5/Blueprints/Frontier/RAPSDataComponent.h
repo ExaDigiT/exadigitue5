@@ -151,13 +151,16 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FString TokenPath;
 
-    // Function to move to next timestamp given a String of Start Time
-    UFUNCTION(BlueprintCallable, Category = "Helper Methods")
-    TArray<FString> AdjustTimeStampWindow(const FString TimeStampStart, const FString TimeStampEnd, bool forward);
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+    // Time bounds for a simulation
+    FDateTime MinTimeBound = FDateTime::MinValue();
 
-    // Function to convert an integer TimeStamp into IsoStrings Start and End
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+    FDateTime MaxTimeBound = FDateTime::MaxValue();
+
+    // Function to convert DateTime object to an FString
     UFUNCTION(BlueprintCallable, Category = "Helper Methods")
-    TArray<FString> GetStartAndEnd(const int32 TimeStamp);
+    static FString DateTimeToISO8601String(const FDateTime& DateTime);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void RunSimulation(const FSimulationConfig& SimulationConfig);
@@ -200,8 +203,4 @@ private:
 
     // Add the declaration for SimulationQueue
     TArray<FSimulationResult> SimulationQueue;
-
-    // Time bounds for a simulation
-    FDateTime MinTimeBound = FDateTime::MinValue();
-    FDateTime MaxTimeBound = FDateTime::MaxValue();
 };
