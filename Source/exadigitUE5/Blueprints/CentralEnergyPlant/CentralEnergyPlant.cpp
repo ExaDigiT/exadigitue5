@@ -4,6 +4,9 @@
 #include "HTWS.h"
 #include "CTWR.h"
 #include "CTWS.h"
+#include "HeatExchangers.h"
+#include "CoolingTowers.h"
+#include "HeatPumps.h"
 
 // Sets default values
 ACentralEnergyPlant::ACentralEnergyPlant()
@@ -36,7 +39,7 @@ void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
     {
         if (AttachedActor)
         {
-            UE_LOG(LogTemp, Log, TEXT("Attached Actor: %s"), *AttachedActor->GetName());
+            //UE_LOG(LogTemp, Log, TEXT("Attached Actor: %s"), *AttachedActor->GetName());
 
             if (AHTWR* Htwr = Cast<AHTWR>(AttachedActor))
             {
@@ -53,6 +56,18 @@ void ACentralEnergyPlant::Propagate_Json(FACoolingStruct CoolingPlant)
             else if (ACTWS* Ctws = Cast<ACTWS>(AttachedActor))
             {
                 Ctws->Propagate_Json(CoolingPlant);
+            }
+            else if (AHeatExchangers* HeatExchangers = Cast<AHeatExchangers>(AttachedActor))
+            {
+                HeatExchangers->Propagate_Json(CoolingPlant);
+            }
+            else if (ACoolingTowers* CoolingTowers = Cast<ACoolingTowers>(AttachedActor))
+            {
+                CoolingTowers->Propagate_Json(CoolingPlant);
+            }
+            else if (AHeatPumps* HeatPumps = Cast<AHeatPumps>(AttachedActor))
+            {
+                HeatPumps->Propagate_Json(CoolingPlant);
             }
             else
             {
