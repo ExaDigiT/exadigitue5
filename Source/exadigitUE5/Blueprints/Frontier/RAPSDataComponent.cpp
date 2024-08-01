@@ -240,7 +240,7 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                 switch (ResponseCode)
                 {
                 case 200:
-                    //UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
+                    UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
                     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
 
                     const TArray<TSharedPtr<FJsonValue>>* DataArray;
@@ -269,9 +269,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[0];
-                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
+                        CurrentSimId = SimIdList[13];
+                        FDateTime::ParseIso8601(*SimStart[13], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[13], MaxTimeBound);
                     }
                     break;
 
