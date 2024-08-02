@@ -269,9 +269,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[13];
-                        FDateTime::ParseIso8601(*SimStart[13], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[13], MaxTimeBound);
+                        CurrentSimId = SimIdList[0];
+                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
                     }
                     break;
 
@@ -532,7 +532,7 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
             // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
             TSharedPtr<FJsonObject> CDUData = Value->AsObject();
 
-            if (CDUData != nullptr)
+            if (CDUData != nullptr && Index < 25)  // Ensure index is within bounds
             {
                 // Populate CEP arrays
                 Q_fac_Out[Index] = CDUData->GetIntegerField("htw_ctw_flowrate");
@@ -687,19 +687,19 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
         }
 
         // Populate properties of CoolingStruct
-        CEPData.htw_flowrate = Q_fac_Out[0];
-        CEPData.ctw_flowrate = Q_fac_Out[1];
-        CEPData.htwr_pressure = p_fac_Out[0];
-        CEPData.htws_pressure = p_fac_Out[1];
-        CEPData.ctwr_pressure = p_fac_Out[2];
-        CEPData.ctws_pressure = p_fac_Out[3];
-        CEPData.htwr_temp = T_fac_Out[0];
-        CEPData.htws_temp = T_fac_Out[1];
-        CEPData.ctwr_temp = T_fac_Out[2];
-        CEPData.ctws_temp = T_fac_Out[3];
-        CEPData.n_ehxs_staged = n_EHXs_Out[0];
-        CEPData.n_cts_staged = n_CTs_Out[0];
-        CEPData.n_htwps_staged = n_HTWPs_Out[0];
+        if (Q_fac_Out.Num() > 0) CEPData.htw_flowrate = Q_fac_Out[0];
+        if (Q_fac_Out.Num() > 1) CEPData.ctw_flowrate = Q_fac_Out[1];
+        if (p_fac_Out.Num() > 0) CEPData.htwr_pressure = p_fac_Out[0];
+        if (p_fac_Out.Num() > 1) CEPData.htws_pressure = p_fac_Out[1];
+        if (p_fac_Out.Num() > 2) CEPData.ctwr_pressure = p_fac_Out[2];
+        if (p_fac_Out.Num() > 3) CEPData.ctws_pressure = p_fac_Out[3];
+        if (T_fac_Out.Num() > 0) CEPData.htwr_temp = T_fac_Out[0];
+        if (T_fac_Out.Num() > 1) CEPData.htws_temp = T_fac_Out[1];
+        if (T_fac_Out.Num() > 2) CEPData.ctwr_temp = T_fac_Out[2];
+        if (T_fac_Out.Num() > 3) CEPData.ctws_temp = T_fac_Out[3];
+        if (n_EHXs_Out.Num() > 0) CEPData.n_ehxs_staged = n_EHXs_Out[0];
+        if (n_CTs_Out.Num() > 0) CEPData.n_cts_staged = n_CTs_Out[0];
+        if (n_HTWPs_Out.Num() > 0) CEPData.n_htwps_staged = n_HTWPs_Out[0];
     }
 
     // Propagate json, sending in Cluster Struct we just populated
@@ -724,6 +724,7 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
         CoolingPlant->Propagate_Json(CEPData);
     }
 }
+
 
 void URAPSDataComponent::LogArray(const TArray<double>& Array, const FString& ArrayName)
 {
