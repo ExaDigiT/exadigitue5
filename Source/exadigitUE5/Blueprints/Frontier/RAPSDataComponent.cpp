@@ -269,9 +269,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[0];
-                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
+                        CurrentSimId = SimIdList[4];
+                        FDateTime::ParseIso8601(*SimStart[4], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[4], MaxTimeBound);
                     }
                     break;
 
