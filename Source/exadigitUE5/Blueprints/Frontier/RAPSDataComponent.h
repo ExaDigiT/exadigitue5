@@ -158,9 +158,13 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FDateTime MaxTimeBound = FDateTime::MaxValue();
 
-    // Function to convert DateTime object to an FString
+    // Function to convert DateTime object to an isostring
     UFUNCTION(BlueprintCallable, Category = "Helper Methods")
     static FString DateTimeToISO8601String(const FDateTime& DateTime);
+
+    // Function to convert DateTime to Unix time integer
+    UFUNCTION(BlueprintCallable, Category = "Helper Methods")
+    static int64 DateTimeToUnixTimestamp(const FDateTime& DateTime);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void RunSimulation(const FSimulationConfig& SimulationConfig);

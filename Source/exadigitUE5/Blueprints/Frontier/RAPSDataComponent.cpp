@@ -114,6 +114,19 @@ FString URAPSDataComponent::DateTimeToISO8601String(const FDateTime& DateTime)
     return DateTime.ToIso8601();
 }
 
+
+int64 URAPSDataComponent::DateTimeToUnixTimestamp(const FDateTime& DateTime)
+{
+    // Unix epoch starts at 1970-01-01 00:00:00 UTC
+    const FDateTime UnixEpoch(1970, 1, 1);
+
+    // Get the timespan between the given datetime and the Unix epoch
+    FTimespan Timespan = DateTime - UnixEpoch;
+
+    // Return the total number of seconds as an integer
+    return Timespan.GetTotalSeconds();
+}
+
 void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig)
 {
     using namespace RAPSDataComponentHelpers;
@@ -269,9 +282,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[4];
-                        FDateTime::ParseIso8601(*SimStart[4], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[4], MaxTimeBound);
+                        CurrentSimId = SimIdList[0];
+                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
                     }
                     break;
 
