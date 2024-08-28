@@ -1,0 +1,41 @@
+{
+    "Blade": {
+        "Dimensions": {
+            "Width": 0.5,
+            "Height": 0.2,
+            "Thickness": 0.1
+        },
+        "NamedSlots": [
+            {
+                "Name": "Slot_1",
+                "ComponentType": "CPU",
+                "Reference": "cpu.json",
+                "Position": {
+                    "X": 0.0,
+                    "Y": 0.1,
+                    "Z": 0.05
+                },
+                "Rotation": {
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 0.0
+                }
+            },
+            {
+                "Name": "Slot_2",
+                "ComponentType": "GPU",
+                "Reference": "gpu.json",
+                "Position": {
+                    "X": 0.3,
+                    "Y": 0.1,
+                    "Z": 0.05
+                },
+                "Rotation": {
+                    "X": 0.0,
+                    "Y": 0.0,
+                    "Z": 0.0
+                }
+            }
+        ]
+    }
+}

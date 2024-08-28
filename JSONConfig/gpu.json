@@ -1,0 +1,9 @@
+{
+    "GPU": {
+        "Dimensions": {
+            "Width": 0.5,
+            "Height": 0.2,
+            "Thickness": 0.1
+        },
+    }
+}
