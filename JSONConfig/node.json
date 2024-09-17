@@ -1,52 +1,38 @@
 {
-    "Self": {
-        "Dimensions": {
-            "Width": 1.5,
-            "Height": 2.0,
-            "Depth": 0.8
+    "self": {
+        "dimensions": {
+            "width": 0.85,
+            "height": 1.1,
+            "depth": 0.075
         }
     },
-    "Children": [
+    "children": [
         {
-            "Name": "CPU",
-            "Reference": "cpu.json",
-            "Position": {
-                "X": 0.0,
-                "Y": 0.0,
-                "Z": 0.0
+            "name": "cpu",
+            "reference": "cpu.json",
+            "position": {
+                "x": 10.0,
+                "y": -40.0,
+                "z": 100.0
             },
-            "Rotation": {
-                "Pitch": 90.0,
-                "Yaw": 0.0,
-                "Roll": 0.0
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
             }
         },
         {
-            "Name": "GPU",
-            "Reference": "gpu.json",
-            "Position": {
-                "X": 0.0,
-                "Y": 20.0,
-                "Z": 0.0
+            "name": "gpu",
+            "reference": "gpu.json",
+            "position": {
+                "x": 10.0,
+                "y": -10.0,
+                "z": 100.0
             },
-            "Rotation": {
-                "Pitch": 90.0,
-                "Yaw": 0.0,
-                "Roll": 0.0
-            }
-        },
-        {
-            "Name": "GPU",
-            "Reference": "gpu.json",
-            "Position": {
-                "X": 0.0,
-                "Y": 40.0,
-                "Z": 0.0
-            },
-            "Rotation": {
-                "Pitch": 90.0,
-                "Yaw": 0.0,
-                "Roll": 0.0
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
             }
         }
     ]

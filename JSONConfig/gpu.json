@@ -1,9 +1,9 @@
 {
-    "GPU": {
-        "Dimensions": {
-            "Width": 0.5,
-            "Height": 0.2,
-            "Thickness": 0.1
-        },
+    "self": {
+        "dimensions": {
+            "width": 0.111,
+            "height": 0.267,
+            "depth": 0.0075
+        }
     }
 }

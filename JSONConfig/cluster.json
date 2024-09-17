@@ -1,0 +1,46 @@
+{
+    "children": [
+        {
+            "name": "blade[1]",
+            "reference": "blade.json",
+            "position": {
+                "x": 0.0,
+                "y": -200.0,
+                "z": 90.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "blade[2]",
+            "reference": "blade.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 90.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "blade[3]",
+            "reference": "blade.json",
+            "position": {
+                "x": 0.0,
+                "y": 200.0,
+                "z": 90.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

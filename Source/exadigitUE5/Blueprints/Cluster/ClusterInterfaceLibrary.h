@@ -4,24 +4,27 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "ComponentInterfaceLibrary.h"
+#include "ClusterComponent.h"
 #include "ClusterInterfaceLibrary.generated.h"
 
 class FJsonObject;
 
-USTRUCT(BlueprintType,Category = "Cluster Child Component")
-struct FAClusterChildComponent
+
+USTRUCT(BlueprintType, Category = "Compute Cabinet")
+struct FAComputeCabinet
 {
-    GENERATED_BODY()
+	GENERATED_BODY()
 public:
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FString Name;
-
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FString Reference;
-
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FVector Position;
-
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Compute Cabinet")
+	FString Name;	
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Compute Cabinet")
+	AClusterComponent* Reference;	
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Compute Cabinet")
+	FVector Position;	
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Compute Cabinet Component")
 	FRotator Rotation;
 };
