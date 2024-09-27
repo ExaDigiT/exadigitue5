@@ -31,7 +31,6 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
     GetAttachedActors(AttachedActors);
 
     TArray<int32> RowRegularIs = { 0, 1, 2, 4, 5 };
-
     for (auto* AttachedActor : AttachedActors)
     {
         ARowRegular* RowR = Cast<ARowRegular>(AttachedActor);

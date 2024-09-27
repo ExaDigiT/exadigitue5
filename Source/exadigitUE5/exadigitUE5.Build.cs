@@ -19,6 +19,7 @@ public class exadigitUE5 : ModuleRules
          "JsonUtilities",
          // Spawn Actor in Editor
          "UnrealEd",
+         "AnimGraphRuntime",
          });
 		
 		// Uncomment if you are using online features

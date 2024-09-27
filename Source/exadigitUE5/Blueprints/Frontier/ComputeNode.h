@@ -32,6 +32,12 @@ public:
     UFUNCTION(BlueprintCallable)
     void Propagate_Json(FANodeStruct Node);
     
+	UFUNCTION(BlueprintImplementableEvent)
+	void Update_Color_by_Job_ID();
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 Job_ID = 0;
+
     UPROPERTY(BlueprintReadWrite)
     int32 Node_ID=0;
     

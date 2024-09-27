@@ -261,7 +261,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	using namespace FrontierTelemetryDataComponentHelpers;
 	bool bSuccess;
 	FString InfoMessage;
-
+	
 	FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
 	if (!bSuccess) {
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
@@ -271,7 +271,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 	this->TimestampQueue.Add(Timestamp);
 	int64 QueryTimestamp = Timestamp - (Timestamp % this->QuerySize); // floor timestamp
 	FString PrettyQueryTimestamp = FDateTime::FromUnixTimestamp(QueryTimestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
-
+	
 	if (this->QueryCache.Contains(Timestamp)) {
 		// Will find and propogate the newly added Timestamp in TimestampQueue immediately
 		this->PropagateAvailable(Cluster);
@@ -323,7 +323,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 			// Check if all three requests have finished, if so cache and propagate the data
 			if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) {
 				this->CurrentRequestTimestamp = 0;
-				
+
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Got data for %s"), *PrettyQueryTimestamp));
 				this->CacheRequests(QueryTimestamp, Responses, bSuccess, InfoMessage);
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Finished parsing %s"), *PrettyQueryTimestamp));
@@ -334,7 +334,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				}
 			}
-		};
+			};
 
 		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Querying data for %s"), *PrettyQueryTimestamp));
 
@@ -347,7 +347,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		// requests are async, callback executes when complete
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("cdu", pRequest, pResponse, bConnectedSuccessfully);
-		});
+			});
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 
@@ -358,7 +358,7 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		));
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("chassis", pRequest, pResponse, bConnectedSuccessfully);
-		});
+			});
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 
@@ -369,18 +369,91 @@ void UFrontierTelemetryDataComponent::GetData(AFrontier* Cluster, int64 Timestam
 		));
 		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
 			HandleResponse("node", pRequest, pResponse, bConnectedSuccessfully);
-		});
+			});
 		request->ProcessRequest();
 		this->pRequests.Add(request);
 	}
 	// else a request for the timestamp is already running, so just wait for it to finish
 }
 
+void UFrontierTelemetryDataComponent::RowCabChasBladNodeFromXname(TTuple<int, int, int, int, int>* indexset, const FString xname) {
+	//TCHAR chararray = xname.GetCharArray();
+	int row, rack, chassi, blade, node;
+	FString Left, Right;
+
+	//xSRAAcCsBbN
+	// xS is system
+	//  R is Row,
+	//xS___c_s_b_ system
+	//xname.Split(TEXT("x2"), &Left, &Right);
+	Left = xname.LeftChop(xname.Len() - 2);
+	Right = xname.RightChop(2);
+	//Do nothing
+
+	//xSRAAcCsBbN
+	//  R__c_s_b_ row
+	Left = Right.LeftChop(Right.Len() - 1);
+	Right = Right.RightChop(1);
+	row = UKismetStringLibrary::Conv_StringToInt(Left);
+	
+	//xSRAAcCsBbN
+	//   AAc_s_b_ rack
+	Left = Right.LeftChop(Right.Len() - 2);
+	Right = Right.RightChop(2+1);  // two digits + c
+
+	rack = UKismetStringLibrary::Conv_StringToInt(Left);
+	rack = FrontierTelemetryDataComponentHelpers::ComputeRackCabinetIndexes[rack]; // convert to actual rack
+	
+	//xSRAAcCsBbN
+	//      Cs_b_ chassi
+	Left = Right.LeftChop(Right.Len() - 1);
+	Right = Right.RightChop(1 + 1);  // one digit + s
+	chassi = UKismetStringLibrary::Conv_StringToInt(Left);  // HPE nomenclature is Shelf?
+
+	//xSRAAcCsBbN
+	//        Bb_ blade	
+	Left = Right.LeftChop(Right.Len() - 1);
+	Right = Right.RightChop(1 + 1);  // one digit + b
+	blade = UKismetStringLibrary::Conv_StringToInt(Left);
+
+	//xSRAAcCsBbN
+	//          N node
+	Left = Right.LeftChop(Right.Len() - 1);
+	// Right should be empty now.
+	node = UKismetStringLibrary::Conv_StringToInt(Left);
+	
+    // populate indexset:
+	indexset->Get<0>() = row;
+	indexset->Get<1>() = rack;
+	indexset->Get<2>() = chassi;
+	indexset->Get<3>() = blade;
+	indexset->Get<4>() = node;
+}
+
+void UFrontierTelemetryDataComponent::PopulateClusterStructfromXnameArray(FAClusterStruct* ClusterStruct,const TArray<TSharedPtr<FJsonValue>>* XnameArray, const int allocId) {
+	using namespace FrontierTelemetryDataComponentHelpers;
+	for (const auto& xname : *XnameArray) {
+		//UE_LOG(LogTemp, Log, TEXT("xname: %s"), *xname->AsString());
+		auto indexset = TTuple<int, int, int, int, int>(0,0,0,0,0);
+		RowCabChasBladNodeFromXname(&indexset,*xname->AsString());
+		ClusterStruct
+			->GetRow(indexset.Get<0>())
+			->GetComputeRackCabinet(indexset.Get<1>())
+			->GetChassi(indexset.Get<2>())
+			->GetBlade(indexset.Get<3>())
+			->GetNode(indexset.Get<4>())->jobID = allocId;
+	}
+}
+void UFrontierTelemetryDataComponent::PropagateClusterStruct(AFrontier* Cluster, FAClusterStruct* ClusterStruct) {
+	Cluster->Propagate_Json(*ClusterStruct);
+}
 
 void UFrontierTelemetryDataComponent::GetJobData(AFrontier* Cluster, int64 Timestamp) {
 	using namespace FrontierTelemetryDataComponentHelpers;
 	bool bSuccess;
 	FString InfoMessage;
+	static TMap<FString, int> AllocIdMap; // There most likely is a better way to do this!
+	static int unique_id = 0;
 
 	FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
 	if (!bSuccess) {
@@ -388,15 +461,16 @@ void UFrontierTelemetryDataComponent::GetJobData(AFrontier* Cluster, int64 Times
 		return;
 	}
 
-	this->TimestampQueue.Add(Timestamp);
+	this->TimestampQueue.Add(Timestamp); // See GetData Function for Caching // not yet implemented here!
 	int64 QueryTimestamp = Timestamp - (Timestamp % this->QuerySize); // floor timestamp
 	FString PrettyQueryTimestamp = FDateTime::FromUnixTimestamp(QueryTimestamp).ToFormattedString(TEXT("%Y-%m-%dT%H:%M:%S"));
 
-	if (this->QueryCache.Contains(Timestamp)) {
+	//Not Caching Job Data, as this is no requested with the normal power data.
+	/*if (this->QueryCache.Contains(Timestamp)) {
 		// Will find and propogate the newly added Timestamp in TimestampQueue immediately
-		this->PropagateAvailable(Cluster);
+		this->PropagateAvailableJobData(Cluster);
 	}
-	else if (this->CurrentRequestTimestamp != QueryTimestamp) { // A request for this timestamp isn't already running
+	else*/ if (true){ // Caching for this is not yet implemented, TODO!
 		// Cancel any existing requests
 		for (auto& Request : this->pRequests) {
 			Request->CancelRequest();
@@ -407,78 +481,96 @@ void UFrontierTelemetryDataComponent::GetJobData(AFrontier* Cluster, int64 Times
 
 		// We will collect the results of the 3 queries in here, and then trigger propagate when they are all ready
 		TSharedPtr<FJsonObject> Responses = MakeShareable(new FJsonObject());
+		//GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Querying data for %s"), *PrettyQueryTimestamp));
 
-		auto HandleResponse = [this, Cluster, QueryTimestamp, PrettyQueryTimestamp, Responses](FString Key, FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-			bool bSuccess;
-			FString InfoMessage;
-			TSharedPtr<FJsonObject> ResponseObject;
-			this->pRequests.Remove(pRequest); // Remove the request now that it's complete
-
-			if (bConnectedSuccessfully) {
-				auto ResponseCode = pResponse->GetResponseCode();
-				FString ResponseContent = pResponse->GetContentAsString();
-				bool bParseable = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ResponseContent), ResponseObject);
-
-				if (200 <= ResponseCode && ResponseCode < 300 && bParseable) {
-					bSuccess = true;
-				}
-				else {
-					bSuccess = false;
-					if (bParseable && ResponseObject->HasField("message")) {
-						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseObject->GetStringField("message"));
-					}
-					else {
-						InfoMessage = FString::Printf(TEXT("Request failed: %s"), *ResponseContent);
-					}
-				}
-			}
-			else {
-				bSuccess = false;
-				InfoMessage = TEXT("Request Failed");
-			}
-
-			if (bSuccess) {
-				Responses->SetObjectField(Key, ResponseObject);
-			}
-			else {
-				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-				Responses->SetObjectField(Key, nullptr);
-			}
-
-			// Check if all three requests have finished, if so cache and propagate the data
-			if (Responses->HasField("cdu") && Responses->HasField("chassis") && Responses->HasField("node")) {
-				this->CurrentRequestTimestamp = 0;
-
-				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Got data for %s"), *PrettyQueryTimestamp));
-				this->CacheRequests(QueryTimestamp, Responses, bSuccess, InfoMessage);
-				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Finished parsing %s"), *PrettyQueryTimestamp));
-
-				if (bSuccess) {
-					this->PropagateAvailable(Cluster);
-				}
-				else {
-					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
-				}
-			}
-			};
-
-		GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Querying data for %s"), *PrettyQueryTimestamp));
-
-		
-		
-		//frontier/jobs/list?start=2024-01-01T00:00:00Z&end=2024-01-01T01:00:00Z&limit=9999&fields=allocation_id,xnames
 		FString Fields = TEXT("allocation_id,xnames");
-		auto request = MakeLVARequest(Token, FString::Printf(
-			TEXT("frontier/jobs/list?start=%d&end=%d&limit=9999&fields=%s"),
-			QueryTimestamp, QueryTimestamp + this->QuerySize,
-			*Fields)
-		);
+		auto Request = MakeLVARequest(Token, FString::Printf(
+			TEXT("/frontier/jobs/list?fields=%s&start=%d&end=%d"),
+			*Fields, QueryTimestamp, QueryTimestamp + this->QuerySize//, this->QueryGranularity
+		));
 
-		// requests are async, callback executes when complete
-		request->OnProcessRequestComplete().BindLambda([HandleResponse](FHttpRequestPtr pRequest, FHttpResponsePtr pResponse, bool bConnectedSuccessfully) mutable {
-			HandleResponse("jobs", pRequest, pResponse, bConnectedSuccessfully);
+		Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+			{
+				if (!bWasSuccessful || !Response.IsValid())
+				{
+					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation list"));
+					UE_LOG(LogTemp, Error, TEXT("Request was unsuccessful or response is invalid"));
+					return;
+				}
+				int32 ResponseCode = Response->GetResponseCode();
+				FString ResponseContent = Response->GetContentAsString();
+
+				TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+				// Define a JSON object
+				TSharedPtr<FJsonObject> ResponseObject;
+				if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+				{
+					switch (ResponseCode)
+					{
+					case 200:
+						//UE_LOG(LogTemp, Log, TEXT("Job List: %s"), *ResponseContent);
+						GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved Job list"));
+
+						const TArray<TSharedPtr<FJsonValue>>* DataArray;
+						// Handle JSON
+						if (ResponseObject->TryGetArrayField("results", DataArray))
+						{
+							// Create array to store all simulation ids
+							//TMap<FString,int> AllocIdMap;
+							
+							//TArray<FString> XnameArray;
+							FAClusterStruct NewClusterStruct = FAClusterStruct();
+							for (const auto& Value : *DataArray)
+							{
+								// Each element of DataArray is a Simulation object containing info like id, user, etc.
+								TSharedPtr<FJsonObject> JobData = Value->AsObject();
+
+								if (JobData != nullptr)
+								{
+									FString AllocIdStr = JobData->GetStringField("allocation_id");
+									int* allocId = AllocIdMap.Find(AllocIdStr);
+									if (allocId == nullptr) {
+										// not yet in map, add and get.
+										AllocIdMap.Add(AllocIdStr,++unique_id);
+										allocId = AllocIdMap.Find(AllocIdStr);
+										int refallocId = AllocIdMap.FindRef(AllocIdStr);
+									} 
+									UE_LOG(LogTemp, Log, TEXT("Job ID: %s, %d"), *AllocIdStr, allocId);
+									const TArray<TSharedPtr<FJsonValue>>* XnameArray;
+									if (JobData->TryGetArrayField("xnames", XnameArray)) {
+										/*for (const auto& xname : *XnameArray) {
+											UE_LOG(LogTemp, Log, TEXT("xname: %s"), *xname->AsString());
+											
+										}*/
+										this->PopulateClusterStructfromXnameArray(&NewClusterStruct, XnameArray, *allocId);
+										//this->Propagate(*Cluster, XnameArray);
+									} else {
+										continue;
+									}
+								}
+							}
+							this->PropagateClusterStruct(Cluster, &NewClusterStruct);
+						}
+						break;
+
+					case 422:
+						GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+						break;
+
+					default:
+						GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+						break;
+					}
+				}
+				else
+				{
+					GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+				}
 			});
-		request->ProcessRequest();
-		this->pRequests.Add(request);
+
+		Request->ProcessRequest();
+		this->pRequests.Add(Request);
+    
 	}
 }
