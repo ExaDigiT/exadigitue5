@@ -27,6 +27,9 @@ void AComputeNode::Tick(float DeltaTime)
 
 void AComputeNode::Propagate_Json(FANodeStruct Node)
 {
+    Job_ID = Node.jobID;
+    Update_Color_by_Job_ID();
+    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Blue, TEXT("Job_ID: ") + FString::FromInt(Job_ID));
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
     for (auto* AttachedActor : AttachedActors)

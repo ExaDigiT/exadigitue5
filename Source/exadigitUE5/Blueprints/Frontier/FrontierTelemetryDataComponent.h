@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Kismet/KismetStringLibrary.h"
 #include "Components/ActorComponent.h"
 #include "Serialization/JsonSerializer.h"
 #include "BlueprintInterfaceLibrary.h"
@@ -47,6 +48,11 @@ protected:
 
 	void CacheRequests(int64 QueryTimestamp, TSharedPtr<FJsonObject> Data, bool& bOutSuccess, FString& OutInfoMessage);
 
+    // Used for to process JobData
+	void PopulateClusterStructfromXnameArray(FAClusterStruct* ClusterStruct,const TArray<TSharedPtr<FJsonValue>>* XnameArray, const int allocId);
+	void PropagateClusterStruct(AFrontier* Cluster, FAClusterStruct* ClusterStruct);
+	void RowCabChasBladNodeFromXname(TTuple<int,int,int,int,int> *indexset, const FString xname);
+
 	// Called when the game starts
 	virtual void BeginPlay() override;
 public:	
@@ -55,7 +61,8 @@ public:
 
 	// UFUNCTION(BlueprintCallable, Category = "MM | Get Data")
 	virtual void GetData(AFrontier* Cluster, int64 Timestamp);
-	// UFUNCTION(BlueprintCallable, Category = "MM | Get Job Data")
+	
+	UFUNCTION(BlueprintCallable, Category = "MM | Get Job Data")
 	virtual void GetJobData(AFrontier* Cluster, int64 Timestamp);
 
 };
