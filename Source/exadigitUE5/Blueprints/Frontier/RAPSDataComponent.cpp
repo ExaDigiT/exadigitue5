@@ -104,7 +104,7 @@ namespace RAPSDataComponentHelpers
             Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
             Request->SetContentAsString(RequestBody);
         }
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
         return Request;
     }
 }
@@ -254,7 +254,7 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                 {
                 case 200:
                     UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
-                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
+                    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
 
                     const TArray<TSharedPtr<FJsonValue>>* DataArray;
                     // Handle JSON
@@ -282,9 +282,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[0];
-                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
+                        CurrentSimId = SimIdList[44];
+                        FDateTime::ParseIso8601(*SimStart[44], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[44], MaxTimeBound);
                     }
                     break;
 
@@ -456,7 +456,7 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
                 {
                 case 200:
                     UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
-                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+                    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
 
                     // Handle JSON
                     PropagateData(Cluster, CoolingPlant, ResponseObject);
@@ -711,7 +711,10 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
         if (T_fac_Out.Num() > 2) CEPData.ctwr_temp = T_fac_Out[2];
         if (T_fac_Out.Num() > 3) CEPData.ctws_temp = T_fac_Out[3];
         if (n_EHXs_Out.Num() > 0) CEPData.n_ehxs_staged = n_EHXs_Out[0];
-        if (n_CTs_Out.Num() > 0) CEPData.n_cts_staged = n_CTs_Out[0];
+        if (n_CTs_Out.Num() > 0) CEPData.n_cts_staged = 5; //n_CTs_Out[0];
+        UE_LOG(LogTemp, Error, TEXT("Cooling towers staged: %d"), CEPData.n_cts_staged);
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Cooling towers staged: %d"), CEPData.n_cts_staged));
+
         if (n_HTWPs_Out.Num() > 0) CEPData.n_htwps_staged = n_HTWPs_Out[0];
     }
 
