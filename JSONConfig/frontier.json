@@ -1,0 +1,60 @@
+{
+    "children": [
+		{
+            "name": "cabinet",
+            "reference": "cabinet.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 200.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cabinet",
+            "reference": "cabinet.json",
+            "position": {
+                "x": 121.0,
+                "y": 0.0,
+                "z": 200.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cabinet",
+            "reference": "cabinet.json",
+            "position": {
+                "x": 242.0,
+                "y": 0.0,
+                "z": 200.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu",
+            "reference": "cdu.json",
+            "position": {
+                "x": 363.0,
+                "y": 0.0,
+                "z": 200.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

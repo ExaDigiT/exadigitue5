@@ -1,9 +1,9 @@
 {
     "self": {
         "dimensions": {
-            "width": 0.16,
-            "height": 0.2,
-            "depth": 0.0075
+            "width": 5.85, 
+            "height": 7.54, 
+            "depth": 0.1
         }
     }
 }

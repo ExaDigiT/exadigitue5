@@ -1,9 +1,9 @@
 {
     "self": {
         "dimensions": {
-            "width": 0.95,
-            "height": 2.4,
-            "depth": 0.1
+            "width": 43.4,
+            "height": 174,
+            "depth": 4.45
         }
     },
     "children": [
@@ -13,7 +13,7 @@
             "position": {
                 "x": 0.0,
                 "y": -25.0,
-                "z": 100.0
+                "z": 0.0
             },
             "rotation": {
                 "pitch": 0.0,
@@ -27,7 +27,7 @@
             "position": {
                 "x": 0.0,
                 "y": 25.0,
-                "z": 100.0
+                "z": 0.0
             },
             "rotation": {
                 "pitch": 0.0,
