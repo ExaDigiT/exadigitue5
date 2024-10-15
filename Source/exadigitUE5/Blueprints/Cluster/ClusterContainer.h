@@ -18,6 +18,10 @@ public:
 	// Sets default values for this actor's properties
 	AClusterContainer();
 
+	// Function to initialize with FilePath
+	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
+	void InitializeComponent(const FString& InFilePath, const FString& CompName);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -41,6 +45,9 @@ public:
 	// Component Name
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Name")
 	FString ComponentName = TEXT("cluster");
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	FString SpawnType = TEXT("multi");
 
 	// Properties to store spatial data
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)

@@ -45,6 +45,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Name")
 	FString ComponentName = TEXT("cluster");
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	FString SpawnType = TEXT("multi");
+
 	// Boolean if this is the first component in hierarchy
 	/*UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Boolean")
 	bool isRoot = true;*/
