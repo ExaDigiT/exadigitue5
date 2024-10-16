@@ -15,24 +15,40 @@ AMultiContainer::AMultiContainer()
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-    // Initialize Mesh Component
-    //MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
-    //MeshComponent->SetupAttachment(RootComponent);
+    // Initialize variables
+    RefFilePath = TEXT("cluster.json");
+    ComponentName = TEXT("cluster");
+    Dimensions = FVector::ZeroVector;
+    Position = FVector::ZeroVector;
+    Rotation = FVector::ZeroVector;
+    isPhysical = false;
+    areChildrenSpawned = false;
 
-    //// Load a generic cube mesh from Engine content
-    //static ConstructorHelpers::FObjectFinder<UStaticMesh> GenericCubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    // Initialize static mesh component
+    ClusterMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ClusterMesh"));
+    ClusterMesh->SetupAttachment(RootComponent);
+    
+    // Set initial visibility to false (won't be rendered)
+    ClusterMesh->SetVisibility(false);
 
-    //if (GenericCubeMesh.Succeeded())
-    //{
-    //    MeshComponent->SetStaticMesh(GenericCubeMesh.Object);  // Assign the generic cube mesh
-    //    MeshComponent->SetWorldScale3D(FVector(1.0f));      // Set default scale to 1
-    //}
-    //else
-    //{
-    //    UE_LOG(LogTemp, Error, TEXT("Failed to load the generic cube mesh! Please check the asset path."));
-    //}
+    // Disable collision so it's not interactable
+    ClusterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-    //LoadFromJSON("cluster.json");
+    // Optional: Disable ticking if the actor doesn't need to update every frame
+    PrimaryActorTick.bCanEverTick = false;
+
+    // Find the cube static mesh in the engine's content
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> GenericCubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+
+    if (GenericCubeMesh.Succeeded())
+    {
+        ClusterMesh->SetStaticMesh(GenericCubeMesh.Object);  // Assign the generic cube mesh
+        ClusterMesh->SetWorldScale3D(FVector(1.0f));      // Set default scale to 1
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to load the generic cube mesh! Please check the asset path."));
+    }
 }
 
 // Custom initialization function to set the FilePath and initialize the component
@@ -41,18 +57,45 @@ void AMultiContainer::InitializeComponent(const FString& InFilePath, const FStri
     RefFilePath = InFilePath; // Set the FilePath property
     ComponentName = CompName;
 
+    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("IsPhysical Original Value: %s"), isPhysical ? TEXT("true") : TEXT("false")));
     // Set delay duration in seconds
     float DelayDuration = 0.01f;
 
-    // Set up a timer to call the delayed function
-    FTimerHandle TimerHandle;
-    GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([this]()
+    LoadFromJSON(RefFilePath); // Load JSON data using the FilePath
+
+    if (isPhysical)
+    {
+        // Set up a timer to call the delayed function
+        FTimerHandle TimerHandle;
+        GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([this]()
+            {
+                // Had a glitch where infinite meshes could be created
+                // added small time delay to prevent this
+                ModifyMesh(); // Create mesh based on loaded data
+                
+                // Set visibility to true so it's rendered
+                ClusterMesh->SetVisibility(true);
+
+                // Enable collision so it can be interacted with
+                ClusterMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+                // Optional: Enable ticking if the actor needs to update every frame
+                PrimaryActorTick.bCanEverTick = true;
+
+            }), DelayDuration, false); // false for single execution, not looping
+    }
+    else
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("NOT PHYSICAL"));
+        UE_LOG(LogTemp, Error, TEXT("NOT PHYSICAL"));
+
+        for (const auto& Child : ChildComponents)
         {
-            // Had a glitch where infinite meshes could be created
-            // added small time delay to prevent this
-            LoadFromJSON(RefFilePath); // Load JSON data using the FilePath
-            HandleMesh(); // Create mesh based on loaded data
-        }), DelayDuration, false); // false for single execution, not looping
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("%s"), *Child.Name));
+            UE_LOG(LogTemp, Error, TEXT("%s"), *Child.Name);
+        }
+    }
+    
 }
 
 // Called when the game starts or when spawned
@@ -184,59 +227,35 @@ void AMultiContainer::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
     }
 }
 
-void AMultiContainer::HandleMesh()
+void AMultiContainer::ModifyMesh()
 {
-    // Ensure the code is only executed during gameplay, not during editor construction
-    /*if (!HasBegunPlay())
+    // Check if the Mesh pointer is valid before proceeding
+    if (ClusterMesh == nullptr)
     {
-        UE_LOG(LogTemp, Warning, TEXT("HandleMesh is being called in editor time. Skipping..."));
-        return;
-    }*/
-
-    if (!MeshComponent)
-    {
-        UE_LOG(LogTemp, Error, TEXT("MeshComponent is invalid or already destroyed! Cannot create or modify the mesh."));
+        UE_LOG(LogTemp, Error, TEXT("Mesh component is null. Cannot modify mesh."));
         return;
     }
 
-    // Check if the mesh is physical
-    //if (isPhysical)
-    //{
-    //    UE_LOG(LogTemp, Error, TEXT("TESTING."));
-    //}
-    //else
-    //{
-    //    UE_LOG(LogTemp, Log, TEXT("MeshComponent has been destroyed and hidden because it's not physical."));
-    //    if (MeshComponent && !MeshComponent->IsPendingKill())
-    //    {
-    //        MeshComponent->SetVisibility(false, true);
-    //        MeshComponent->MarkRenderStateDirty();
-    //        MeshComponent->DestroyComponent();
-    //        MeshComponent = nullptr;  // Nullify the pointer to prevent further access
-
-    //        UE_LOG(LogTemp, Log, TEXT("MeshComponent has been destroyed and hidden because it's not physical."));
-    //    }
-    //    else
-    //    {
-    //        UE_LOG(LogTemp, Error, TEXT("MeshComponent is invalid or already destroyed."));
-    //    }
-    //}
-}
-
-void AMultiContainer::ModifyMesh()
-{
     // Check if the static mesh exists before attempting to scale
-    if (MeshComponent->GetStaticMesh())
+    if (ClusterMesh->GetStaticMesh())
     {
         FVector OriginalSize(100.0f, 100.0f, 100.0f);
         FVector TargetSize = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z);
+
+        // Ensure that dimensions are valid and non-zero
+        if (TargetSize.IsNearlyZero())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Target dimensions are zero or nearly zero. Scaling aborted."));
+            return;
+        }
+
         FVector ScaleFactor = FVector(TargetSize.X / OriginalSize.X, TargetSize.Y / OriginalSize.Y, TargetSize.Z / OriginalSize.Z);
 
-        MeshComponent->SetWorldScale3D(ScaleFactor);
-        MeshComponent->UpdateBounds();
+        ClusterMesh->SetWorldScale3D(ScaleFactor);
+        ClusterMesh->UpdateBounds();
 
         UE_LOG(LogTemp, Log, TEXT("Mesh scaled to match dimensions: (%f, %f, %f)"), TargetSize.X, TargetSize.Y, TargetSize.Z);
-        FVector FinalScale = MeshComponent->GetComponentScale();
+        FVector FinalScale = ClusterMesh->GetComponentScale();
         UE_LOG(LogTemp, Log, TEXT("Final Mesh Scale Factor: (%f, %f, %f)"), FinalScale.X, FinalScale.Y, FinalScale.Z);
     }
     else
@@ -244,7 +263,3 @@ void AMultiContainer::ModifyMesh()
         UE_LOG(LogTemp, Warning, TEXT("No static mesh found to scale."));
     }
 }
-
-
-
-

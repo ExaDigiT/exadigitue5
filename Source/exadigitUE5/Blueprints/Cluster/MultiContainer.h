@@ -1,5 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -35,26 +33,26 @@ public:
 	void LoadFromJSON(FString FilePath);
 
 	// Add Static Mesh Component
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
-	UStaticMeshComponent* MeshComponent;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Mesh")
+	UStaticMeshComponent* ClusterMesh;
 
 	// File path reference
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "File")
-	FString RefFilePath = TEXT("cluster.json");
+	FString RefFilePath;
 
 	// Component Name
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Name")
-	FString ComponentName = TEXT("cluster");
+	FString ComponentName;
 
 	// Properties to store spatial data
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	FVector Dimensions = FVector::ZeroVector;
+	FVector Dimensions;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	FVector Position = FVector::ZeroVector;
+	FVector Position;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	FVector Rotation = FVector::ZeroVector;
+	FVector Rotation;
 
 	// A list of child component structs
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
@@ -62,15 +60,11 @@ public:
 
 	// Bool variable to indicate if children are spawned
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	bool areChildrenSpawned = false;
+	bool areChildrenSpawned;
 
 	// Bool variable to indicate if it's a physical component
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	bool isPhysical = false;
-
-	// Method to create mesh based on dimensions in JSON
-	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
-	void HandleMesh();
+	bool isPhysical;
 
 	// Modify dimensions of the physical mesh
 	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
