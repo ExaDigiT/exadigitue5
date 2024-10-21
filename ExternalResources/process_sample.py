@@ -42,11 +42,11 @@ def generate_curve(lower_bound, upper_bound, length, scale = 1, smoothness = 10)
 
 def xname_from_pos(row, col, chassis = None, blade = None, node = None):
     if chassis == None and blade == None and node == None: # CDU
-        return f"x{row}{col:02}c1"
+        return f"x{row}{col:01}c1"
     elif blade == None and node == None: # Chassis
-        return f"x{row}{col:02}c{chassis}"
+        return f"x{row}{col:01}c{chassis}"
     else:
-        return f"x{row}{col:02}c{chassis}s{blade}b{node}"
+        return f"x{row}{col:01}c{chassis}s{blade}b{node}"
 
 
 def cartesian_product(*arrays) -> pd.DataFrame:
@@ -78,15 +78,14 @@ def generate_sample(start: datetime, end: datetime) -> dict[str, pd.DataFrame]:
     interval = timedelta(seconds=15)
     l = int((end - start) / interval)
     timestamps = list(date_range(start, end, step = interval))
-    rows = list(range(20, 26 + 1)) # 20 because I included the cluster id in the row
-    cols = list(range(0, 11 + 1))
-    cdu_cols = [2, 3, 6, 9]
+    rows = list(range(10, 14 + 1)) # 10 because I included the cluster id in the row
+    cols = list(range(0, 5 + 1))
+    cdu_cols = [0, 5]#[0, 7]
     chassis = list(range(0, 7 + 1))
     blades = list(range(0, 7 + 1))
     nodes = [0, 1]
     missing_cabinets = {
-        'x2305',
-        'x2600', 'x2604', 'x2605', 'x2606', 'x2607', 'x2608',
+        'x1006','x1007'
     }
 
     def apply_hostname(row: pd.Series):

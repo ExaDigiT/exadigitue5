@@ -29,21 +29,26 @@ void AFrontier::Propagate_Json(FAClusterStruct Cluster)
 {
     TArray<AActor*> AttachedActors;
     GetAttachedActors(AttachedActors);
-    TArray<int32> RowRegularIs = { 0, 1, 2, 4, 5 };
+    TArray<int32> RowRegularIs = { 0, 1, 2, 3, 4 };
+    FString InfoMessage;
 
     for (auto* AttachedActor : AttachedActors)
     {
-        ARowRegular* RowR = Cast<ARowRegular>(AttachedActor);
-        ARow_IrregularFour* RowIR4 = Cast<ARow_IrregularFour>(AttachedActor);
-        ARow_IrregularSeven* RowIR7 = Cast<ARow_IrregularSeven>(AttachedActor);
-
-
-        if (RowR != nullptr && RowRegularIs.Contains(RowR->Row_ID)) {
-            RowR->Propagate_Json(*Cluster.GetRow(RowR->Row_ID));
-        } else if (RowIR4 != nullptr && RowIR4->Row_ID == 3) {
-            RowIR4->Propagate_Json(*Cluster.GetRow(RowIR4->Row_ID));
-        } else if (RowIR7 != nullptr && RowIR7->Row_ID == 6) {
-            RowIR7->Propagate_Json(*Cluster.GetRow(RowIR7->Row_ID));
+        if (AttachedActor != nullptr) {
+            ARowRegular* RowR = Cast<ARowRegular>(AttachedActor);
+            //ARow_IrregularFour* RowIR4 = Cast<ARow_IrregularFour>(AttachedActor);
+            //ARow_IrregularSeven* RowIR7 = Cast<ARow_IrregularSeven>(AttachedActor);
+            if (RowR != nullptr) {
+                InfoMessage = FString::Printf(TEXT("Propagating data in row %d"), RowR->Row_ID);
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+                if (RowR != nullptr && RowRegularIs.Contains(RowR->Row_ID)) {
+                    RowR->Propagate_Json(*Cluster.GetRow(RowR->Row_ID));
+                } /* else if (RowIR4 != nullptr && RowIR4->Row_ID == 3) {
+                    RowIR4->Propagate_Json(*Cluster.GetRow(RowIR4->Row_ID));
+                } else if (RowIR7 != nullptr && RowIR7->Row_ID == 6) {
+                    RowIR7->Propagate_Json(*Cluster.GetRow(RowIR7->Row_ID));
+                }*/
+            }
         }
     }
 }

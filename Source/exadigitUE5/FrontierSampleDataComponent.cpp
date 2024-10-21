@@ -54,6 +54,7 @@ TSharedPtr<FJsonObject> UFrontierSampleDataComponent::ReadFile(FString FilePath,
 }
 
 namespace FrontierSampleDataComponentHelpers {
+	/*
 	const TMap<int32, int32> CDUCabinetIndexes = {
 		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
 		{2,  3},
@@ -79,19 +80,35 @@ namespace FrontierSampleDataComponentHelpers {
 		{10, 14},
 		{11, 15},
 	};
+	*/
+	const TMap<int32, int32> CDUCabinetIndexes = {
+		// xname of CDU is closest cabinet (there's also a "Dxxx" name on the diagrams, but the telemetry data doesn't use it)
+		{0,  0},// CDU2
+		{5,  7},// CDU1
+	};
+	const TMap<int32, int32> ComputeRackCabinetIndexes = {
+		// Cabinet 0 is a CDU
+		{ 0,  1},
+		{ 1,  2},
+		{ 2,  3},
+		{ 3,  4},
+		{ 4,  5},
+		{ 5,  6},
+		// Cabinet 7 is a CDU
+	};
 
 	bool IsValidCDUIndex(int32 Row, int32 Col) {
 		return (
-			20 <= Row && Row <= 26 &&
-			0 <= Col && Col <= 11 &&
+			10 <= Row && Row <= 14 &&
+			0 <= Col && Col <= 5 &&
 			CDUCabinetIndexes.Contains(Col)
 		);
 	}
 
 	bool IsValidComputeIndex(int32 Row, int32 Col, int32 Chassis, int32 Blade, int32 Node) {
 		return (
-			20 <= Row && Row <= 26 &&
-			0 <= Col && Col <= 11 &&
+			10 <= Row && Row <= 14 &&
+			0 <= Col && Col <= 5 &&
 			0 <= Chassis && Chassis <= 7 &&
 			0 <= Blade && Blade <= 7 &&
 			0 <= Node && Node <= 1
@@ -138,7 +155,9 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
-			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 20)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
+			FACabinetStruct* Cabinet = RetData.GetRow(RowI - 10)->GetCDUCabinet(CDUCabinetIndexes[ColI]);
+			//check cabinet is not a null pointer
+			// i shhould not be larger than CDUPowers array
 			Cabinet->power = CDUPowers[i]->AsNumber();
 		}
 	}
@@ -167,7 +186,10 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
 				return;
 			};
-			auto Chassi = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+			InfoMessage = FString::Printf(TEXT("Crash at  index %d %d %d"), RowI, ColI, ChassiI);
+			GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+			auto Chassi = RetData.GetRow(RowI - 10)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI);
+
 			Chassi->GetRectifier(0)->power = ChassisRect0Powers[i]->AsNumber();
 			Chassi->GetRectifier(1)->power = ChassisRect1Powers[i]->AsNumber();
 			Chassi->GetRectifier(2)->power = ChassisRect2Powers[i]->AsNumber();
@@ -203,7 +225,7 @@ void UFrontierSampleDataComponent::GetData(AFrontier* Cluster, int64 Timestamp) 
 				return;
 			};
 			
-			auto Node = RetData.GetRow(RowI - 20)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
+			auto Node = RetData.GetRow(RowI - 10)->GetComputeRackCabinet(ComputeRackCabinetIndexes[ColI])->GetChassi(ChassiI)->GetBlade(BladeI)->GetNode(NodeI);
 			Node->GetGPU(0)->power = NodeGPU0Powers[i]->AsNumber();
 			Node->GetGPU(1)->power = NodeGPU1Powers[i]->AsNumber();
 			Node->GetGPU(2)->power = NodeGPU2Powers[i]->AsNumber();

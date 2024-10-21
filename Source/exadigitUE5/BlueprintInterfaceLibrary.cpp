@@ -11,13 +11,13 @@
 
 FARowStruct* FAClusterStruct::GetRow(int32 Index) {
     // Later we'll make FAClusterStruct an abstract base class or interface so that you can override the index checks
-    if (!rows.Contains(Index) && (0 <= Index && Index <= 6)) {
+    if (!rows.Contains(Index) && (0 <= Index && Index <= 4)) {
         rows.Add(Index, FARowStruct());
     }
     return rows.Find(Index);
 }
 
-const TArray<int32> CDUCabinetIndexes = { 3, 4, 8, 12 };
+const TArray<int32> CDUCabinetIndexes = { 0, 7 }; //{ 3, 4, 8, 12 };
 FACabinetStruct* FARowStruct::GetCDUCabinet(int32 Index) {
     // TODO: Should we somehow check for the missing cabinets here?
     if (!cabinets.Contains(Index) && CDUCabinetIndexes.Contains(Index)) {
@@ -27,7 +27,7 @@ FACabinetStruct* FARowStruct::GetCDUCabinet(int32 Index) {
     return cabinets.Find(Index);
 }
 
-const TArray<int32> ComputeRackCabinetIndexes = { 0, 1, 2, 5, 6, 7, 9, 10, 11, 13, 14, 15 };
+const TArray<int32> ComputeRackCabinetIndexes = { 1, 2, 3, 4, 5, 6}; //{ 0, 1, 2, 5, 6, 7, 9, 10, 11, 13, 14, 15 };
 FACabinetStruct* FARowStruct::GetComputeRackCabinet(int32 Index) {
     if (!cabinets.Contains(Index) && ComputeRackCabinetIndexes.Contains(Index)) {
         cabinets.Add(Index, FACabinetStruct());
