@@ -239,8 +239,8 @@ void AMultiContainer::ModifyMesh()
     // Check if the static mesh exists before attempting to scale
     if (ClusterMesh->GetStaticMesh())
     {
-        FVector OriginalSize(100.0f, 100.0f, 100.0f);
-        FVector TargetSize = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z);
+        FVector OriginalSize(100.0f, 100.0f, 100.0f); // The assumed default size of the mesh
+        FVector TargetSize = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z); // Target size from JSON dimensions
 
         // Ensure that dimensions are valid and non-zero
         if (TargetSize.IsNearlyZero())
@@ -249,11 +249,23 @@ void AMultiContainer::ModifyMesh()
             return;
         }
 
+        // Get the parent's current scale (if any scaling is applied to the parent)
+        FVector ParentScale = GetActorScale3D();
+
+        // Inverse the parent's scale to neutralize its effect on the child
+        FVector InverseParentScale = FVector(1.0f, 1.0f, 1.0f) / ParentScale;
+        ClusterMesh->SetWorldScale3D(InverseParentScale);  // Neutralize parent's scale on the child
+
+        // Calculate the scale factor to match the desired dimensions from the JSON
         FVector ScaleFactor = FVector(TargetSize.X / OriginalSize.X, TargetSize.Y / OriginalSize.Y, TargetSize.Z / OriginalSize.Z);
 
+        // Now apply the correct scale based on the JSON dimensions
         ClusterMesh->SetWorldScale3D(ScaleFactor);
+
+        // Update the bounds of the mesh to reflect the new scale
         ClusterMesh->UpdateBounds();
 
+        // Log the applied scaling for debugging
         UE_LOG(LogTemp, Log, TEXT("Mesh scaled to match dimensions: (%f, %f, %f)"), TargetSize.X, TargetSize.Y, TargetSize.Z);
         FVector FinalScale = ClusterMesh->GetComponentScale();
         UE_LOG(LogTemp, Log, TEXT("Final Mesh Scale Factor: (%f, %f, %f)"), FinalScale.X, FinalScale.Y, FinalScale.Z);
@@ -263,3 +275,5 @@ void AMultiContainer::ModifyMesh()
         UE_LOG(LogTemp, Warning, TEXT("No static mesh found to scale."));
     }
 }
+
+
