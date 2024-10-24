@@ -1,0 +1,109 @@
+{
+    "children": [
+	{
+            "name": "row1",
+            "reference": "frontier/row-regular.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row2",
+            "reference": "frontier/row-regular.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 300.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row3",
+            "reference": "frontier/row-regular.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 600.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row4",
+            "reference": "frontier/row-irregular4.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 900.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row5",
+            "reference": "frontier/row-regular.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 1200.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row6",
+            "reference": "frontier/row-regular.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 1500.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row7",
+            "reference": "frontier/row-irregular7.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 1800.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

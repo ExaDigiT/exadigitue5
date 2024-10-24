@@ -1,0 +1,95 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 174,
+            "height": 109.2,
+            "depth": 44.5
+        }
+    },
+    "children": [
+		{
+            "name": "cooling-manifold",
+            "reference": "frontier/cooling-manifold.json",
+            "position": {
+                "x": -6.896552,
+                "y": -42.630036,
+                "z": 1.235955
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": -90.0
+            }
+        },
+        {
+            "name": "chassis",
+            "reference": "frontier/chassis-left.json",
+            "position": {
+                "x": -6.896552,
+                "y": -19.230769,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "chassis",
+            "reference": "frontier/chassis-right.json",
+            "position": {
+                "x": -6.896552,
+                "y": 20.14652,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "pdu",
+            "reference": "frontier/pdu.json",
+            "position": {
+                "x": -6.896552,
+                "y": 43.62,
+                "z": 1.235955
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": -90.0
+            }
+        },
+		{
+            "name": "network-group1",
+            "reference": "frontier/network-group.json",
+            "position": {
+                "x": 43.103448,
+                "y": 20.0,
+                "z": -43.707865
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "network-group2",
+            "reference": "frontier/network-group.json",
+            "position": {
+                "x": 43.103448,
+                "y": -20.0,
+                "z": -43.707865
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

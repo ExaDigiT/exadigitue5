@@ -1,0 +1,139 @@
+{
+    "children": [
+		{
+            "name": "switchblade1",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade2",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 4.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade3",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 8.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade4",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 12.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "env-controller",
+            "reference": "frontier/env-controller.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 17.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade5",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 22.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade6",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 26.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade7",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 30.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "switchblade8",
+            "reference": "frontier/switch-blade.json",
+			"type": "ClusterComponent",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 34.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "children": [
+	{
+            "name": "4cab-right1",
+            "reference": "frontier/4cab-R.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": -715.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "4cab-left2",
+            "reference": "frontier/4cab-L.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": -235.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "4cab-left3",
+            "reference": "frontier/4cab-L.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": 245.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "4cab-left4",
+            "reference": "frontier/4cab-L.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": 725.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}
