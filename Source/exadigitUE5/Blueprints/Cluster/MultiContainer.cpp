@@ -87,12 +87,12 @@ void AMultiContainer::InitializeComponent(const FString& InFilePath, const FStri
     else
     {
         GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("NOT PHYSICAL"));
-        UE_LOG(LogTemp, Error, TEXT("NOT PHYSICAL"));
+        UE_LOG(LogTemp, Log, TEXT("NOT PHYSICAL"));
 
         for (const auto& Child : ChildComponents)
         {
             GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("%s"), *Child.Name));
-            UE_LOG(LogTemp, Error, TEXT("%s"), *Child.Name);
+            UE_LOG(LogTemp, Log, TEXT("%s"), *Child.Name);
         }
     }
     

@@ -14,14 +14,14 @@ struct FAClusterChildComponent
     GENERATED_BODY()
 public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FString Name;
+	FString Name = "name";
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FString Reference;
+	FString Reference = "reference";
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FVector Position;
+	FVector Position = FVector(0, 0, 0);
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
-	FRotator Rotation;
+	FRotator Rotation = FRotator(0, 0, 0);
 };
