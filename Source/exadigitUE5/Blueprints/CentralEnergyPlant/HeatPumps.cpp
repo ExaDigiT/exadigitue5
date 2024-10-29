@@ -28,5 +28,5 @@ void AHeatPumps::Tick(float DeltaTime)
 void AHeatPumps::Propagate_Json(FACoolingStruct CoolingPlant)
 {
     // Update Text Render Components
-	Display_Staging(CoolingPlant.n_htwps_staged);
+	Display_Staging(CoolingPlant.nhtwps_staged);
 }
