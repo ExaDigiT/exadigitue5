@@ -104,7 +104,7 @@ namespace RAPSDataComponentHelpers
             Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
             Request->SetContentAsString(RequestBody);
         }
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
         return Request;
     }
 }
@@ -347,7 +347,7 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     {
     case 200:
         UE_LOG(LogTemp, Log, TEXT("Simulation by Id: %s"), *ResponseContent);
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation"));
 
         // Parse the JSON response
         if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
@@ -378,7 +378,112 @@ void URAPSDataComponent::OnGetSimulationByIdResponse(FHttpRequestPtr Request, FH
     }
 }
 
-void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+void URAPSDataComponent::GetCEPCoolingData(ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+{
+    using namespace RAPSDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/cooling/cep"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (!Granularity.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("granularity=%s"), *Granularity));
+    }
+    if (!Resolution.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindLambda([this, CoolingPlant](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling data"));
+                return;
+            }
+
+            // Get the response code
+            int32 ResponseCode = Response->GetResponseCode();
+
+            // Get the response content as a string
+            FString ResponseContent = Response->GetContentAsString();
+
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject = MakeShareable(new FJsonObject());
+
+            // Deserialize the JSON content
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+            {
+                UE_LOG(LogTemp, Log, TEXT("Successfully parsed JSON response"));
+
+                switch (ResponseCode)
+                {
+                case 200:
+                    UE_LOG(LogTemp, Log, TEXT("Cooling Data: %s"), *ResponseContent);
+                    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling data"));
+
+                    // Handle JSON
+                    PropagateCEPData(CoolingPlant, ResponseObject);
+                    break;
+
+                case 422:
+                    UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
+                }
+            }
+            else
+            {
+                // Handle JSON parsing failure
+                UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON response"));
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+            }
+        });
+
+    Request->ProcessRequest();
+}
+
+void URAPSDataComponent::GetCduCoolingData(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace RAPSDataComponentHelpers;
     bool bSuccess;
@@ -426,12 +531,12 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
     }
 
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
-    Request->OnProcessRequestComplete().BindLambda([this, Cluster, CoolingPlant](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
         {
 
             if (!bWasSuccessful || !Response.IsValid())
             {
-                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling CDU data"));
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling data"));
                 return;
             }
 
@@ -455,11 +560,11 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
                 switch (ResponseCode)
                 {
                 case 200:
-                    UE_LOG(LogTemp, Log, TEXT("Cooling Cdu: %s"), *ResponseContent);
-                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling CDU data"));
+                    UE_LOG(LogTemp, Log, TEXT("Cooling Data: %s"), *ResponseContent);
+                    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling data"));
 
                     // Handle JSON
-                    PropagateData(Cluster, CoolingPlant, ResponseObject);
+                    PropagateCDUData(Cluster, ResponseObject);
                     break;
 
                 case 422:
@@ -480,87 +585,88 @@ void URAPSDataComponent::GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* 
             }
         });
 
-        Request->ProcessRequest();
+    Request->ProcessRequest();
 }
 
-void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data)
+void URAPSDataComponent::PropagateCEPData(ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data)
 {
     using namespace RAPSDataComponentHelpers;
 
-    // Make new cluster and cooling struct
-    FAClusterStruct RetData = FAClusterStruct();
+    // Make new cooling struct
     FACoolingStruct CEPData = FACoolingStruct();
 
     // Retrieve the "data" array directly from Data JsonObject
     const TArray<TSharedPtr<FJsonValue>>* DataArray;
     if (Data->TryGetArrayField("data", DataArray))
     {
-        // Initialize arrays for outputs that go on the central energy plant
-        TArray<double> Q_fac_Out;
-        Q_fac_Out.Init(0.0, 25);
-
-        TArray<double> p_fac_Out;
-        p_fac_Out.Init(0.0, 25);
-
-        TArray<double> T_fac_Out;
-        T_fac_Out.Init(0.0, 25);
-
-        TArray<double> W_HTWP_Out;
-        W_HTWP_Out.Init(0.0, 25);
-
-        TArray<double> W_CTWP_Out;
-        W_CTWP_Out.Init(0.0, 25);
-
-        TArray<double> W_CT_Out;
-        W_CT_Out.Init(0.0, 25);
-
-        TArray<double> N_HTWP_Out;
-        N_HTWP_Out.Init(0.0, 25);
-
-        TArray<double> N_CTWP_Out;
-        N_CTWP_Out.Init(0.0, 25);
-
-        TArray<double> n_CTWPs_Out;
-        n_CTWPs_Out.Init(0.0, 25);
-
-        TArray<double> n_HTWPs_Out;
-        n_HTWPs_Out.Init(0.0, 25);
-
-        TArray<double> PUE_Out;
-        PUE_Out.Init(0.0, 25);
-
-        TArray<double> n_EHXs_Out;
-        n_EHXs_Out.Init(0.0, 25);
-
-        TArray<double> n_CTs_Out;
-        n_CTs_Out.Init(0.0, 25);
-
-        TArray<double> Q_bypass_Out;
-        Q_bypass_Out.Init(0.0, 25);
-
-        int32 Index = 0;
-
         for (const auto& Value : *DataArray)
         {
             // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
             TSharedPtr<FJsonObject> CDUData = Value->AsObject();
 
-            if (CDUData != nullptr && Index < 25)  // Ensure index is within bounds
+            if (CDUData != nullptr)  // Ensure index is within bounds
             {
-                // Populate CEP arrays
-                Q_fac_Out[Index] = CDUData->GetIntegerField("htw_ctw_flowrate");
-                p_fac_Out[Index] = CDUData->GetIntegerField("htwr_htws_ctwr_ctws_pressure");
-                T_fac_Out[Index] = CDUData->GetIntegerField("htwr_htws_ctwr_ctws_temp");
-                W_HTWP_Out[Index] = CDUData->GetIntegerField("power_cunsumption_htwps");
-                W_CTWP_Out[Index] = CDUData->GetIntegerField("power_consumption_ctwps");
-                W_CT_Out[Index] = CDUData->GetIntegerField("power_consumption_fan");
-                N_HTWP_Out[Index] = CDUData->GetIntegerField("htwp_speed");
-                n_CTWPs_Out[Index] = CDUData->GetIntegerField("nctwps_staged");
-                n_HTWPs_Out[Index] = CDUData->GetIntegerField("nhtwps_staged");
-                PUE_Out[Index] = CDUData->GetIntegerField("pue_output");
-                n_EHXs_Out[Index] = CDUData->GetIntegerField("nehxs_staged");
-                Q_bypass_Out[Index] = CDUData->GetIntegerField("cdu_loop_bypass_flowrate");
+                // Populate properties of cooling struct values
+                CEPData.htw_flowrate = CDUData->GetNumberField("htw_flowrate");
+                CEPData.ctw_flowrate = CDUData->GetNumberField("ctw_flowrate");
+                CEPData.cdu_loop_bypass_flowrate = CDUData->GetNumberField("cdu_loop_bypass_flowrate");
 
+                CEPData.htw_return_pressure = CDUData->GetNumberField("htw_return_pressure");
+                CEPData.htw_supply_pressure = CDUData->GetNumberField("htw_supply_pressure");
+                CEPData.ctw_return_pressure = CDUData->GetNumberField("ctw_return_pressure");
+                CEPData.ctw_supply_pressure = CDUData->GetNumberField("ctw_supply_pressure");
+
+                CEPData.htw_return_temp = CDUData->GetNumberField("htw_return_temp");
+                CEPData.htw_supply_temp = CDUData->GetNumberField("htw_supply_temp");
+                CEPData.ctw_return_temp = CDUData->GetNumberField("ctw_return_temp");
+                CEPData.ctw_supply_temp = CDUData->GetNumberField("ctw_supply_temp");
+                CEPData.facility_return_temp = CDUData->GetNumberField("facility_return_temp");
+
+                CEPData.power_consumption_htwps = CDUData->GetNumberField("power_consumption_htwps");
+                CEPData.power_consumption_ctwps = CDUData->GetNumberField("power_consumption_ctwps");
+                CEPData.power_consumption_fan = CDUData->GetNumberField("power_consumption_fan");
+
+                CEPData.nehxs_staged = CDUData->GetNumberField("nehxs_staged");
+                CEPData.ncts_staged = CDUData->GetNumberField("ncts_staged");
+                CEPData.nctwps_staged = CDUData->GetNumberField("nctwps_staged");
+                CEPData.nhtwps_staged = CDUData->GetNumberField("nhtwps_staged");
+
+                CEPData.htwp_speed = CDUData->GetNumberField("htwp_speed");
+                CEPData.pue_output = CDUData->GetNumberField("pue_output");
+            }
+        }
+    }
+
+    // Propagate json, sending in CoolingStruct we just populated
+    if (!CoolingPlant)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
+    }
+    else
+    {
+        CoolingPlant->Propagate_Json(CEPData);
+    }
+}
+
+void URAPSDataComponent::PropagateCDUData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    using namespace RAPSDataComponentHelpers;
+
+    // Make new cluster struct
+    FAClusterStruct RetData = FAClusterStruct();
+
+    // Retrieve the "data" array directly from Data JsonObject
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
+    {
+        for (const auto& Value : *DataArray)
+        {
+            // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
+            TSharedPtr<FJsonObject> CDUData = Value->AsObject();
+
+            if (CDUData != nullptr)  // Ensure index is within bounds
+            {
                 // The retrieved row and col numbers correspond to locations of first compute racks (Rack 1)
                 int32 CDURow = CDUData->GetIntegerField("row");
                 int32 CDUCol = CDUData->GetIntegerField("col");
@@ -694,25 +800,8 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
                     UE_LOG(LogTemp, Error, TEXT("Unexpected CDUCol value: %d"), CDUCol);
                     continue; // Skip this iteration if the value is unexpected
                 }
-
-                Index++;
             }
         }
-
-        // Populate properties of CoolingStruct
-        if (Q_fac_Out.Num() > 0) CEPData.htw_flowrate = Q_fac_Out[0];
-        if (Q_fac_Out.Num() > 1) CEPData.ctw_flowrate = Q_fac_Out[1];
-        if (p_fac_Out.Num() > 0) CEPData.htwr_pressure = p_fac_Out[0];
-        if (p_fac_Out.Num() > 1) CEPData.htws_pressure = p_fac_Out[1];
-        if (p_fac_Out.Num() > 2) CEPData.ctwr_pressure = p_fac_Out[2];
-        if (p_fac_Out.Num() > 3) CEPData.ctws_pressure = p_fac_Out[3];
-        if (T_fac_Out.Num() > 0) CEPData.htwr_temp = T_fac_Out[0];
-        if (T_fac_Out.Num() > 1) CEPData.htws_temp = T_fac_Out[1];
-        if (T_fac_Out.Num() > 2) CEPData.ctwr_temp = T_fac_Out[2];
-        if (T_fac_Out.Num() > 3) CEPData.ctws_temp = T_fac_Out[3];
-        if (n_EHXs_Out.Num() > 0) CEPData.n_ehxs_staged = n_EHXs_Out[0];
-        if (n_CTs_Out.Num() > 0) CEPData.n_cts_staged = n_CTs_Out[0];
-        if (n_HTWPs_Out.Num() > 0) CEPData.n_htwps_staged = n_HTWPs_Out[0];
     }
 
     // Propagate json, sending in Cluster Struct we just populated
@@ -724,17 +813,6 @@ void URAPSDataComponent::PropagateData(AFrontier* Cluster, ACentralEnergyPlant* 
     else
     {
         Cluster->Propagate_Json(RetData);
-    }
-
-    // Propagate json, sending in CoolingStruct we just populated
-    if (!CoolingPlant)
-    {
-        UE_LOG(LogTemp, Error, TEXT("Please spawn Central Energy Plant so all values can be displayed."));
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Please spawn Central Energy Plant so all values can be displayed.")));
-    }
-    else
-    {
-        CoolingPlant->Propagate_Json(CEPData);
     }
 }
 

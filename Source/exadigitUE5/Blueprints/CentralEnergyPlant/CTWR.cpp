@@ -28,7 +28,7 @@ void ACTWR::Tick(float DeltaTime)
 void ACTWR::Propagate_Json(FACoolingStruct CoolingPlant)
 {
     // Update Text Render Components
-	Update_Temperature(CoolingPlant.ctwr_temp, "C");
-	Update_Pressure(CoolingPlant.ctwr_pressure, "psig");
+	Update_Temperature(CoolingPlant.ctw_return_temp, "C");
+	Update_Pressure(CoolingPlant.ctw_return_pressure, "psig");
 	Update_Flowrate(CoolingPlant.ctw_flowrate, "gpm");
 }

@@ -176,7 +176,10 @@ public:
     void GetSimulationById(const FString& SimulationId);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
-    void GetCoolingCdu(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+    void GetCEPCoolingData(ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+
+    UFUNCTION(BlueprintCallable, Category = "Simulation")
+    void GetCduCoolingData(AFrontier* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void GetSchedulerJobs(const FString& SimulationId, const FString& Start, const FString& End, const FString& TimeTravel, const int32 Limit, const int32 Offset, const TArray<FString>& Fields);
@@ -201,7 +204,9 @@ private:
     void OnGetSchedulerSystemStatsResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
 
 
-    void PropagateData(AFrontier* Cluster, ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data);
+    void PropagateCEPData(ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data);
+
+    void PropagateCDUData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data);
 
     void LogArray(const TArray<double>& Array, const FString& ArrayName);
 

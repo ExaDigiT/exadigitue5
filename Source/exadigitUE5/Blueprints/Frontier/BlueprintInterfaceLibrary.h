@@ -174,30 +174,38 @@ struct FACoolingStruct
     GENERATED_BODY()
 
 public:
-    // Q_fac_Out
+    // flowrates
     double htw_flowrate = 0.0;
     double ctw_flowrate = 0.0;
+    double cdu_loop_bypass_flowrate = 0.0;
 
-    // p_fac_Out
-    double htwr_pressure = 0.0;
-    double htws_pressure = 0.0;
-    double ctwr_pressure = 0.0;
-    double ctws_pressure = 0.0;
+    // pressures
+    double htw_return_pressure = 0.0;
+    double htw_supply_pressure = 0.0;
+    double ctw_return_pressure = 0.0;
+    double ctw_supply_pressure = 0.0;
 
-    // T_fac_Out
-    double htwr_temp = 0.0;
-    double htws_temp = 0.0;
-    double ctwr_temp =0.0;
-    double ctws_temp = 0.0;
+    // temperatures
+    double htw_return_temp = 0.0;
+    double htw_supply_temp = 0.0;
+    double ctw_return_temp =0.0;
+    double ctw_supply_temp = 0.0;
+    double facility_return_temp = 0.0;
 
-    // # of heat exchangers in use
-    int32 n_ehxs_staged = 0;
+    // power consumption
+    double power_consumption_htwps = 0.0;
+    double power_consumption_ctwps = 0.0;
+    double power_consumption_fan = 0.0;
 
-    // # of cooling towers in use
-    int32 n_cts_staged = 0;
+    // staging
+    double nehxs_staged = 0.0;
+    double ncts_staged = 0.0;
+    double nctwps_staged = 0.0;
+    double nhtwps_staged = 0.0;
 
-    // # of heat pumps in use
-    int32 n_htwps_staged = 0;
+    // misc
+    double htwp_speed = 0.0;
+    double pue_output = 0.0;
 };
 
 
