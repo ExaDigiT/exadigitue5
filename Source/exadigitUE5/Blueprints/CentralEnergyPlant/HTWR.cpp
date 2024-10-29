@@ -28,7 +28,7 @@ void AHTWR::Tick(float DeltaTime)
 void AHTWR::Propagate_Json(FACoolingStruct CoolingPlant)
 {
     // Update Text Render Components
-	Update_Temperature(CoolingPlant.htwr_temp, "C");
-	Update_Pressure(CoolingPlant.htwr_pressure, "psig");
+	Update_Temperature(CoolingPlant.htw_return_temp, "C");
+	Update_Pressure(CoolingPlant.htw_return_pressure, "psig");
 	Update_Flowrate(CoolingPlant.htw_flowrate, "gpm");
 }

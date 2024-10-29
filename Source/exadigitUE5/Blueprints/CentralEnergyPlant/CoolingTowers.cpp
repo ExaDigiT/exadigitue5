@@ -28,5 +28,5 @@ void ACoolingTowers::Tick(float DeltaTime)
 void ACoolingTowers::Propagate_Json(FACoolingStruct CoolingPlant)
 {
     // Update Text Render Components
-	Display_Staging(CoolingPlant.n_cts_staged);
+	Display_Staging(CoolingPlant.ncts_staged);
 }

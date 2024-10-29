@@ -28,5 +28,5 @@ void AHeatExchangers::Tick(float DeltaTime)
 void AHeatExchangers::Propagate_Json(FACoolingStruct CoolingPlant)
 {
     // Update Text Render Components
-	Display_Staging(CoolingPlant.n_ehxs_staged);
+	Display_Staging(CoolingPlant.nehxs_staged);
 }
