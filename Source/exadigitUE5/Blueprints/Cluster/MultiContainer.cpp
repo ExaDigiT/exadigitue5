@@ -1,0 +1,279 @@
+#include "MultiContainer.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Json.h"
+#include "JsonUtilities.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Materials/Material.h"
+
+// Sets default values
+AMultiContainer::AMultiContainer()
+{
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+    // Initialize variables
+    RefFilePath = TEXT("cluster.json");
+    ComponentName = TEXT("cluster");
+    Dimensions = FVector::ZeroVector;
+    Position = FVector::ZeroVector;
+    Rotation = FVector::ZeroVector;
+    isPhysical = false;
+    areChildrenSpawned = false;
+
+    // Initialize static mesh component
+    ClusterMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ClusterMesh"));
+    ClusterMesh->SetupAttachment(RootComponent);
+    
+    // Set initial visibility to false (won't be rendered)
+    ClusterMesh->SetVisibility(false);
+
+    // Disable collision so it's not interactable
+    ClusterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    // Optional: Disable ticking if the actor doesn't need to update every frame
+    PrimaryActorTick.bCanEverTick = false;
+
+    // Find the cube static mesh in the engine's content
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> GenericCubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+
+    if (GenericCubeMesh.Succeeded())
+    {
+        ClusterMesh->SetStaticMesh(GenericCubeMesh.Object);  // Assign the generic cube mesh
+        ClusterMesh->SetWorldScale3D(FVector(1.0f));      // Set default scale to 1
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("Failed to load the generic cube mesh! Please check the asset path."));
+    }
+}
+
+// Custom initialization function to set the FilePath and initialize the component
+void AMultiContainer::InitializeComponent(const FString& InFilePath, const FString& CompName)
+{
+    RefFilePath = InFilePath; // Set the FilePath property
+    ComponentName = CompName;
+
+    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("IsPhysical Original Value: %s"), isPhysical ? TEXT("true") : TEXT("false")));
+    // Set delay duration in seconds
+    float DelayDuration = 0.01f;
+
+    LoadFromJSON(RefFilePath); // Load JSON data using the FilePath
+
+    if (isPhysical)
+    {
+        // Set up a timer to call the delayed function
+        FTimerHandle TimerHandle;
+        GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([this]()
+            {
+                // Had a glitch where infinite meshes could be created
+                // added small time delay to prevent this
+                ModifyMesh(); // Create mesh based on loaded data
+                
+                // Set visibility to true so it's rendered
+                ClusterMesh->SetVisibility(true);
+
+                // Enable collision so it can be interacted with
+                ClusterMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+                // Optional: Enable ticking if the actor needs to update every frame
+                PrimaryActorTick.bCanEverTick = true;
+
+            }), DelayDuration, false); // false for single execution, not looping
+    }
+    else
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("NOT PHYSICAL"));
+        UE_LOG(LogTemp, Log, TEXT("NOT PHYSICAL"));
+
+        for (const auto& Child : ChildComponents)
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("%s"), *Child.Name));
+            UE_LOG(LogTemp, Log, TEXT("%s"), *Child.Name);
+        }
+    }
+    
+}
+
+// Called when the game starts or when spawned
+void AMultiContainer::BeginPlay()
+{
+	Super::BeginPlay();
+    //InitializeComponent(RefFilePath, ComponentName);
+}
+
+// Called every frame
+void AMultiContainer::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
+void AMultiContainer::LoadFromJSON(FString FilePath)
+{
+    // Convert the relative path to a full absolute path
+    FString FullPath = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() + "JSONConfig/" + FilePath);
+
+    // Log the name of the actor and the file being loaded
+    UE_LOG(LogTemp, Log, TEXT("Actor %s is loading JSON from: %s"), *GetName(), *FullPath);
+
+    FString JSONContent;
+
+    // Log the full path being used
+    UE_LOG(LogTemp, Log, TEXT("Attempting to load JSON file from: %s"), *FullPath);
+
+    if (FPaths::FileExists(FullPath))
+    {
+        UE_LOG(LogTemp, Log, TEXT("Found JSON file at: %s"), *FullPath);
+
+        if (FFileHelper::LoadFileToString(JSONContent, *FullPath))
+        {
+            UE_LOG(LogTemp, Log, TEXT("Successfully loaded JSON content from file."));
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JSONContent);
+            TSharedPtr<FJsonObject> JsonObject;
+
+            if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+            {
+                ParseJSON(JsonObject);
+                //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully Loaded JSON and Parsed Data"));
+                UE_LOG(LogTemp, Log, TEXT("Successfully Loaded and Parsed JSON data."));
+            }
+            else
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON content."));
+                UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON content."));
+            }
+        }
+        else
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to load JSON content from file."));
+            UE_LOG(LogTemp, Error, TEXT("Failed to load JSON content from file: %s"), *FullPath);
+        }
+    }
+    else
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("JSON file not found."));
+        UE_LOG(LogTemp, Error, TEXT("JSON file not found at: %s"), *FullPath);
+    }
+}
+
+void AMultiContainer::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
+{
+    // Parse and spawn child components
+    // Want to go through each child in json list, then add to a list of child component structs
+
+    // Verify children are specified in Json 
+    if (JsonObject->HasField("self"))
+    {
+        const TSharedPtr<FJsonObject> SelfObject = JsonObject->GetObjectField("self");
+
+        // Validate if the "dimensions" field exists within the "self" object
+        if (SelfObject->HasField("dimensions"))
+        {
+            const TSharedPtr<FJsonObject> DimensionsObject = SelfObject->GetObjectField("dimensions");
+            Dimensions.X = DimensionsObject->GetNumberField("width");
+            Dimensions.Y = DimensionsObject->GetNumberField("height");
+            Dimensions.Z = DimensionsObject->GetNumberField("depth");
+        }
+
+        isPhysical = true;
+    }
+
+    const TArray<TSharedPtr<FJsonValue>>* ChildArray;
+    if (JsonObject->TryGetArrayField("children", ChildArray))
+    {
+        // Ensure ChildComponents array is cleared before adding new components
+        ChildComponents.Empty();
+        for (const auto& Child : *ChildArray)
+        {
+            FAClusterChildComponent ChildComponent;
+            TSharedPtr<FJsonObject> ChildData = Child->AsObject();
+
+            if (ChildData != nullptr)
+            {
+                ChildComponent.Name = ChildData->GetStringField("name");
+                ChildComponent.Reference = ChildData->GetStringField("reference");
+
+                const TSharedPtr<FJsonObject> PositionObject = ChildData->GetObjectField("position");
+                ChildComponent.Position.X = PositionObject->GetNumberField("x");
+                ChildComponent.Position.Y = PositionObject->GetNumberField("y");
+                ChildComponent.Position.Z = PositionObject->GetNumberField("z");
+
+                const TSharedPtr<FJsonObject> RotationObject = ChildData->GetObjectField("rotation");
+                ChildComponent.Rotation.Pitch = RotationObject->GetNumberField("pitch");
+                ChildComponent.Rotation.Yaw = RotationObject->GetNumberField("yaw");
+                ChildComponent.Rotation.Roll = RotationObject->GetNumberField("roll");
+
+                ChildComponents.Add(ChildComponent);
+            }
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Could not find 'children' field in JSON."));
+    }
+
+    // Log the contents of the ChildComponents array to verify it was populated correctly
+    for (const FAClusterChildComponent& ChildComponent : ChildComponents)
+    {
+        UE_LOG(LogTemp, Log, TEXT("Child Component: name = %s, reference = %s, position = (%f, %f, %f), rotation = (%f, %f, %f)"),
+            *ChildComponent.Name,
+            *ChildComponent.Reference,
+            ChildComponent.Position.X, ChildComponent.Position.Y, ChildComponent.Position.Z,
+            ChildComponent.Rotation.Pitch, ChildComponent.Rotation.Yaw, ChildComponent.Rotation.Roll
+        );
+    }
+}
+
+void AMultiContainer::ModifyMesh()
+{
+    // Check if the Mesh pointer is valid before proceeding
+    if (ClusterMesh == nullptr)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Mesh component is null. Cannot modify mesh."));
+        return;
+    }
+
+    // Check if the static mesh exists before attempting to scale
+    if (ClusterMesh->GetStaticMesh())
+    {
+        FVector OriginalSize(100.0f, 100.0f, 100.0f); // The assumed default size of the mesh
+        FVector TargetSize = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z); // Target size from JSON dimensions
+
+        // Ensure that dimensions are valid and non-zero
+        if (TargetSize.IsNearlyZero())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Target dimensions are zero or nearly zero. Scaling aborted."));
+            return;
+        }
+
+        // Get the parent's current scale (if any scaling is applied to the parent)
+        FVector ParentScale = GetActorScale3D();
+
+        // Inverse the parent's scale to neutralize its effect on the child
+        FVector InverseParentScale = FVector(1.0f, 1.0f, 1.0f) / ParentScale;
+        ClusterMesh->SetWorldScale3D(InverseParentScale);  // Neutralize parent's scale on the child
+
+        // Calculate the scale factor to match the desired dimensions from the JSON
+        FVector ScaleFactor = FVector(TargetSize.X / OriginalSize.X, TargetSize.Y / OriginalSize.Y, TargetSize.Z / OriginalSize.Z);
+
+        // Now apply the correct scale based on the JSON dimensions
+        ClusterMesh->SetWorldScale3D(ScaleFactor);
+
+        // Update the bounds of the mesh to reflect the new scale
+        ClusterMesh->UpdateBounds();
+
+        // Log the applied scaling for debugging
+        UE_LOG(LogTemp, Log, TEXT("Mesh scaled to match dimensions: (%f, %f, %f)"), TargetSize.X, TargetSize.Y, TargetSize.Z);
+        FVector FinalScale = ClusterMesh->GetComponentScale();
+        UE_LOG(LogTemp, Log, TEXT("Final Mesh Scale Factor: (%f, %f, %f)"), FinalScale.X, FinalScale.Y, FinalScale.Z);
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No static mesh found to scale."));
+    }
+}
+
+

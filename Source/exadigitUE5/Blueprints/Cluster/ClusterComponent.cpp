@@ -27,7 +27,7 @@ AClusterComponent::AClusterComponent()
     if (GenericCubeMesh.Succeeded())
     {
         MeshComponent->SetStaticMesh(GenericCubeMesh.Object);  // Assign the generic cube mesh
-        MeshComponent->SetRelativeScale3D(FVector(1.0f));      // Set default scale to 1
+        MeshComponent->SetWorldScale3D(FVector(1.0f));      // Set default scale to 1
     }
     else
     {
@@ -121,10 +121,19 @@ void AClusterComponent::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
     // Want to go through each child in json list, then add to a list of child component structs
 
     // Verify children are specified in Json 
-    const TSharedPtr<FJsonObject> DimensionsObject = JsonObject->GetObjectField("self")->GetObjectField("dimensions");
-    Dimensions.X = DimensionsObject->GetNumberField("width");
-    Dimensions.Y = DimensionsObject->GetNumberField("height");
-    Dimensions.Z = DimensionsObject->GetNumberField("depth");
+    if (JsonObject->HasField("self"))
+    {
+        const TSharedPtr<FJsonObject> SelfObject = JsonObject->GetObjectField("self");
+
+        // Validate if the "dimensions" field exists within the "self" object
+        if (SelfObject->HasField("dimensions"))
+        {
+            const TSharedPtr<FJsonObject> DimensionsObject = SelfObject->GetObjectField("dimensions");
+            Dimensions.X = DimensionsObject->GetNumberField("width");
+            Dimensions.Y = DimensionsObject->GetNumberField("height");
+            Dimensions.Z = DimensionsObject->GetNumberField("depth");
+        }
+    }
 
     const TArray<TSharedPtr<FJsonValue>>* ChildArray;
     if (JsonObject->TryGetArrayField("children", ChildArray))
@@ -180,18 +189,25 @@ void AClusterComponent::CreateMesh()
         return;
     }
 
-    // Use the parsed dimensions from the JSON to scale the mesh
-    FVector MeshDimensions = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z);
+    // Original size of the Unreal cube mesh is 100x100x100 by default
+    FVector OriginalSize(100.0f, 100.0f, 100.0f);
 
-    // Check for valid scale to prevent potential issues
-    if (MeshDimensions.X <= 0 || MeshDimensions.Y <= 0 || MeshDimensions.Z <= 0)
-    {
-        UE_LOG(LogTemp, Error, TEXT("Invalid dimensions provided in JSON! Dimensions must be greater than zero."));
-        return;
-    }
+    // Use the parsed dimensions from the JSON to set the target size (in cm)
+    FVector TargetSize = FVector(Dimensions.X, Dimensions.Y, Dimensions.Z);
 
-    // Adjust the scale of the cube mesh to match the desired dimensions
-    MeshComponent->SetWorldScale3D(MeshDimensions);
+    // Calculate the required scale by dividing target size by original size
+    FVector ScaleFactor = FVector(TargetSize.X / OriginalSize.X, TargetSize.Y / OriginalSize.Y, TargetSize.Z / OriginalSize.Z);
 
-    UE_LOG(LogTemp, Log, TEXT("Mesh scaled with dimensions: (%f, %f, %f)"), Dimensions.X, Dimensions.Y, Dimensions.Z);
+    // Apply the calculated scale to the mesh
+    MeshComponent->SetWorldScale3D(ScaleFactor);
+
+    // Optional: If you need to update the bounds
+    MeshComponent->UpdateBounds();
+
+    UE_LOG(LogTemp, Log, TEXT("Mesh scaled to match dimensions: (%f, %f, %f)"), TargetSize.X, TargetSize.Y, TargetSize.Z);
+    FVector FinalScale = MeshComponent->GetComponentScale();
+    UE_LOG(LogTemp, Log, TEXT("Final Mesh Scale Factor: (%f, %f, %f)"), FinalScale.X, FinalScale.Y, FinalScale.Z);
 }
+
+
+

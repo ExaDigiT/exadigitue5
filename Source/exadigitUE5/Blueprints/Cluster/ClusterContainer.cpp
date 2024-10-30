@@ -18,6 +18,26 @@ AClusterContainer::AClusterContainer()
     LoadFromJSON("cluster.json");
 }
 
+// Custom initialization function to set the FilePath and initialize the component
+void AClusterContainer::InitializeComponent(const FString& InFilePath, const FString& CompName) 
+{
+    RefFilePath = InFilePath; // Set the FilePath property
+    ComponentName = CompName;
+
+    // Set delay duration in seconds
+    float DelayDuration = 0.01f;
+
+    // Set up a timer to call the delayed function
+    FTimerHandle TimerHandle;
+    GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([this]()
+        {
+            // Had a glitch where infinite meshes could be created
+            // added small time delay to prevent this
+            LoadFromJSON(RefFilePath); // Load JSON data using the FilePath
+            //CreateMesh(); // Create mesh based on loaded data
+        }), DelayDuration, false); // false for single execution, not looping
+}
+
 // Called when the game starts or when spawned
 void AClusterContainer::BeginPlay()
 {
@@ -84,11 +104,19 @@ void AClusterContainer::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
     // Want to go through each child in json list, then add to a list of child component structs
 
     // Verify children are specified in Json 
-    const TSharedPtr<FJsonObject> DimensionsObject = JsonObject->GetObjectField("self")->GetObjectField("dimensions");
-    Dimensions.X = DimensionsObject->GetNumberField("width");
-    Dimensions.Y = DimensionsObject->GetNumberField("height");
-    Dimensions.Z = DimensionsObject->GetNumberField("depth");
+    if (JsonObject->HasField("self"))
+    {
+        const TSharedPtr<FJsonObject> SelfObject = JsonObject->GetObjectField("self");
 
+        // Validate if the "dimensions" field exists within the "self" object
+        if (SelfObject->HasField("dimensions"))
+        {
+            const TSharedPtr<FJsonObject> DimensionsObject = SelfObject->GetObjectField("dimensions");
+            Dimensions.X = DimensionsObject->GetNumberField("width");
+            Dimensions.Y = DimensionsObject->GetNumberField("height");
+            Dimensions.Z = DimensionsObject->GetNumberField("depth");
+        }
+    }
     const TArray<TSharedPtr<FJsonValue>>* ChildArray;
     if (JsonObject->TryGetArrayField("children", ChildArray))
     {
