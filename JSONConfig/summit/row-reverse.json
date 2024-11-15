@@ -1,0 +1,438 @@
+{
+    "children": [
+        {
+            "name": "cab1",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -750.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab2",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -700.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab3",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -650.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab4",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -600.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab6",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -550.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab7",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -500.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab8",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -450.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab9",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -400.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab10",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -350.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab11",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -300.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab12",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -250.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab13",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -200.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab14",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -150.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab15",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -100.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab16",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": -50.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab17",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab18",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 50.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab19",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 100.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab20",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 150.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab21",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 200.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab22",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 250.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab23",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 300.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab24",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 350.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab25",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 400.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab26",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 450.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab27",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 500.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab28",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 550.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab29",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 600.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab30",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 650.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab31",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 700.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cab32",
+            "reference": "summit/cabinet.json",
+            "position": {
+                "x": 750.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}
