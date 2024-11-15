@@ -127,6 +127,9 @@ struct FSimulationConfig
     FString End = "";
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
+    FString System = "";
+
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
     FScheduler Scheduler = FScheduler();
 
     UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Simulation")
