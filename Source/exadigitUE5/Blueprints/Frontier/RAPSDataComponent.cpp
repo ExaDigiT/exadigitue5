@@ -149,7 +149,7 @@ void URAPSDataComponent::RunSimulation(const FSimulationConfig& SimulationConfig
     }
 
     // Create and process the HTTP request
-    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/frontier/simulation/run"), TEXT("POST"), RequestBody);
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, TEXT("/simulation/run"), TEXT("POST"), RequestBody);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnRunSimulationResponse);
     Request->ProcessRequest();
 }
@@ -199,7 +199,7 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
     }
 
     // Start constructing the URL
-    FString Url = TEXT("/frontier/simulation/list");
+    FString Url = TEXT("/simulation/list");
 
     // Add query parameters conditionally
     TArray<FString> QueryParams;
@@ -282,9 +282,9 @@ void URAPSDataComponent::GetSimulationList(const TArray<FString>& Fields, const 
                         }
 
                         // Set current simulation id, min, and max to the first element in the lists
-                        CurrentSimId = SimIdList[0];
-                        FDateTime::ParseIso8601(*SimStart[0], MinTimeBound);
-                        FDateTime::ParseIso8601(*SimEnd[0], MaxTimeBound);
+                        CurrentSimId = SimIdList[1];
+                        FDateTime::ParseIso8601(*SimStart[1], MinTimeBound);
+                        FDateTime::ParseIso8601(*SimEnd[1], MaxTimeBound);
                     }
                     break;
 
@@ -321,7 +321,7 @@ void URAPSDataComponent::GetSimulationById(const FString& SimulationId)
         return;
     }
 
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s"), *SimulationId);
+    FString Url = FString::Printf(TEXT("/simulation/%s"), *SimulationId);
     TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
     Request->OnProcessRequestComplete().BindUObject(this, &URAPSDataComponent::OnGetSimulationByIdResponse);
     Request->ProcessRequest();
@@ -393,7 +393,7 @@ void URAPSDataComponent::GetCEPCoolingData(ACentralEnergyPlant* CoolingPlant, co
     }
 
     // Start constructing the URL
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/cooling/cep"), *SimulationId);
+    FString Url = FString::Printf(TEXT("/simulation/%s/cooling/cep"), *SimulationId);
 
     // Add query parameters conditionally
     TArray<FString> QueryParams;
@@ -498,7 +498,7 @@ void URAPSDataComponent::GetCduCoolingData(AFrontier* Cluster, const FString& Si
     }
 
     // Start constructing the URL
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/cooling/cdu"), *SimulationId);
+    FString Url = FString::Printf(TEXT("/simulation/%s/cooling/cdu"), *SimulationId);
 
     // Add query parameters conditionally
     TArray<FString> QueryParams;
@@ -839,7 +839,7 @@ void URAPSDataComponent::GetSchedulerJobs(const FString& SimulationId, const FSt
     }
 
     // Start constructing the URL
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/jobs"), *SimulationId);
+    FString Url = FString::Printf(TEXT("/simulation/%s/scheduler/jobs"), *SimulationId);
 
     // Add query parameters conditionally
     TArray<FString> QueryParams;
@@ -923,7 +923,7 @@ void URAPSDataComponent::GetSchedulerSystemStats(const FString& SimulationId, co
     }
 
     // Start constructing the URL
-    FString Url = FString::Printf(TEXT("/frontier/simulation/%s/scheduler/system"), *SimulationId);
+    FString Url = FString::Printf(TEXT("/simulation/%s/scheduler/system"), *SimulationId);
 
     // Add query parameters conditionally
     TArray<FString> QueryParams;
