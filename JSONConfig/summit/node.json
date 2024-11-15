@@ -1,0 +1,347 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 48.26,
+            "height": 81.2,
+            "depth": 8.89
+        }
+    },
+    "children": [
+            {
+            "name": "gpu1",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x": 9.081227,
+                "y": 12.758621,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "gpu2",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x":  25.5,
+                "y": 12.758621,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "gpu3",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x":  41.918773,
+                "y": 12.758621,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "gpu4",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x": -41.918773,
+                "y": -4.926108,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "gpu5",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x": -25.5,
+                "y": -4.926108,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "gpu6",
+            "reference": "summit/gpu.json",
+            "position": {
+                "x": -9.081227,
+                "y": -4.926108,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "ddr4-1",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 2.360547,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-2",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 4.360547,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-3",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 6.360547,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-4",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 8.360547,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "cpu1",
+            "reference": "summit/cpu.json",
+            "position": {
+                "x": 25.5,
+                "y": -3.694581,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "ddr4-5",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 37.586407,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-6",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 39.586407,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-7",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 41.586407,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-8",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": 43.586407,
+                "y": -5.128912,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-9",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -45.297969,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-10",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -43.297969,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-11",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -41.297969,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-12",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -39.297969,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "cpu2",
+            "reference": "summit/cpu.json",
+            "position": {
+                "x": -25.5,
+                "y": -20.934729,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "ddr4-13",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -10.072109,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-14",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -8.072109,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-15",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -6.072109,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        },
+		{
+            "name": "ddr4-16",
+            "reference": "summit/memory.json",
+            "position": {
+                "x": -4.072109,
+                "y": -23.601818,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 90.0,
+                "roll": 90.0
+            }
+        }
+    ]
+}
