@@ -1,0 +1,331 @@
+#include "GeneralDataComponent.h"
+#include "DataInterfaceLibrary.h"
+#include "../Frontier/EnvUtils.h"
+#include "Serialization/JsonSerializer.h"
+#include "Misc/FileHelper.h"
+#include "Misc/DateTime.h"
+#include "Misc/DefaultValueHelper.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
+#include "JsonObjectConverter.h"
+#include "Misc/DateTime.h"
+#include "Misc/Timespan.h"
+#include "Logging/LogMacros.h"
+#include "CoreMinimal.h"
+#include "Containers/UnrealString.h"
+#include "Containers/Array.h"
+
+UGeneralDataComponent::UGeneralDataComponent()
+{
+	// Initialized on play, to be ticked every frame
+	PrimaryComponentTick.bCanEverTick = true;
+
+	// Load .env file
+	FString EnvFilePath = FPaths::ProjectDir() / TEXT(".env");
+	LoadEnvFile(EnvFilePath);
+}
+
+void UGeneralDataComponent::BeginPlay()
+{
+	Super::BeginPlay();
+}
+
+void UGeneralDataComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+}
+
+// Helper Methods
+namespace GeneralDataComponentHelpers
+{
+    TSharedPtr<IHttpRequest> MakeRAPSRequest(FString Token, FString Url, FString Verb = TEXT("GET"), FString RequestBody = TEXT(""))
+    {
+        // Docs for API available at: APIURL
+        FString ApiBase = GetEnvVariable(TEXT("RAPS_URL"));
+
+        FHttpModule& HttpModule = FHttpModule::Get();
+        TSharedPtr<IHttpRequest> Request = HttpModule.CreateRequest();
+        Request->SetVerb(Verb);
+        Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Token);
+        Request->SetURL(ApiBase + Url);
+        if (Verb == TEXT("POST") || Verb == TEXT("PUT"))
+        {
+            Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+            Request->SetContentAsString(RequestBody);
+        }
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("Query: %s %s"), *Verb, *(ApiBase + Url)));
+        return Request;
+    }
+}
+
+FString UGeneralDataComponent::DateTimeToISO8601String(const FDateTime& DateTime)
+{
+	return FString();
+}
+
+int64 UGeneralDataComponent::DateTimeToUnixTimestamp(const FDateTime& DateTime)
+{
+	return int64();
+}
+
+// Simulation Handling
+void UGeneralDataComponent::GetSimList(const TArray<FString>& Fields, const int32 Limit, const int32 Offset)
+{
+    using namespace GeneralDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    // Ensure the TokenPath includes the filename
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        UE_LOG(LogTemp, Error, TEXT("Failed to read token: %s"), *InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = TEXT("/simulation/list");
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (Limit >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("limit=%d"), Limit));
+    }
+    if (Offset >= 0)
+    {
+        QueryParams.Add(FString::Printf(TEXT("offset=%d"), Offset));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    if (!Request.IsValid())
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to create HTTP request"));
+        UE_LOG(LogTemp, Error, TEXT("Failed to create HTTP request"));
+        return;
+    }
+
+    Request->OnProcessRequestComplete().BindLambda([this](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get simulation list"));
+                UE_LOG(LogTemp, Error, TEXT("Request was unsuccessful or response is invalid"));
+                return;
+            }
+
+            int32 ResponseCode = Response->GetResponseCode();
+            FString ResponseContent = Response->GetContentAsString();
+
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject;
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+            {
+                switch (ResponseCode)
+                {
+                case 200:
+                    //UE_LOG(LogTemp, Log, TEXT("Simulation List: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved simulation list"));
+
+                    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+                    // Handle JSON
+                    if (ResponseObject->TryGetArrayField("results", DataArray))
+                    {
+                        // Create array to store all simulation ids
+                        /*TArray<FString> SimIdList;
+                        TArray<FString> SimStart;
+                        TArray<FString> SimEnd;*/
+
+                        for (const auto& Value : *DataArray)
+                        {
+                            // Each element of DataArray is a Simulation object containing info like id, user, etc.
+                            TSharedPtr<FJsonObject> SimData = Value->AsObject();
+
+                            // New instance of SimResult to add to SimulationList
+                            FSimulationStruct newSim = FSimulationStruct();
+
+                            if (SimData != nullptr)
+                            {
+                                // Populate info for new simulation
+                                newSim.id = SimData->GetStringField("id");
+                                newSim.user = SimData->GetStringField("user");
+                                newSim.system = SimData->GetStringField("system");
+                                newSim.state = SimData->GetStringField("state");
+                                newSim.start = SimData->GetStringField("start");
+                                newSim.end = SimData->GetStringField("end");
+                                newSim.execution_start = SimData->GetStringField("execution_start");
+                                newSim.execution_end = SimData->GetStringField("execution_end");
+                                newSim.progress_date = SimData->GetStringField("progress_date");
+                                newSim.progress = SimData->GetIntegerField("progress");
+
+                                // Add our new simulation to the list
+                                SimList.Add(newSim);
+                            }
+                        }
+
+                        for (const FSimulationStruct& sim : SimList)
+                        {
+                            UE_LOG(LogTemp, Log, TEXT("Simulation Info: [id: %s, user: %s, system: %s, state: %s, start: %s, end: %s, execution_start: %s, execution_end: %s, progress_date: %s, progress: %d]"),
+                                *sim.id,
+                                *sim.user,
+                                *sim.system,
+                                *sim.state,
+                                *sim.start,
+                                *sim.end,
+                                *sim.execution_start,
+                                *sim.execution_end,
+                                *sim.progress_date,
+                                sim.progress);
+                        }
+                    }
+                    break;
+
+                case 422:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
+                }
+            }
+            else
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+            }
+        });
+
+    Request->ProcessRequest();
+}
+
+void UGeneralDataComponent::GetCduData(FAClusterChildComponent Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+{
+    using namespace GeneralDataComponentHelpers;
+    bool bSuccess;
+    FString InfoMessage;
+
+    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
+    FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
+    if (!bSuccess)
+    {
+        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, InfoMessage);
+        return;
+    }
+
+    // Start constructing the URL
+    FString Url = FString::Printf(TEXT("/simulation/%s/cooling/cdu"), *SimulationId);
+
+    // Add query parameters conditionally
+    TArray<FString> QueryParams;
+    if (!Start.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("start=%s"), *Start));
+    }
+    if (!End.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("end=%s"), *End));
+    }
+    if (Fields.Num() > 0)
+    {
+        FString FieldsStr = FString::Join(Fields, TEXT(","));
+        QueryParams.Add(FString::Printf(TEXT("fields=%s"), *FieldsStr));
+    }
+    if (!Granularity.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("granularity=%s"), *Granularity));
+    }
+    if (!Resolution.IsEmpty())
+    {
+        QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
+    }
+
+    if (QueryParams.Num() > 0)
+    {
+        Url.Append(TEXT("?"));
+        Url.Append(FString::Join(QueryParams, TEXT("&")));
+    }
+
+    TSharedPtr<IHttpRequest> Request = MakeRAPSRequest(Token, Url);
+    Request->OnProcessRequestComplete().BindLambda([this, Cluster](FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful)
+        {
+
+            if (!bWasSuccessful || !Response.IsValid())
+            {
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to get cooling data"));
+                return;
+            }
+
+            // Get the response code
+            int32 ResponseCode = Response->GetResponseCode();
+
+            // Get the response content as a string
+            FString ResponseContent = Response->GetContentAsString();
+
+            // Create a JSON reader
+            TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ResponseContent);
+
+            // Define a JSON object
+            TSharedPtr<FJsonObject> ResponseObject = MakeShareable(new FJsonObject());
+
+            // Deserialize the JSON content
+            if (FJsonSerializer::Deserialize(Reader, ResponseObject) && ResponseObject.IsValid())
+            {
+                UE_LOG(LogTemp, Log, TEXT("Successfully parsed JSON response"));
+
+                switch (ResponseCode)
+                {
+                case 200:
+                    UE_LOG(LogTemp, Log, TEXT("Cooling Data: %s"), *ResponseContent);
+                    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling data"));
+
+                    // Handle JSON
+                    //PropagateCDUData(Cluster, ResponseObject);
+                    break;
+
+                case 422:
+                    UE_LOG(LogTemp, Log, TEXT("422 Error: %s"), *ResponseContent);
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Validation error: Check the parameters"));
+                    break;
+
+                default:
+                    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, FString::Printf(TEXT("Unexpected error: %d"), ResponseCode));
+                    break;
+                }
+            }
+            else
+            {
+                // Handle JSON parsing failure
+                UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON response"));
+                GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON response"));
+            }
+        });
+
+    Request->ProcessRequest();
+}
+
+void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)
+{
+    // Sets CurrentSim to the simulation passed in, also sets min and max time bounds accordingly
+    CurrentSim = selectedSim;
+    FDateTime::ParseIso8601(*CurrentSim.start, MinTime);
+    FDateTime::ParseIso8601(*CurrentSim.end, MaxTime);
+
+    /*UE_LOG(LogTemp, Log, TEXT("CurrentSim ID: %s"), *CurrentSim.id);
+    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("CurrentSim ID: %s"), *CurrentSim.id));*/
+}
