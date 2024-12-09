@@ -214,7 +214,7 @@ void UGeneralDataComponent::GetSimList(const TArray<FString>& Fields, const int3
     Request->ProcessRequest();
 }
 
-void UGeneralDataComponent::GetCduData(FAClusterChildComponent Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
+void UGeneralDataComponent::GetCduData(AMultiContainer* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution)
 {
     using namespace GeneralDataComponentHelpers;
     bool bSuccess;
@@ -295,7 +295,7 @@ void UGeneralDataComponent::GetCduData(FAClusterChildComponent Cluster, const FS
                     //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully retrieved cooling data"));
 
                     // Handle JSON
-                    //PropagateCDUData(Cluster, ResponseObject);
+                    PropagateCDUData(Cluster, ResponseObject);
                     break;
 
                 case 422:
@@ -317,6 +317,28 @@ void UGeneralDataComponent::GetCduData(FAClusterChildComponent Cluster, const FS
         });
 
     Request->ProcessRequest();
+}
+
+void UGeneralDataComponent::PropagateCDUData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    using namespace GeneralDataComponentHelpers;
+
+    // Retrieve the "data" array directly from Data JsonObject
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
+    {
+        for (const auto& Value : *DataArray)
+        {
+            // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
+            TSharedPtr<FJsonObject> CDUData = Value->AsObject();
+
+            if (CDUData != nullptr)  // Ensure index is within bounds
+            {
+                test = CDUData->GetNumberField("total_power");
+                UE_LOG(LogTemp, Log, TEXT("Total Power: %f"), test);
+            }
+        }
+    }
 }
 
 void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)

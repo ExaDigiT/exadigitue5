@@ -10,6 +10,7 @@
 #include "Interfaces/IHttpResponse.h"
 #include "JsonObjectConverter.h"
 #include "DataInterfaceLibrary.h"
+#include "../Cluster/MultiContainer.h"
 #include "GeneralDataComponent.generated.h"
 
 UCLASS(meta = (BlueprintSpawnableComponent))
@@ -29,6 +30,9 @@ public:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FString TokenPath;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+    double test = 0;
 
     // List of simulations
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Simulation")
@@ -62,7 +66,7 @@ public:
     //void GetCEPData(ACentralEnergyPlant* CoolingPlant, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
     UFUNCTION(BlueprintCallable, Category = "Simulation")
-    void GetCduData(FAClusterChildComponent Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
+    void GetCduData(AMultiContainer* Cluster, const FString& SimulationId, const FString& Start, const FString& End, const TArray<FString>& Fields, const FString& Granularity, const FString& Resolution);
 
     //UFUNCTION(BlueprintCallable, Category = "Simulation")
     //void GetSchedJobs(const FString& SimulationId, const FString& Start, const FString& End, const FString& TimeTravel, const int32 Limit, const int32 Offset, const TArray<FString>& Fields);
@@ -91,5 +95,5 @@ private:
 
     //void PropagateCEPData(ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data);
 
-    // void PropagateCDUData(AFrontier* Cluster, TSharedPtr<FJsonObject> Data);
+    void PropagateCDUData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data);
 };
