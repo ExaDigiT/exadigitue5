@@ -1,0 +1,67 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 43.4,
+            "height": 152,
+            "depth": 4.45
+        }
+    },
+  "children": [
+    {
+      "name": "node1",
+      "reference": "ex4000/node-ex425.json",
+      "position": {
+        "x": -10.0,
+        "y": -25.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      }
+    },
+    {
+      "name": "node2",
+      "reference": "ex4000/node-ex425.json",
+      "position": {
+        "x": 10.0,
+        "y": 25.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      }
+    },
+    {
+      "name": "node3",
+      "reference": "ex4000/node-ex425.json",
+      "position": {
+        "x": 10.0,
+        "y": -25.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      }
+    },
+    {
+      "name": "node4",
+      "reference": "ex4000/node-ex425.json",
+      "position": {
+        "x": -10.0,
+        "y": 25.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "pitch": 0.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      }
+    }
+  ]
+}

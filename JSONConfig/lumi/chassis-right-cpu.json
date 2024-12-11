@@ -1,0 +1,179 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 152,
+            "height": 43.4,
+            "depth": 44.5
+        }
+    },
+    "children": [
+      {
+        "name": "rectifier1",
+        "reference": "lumi/rectifier.json",
+        "position": {
+          "x": 0.212644,
+          "y": -41.474653,
+          "z": -24.882022
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "rectifier2",
+        "reference": "lumi/rectifier.json",
+        "position": {
+          "x": 0.212644,
+          "y": -41.474653,
+          "z": 23.882022
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "rectifier3",
+        "reference": "lumi/rectifier.json",
+        "position": {
+          "x": 0.212644,
+          "y": -32.258063,
+          "z": 23.882022
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "rectifier4",
+        "reference": "lumi/rectifier.json",
+        "position": {
+          "x": 0.212644,
+          "y": -32.258063,
+          "z": -24.882022
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade1",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": -21.837557,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade2",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": -11.520737,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade3",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": -2.304147,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade4",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": 6.912443,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade5",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": 16.129033,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade6",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": 25.345623,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade7",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": 34.562213,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "blade8",
+        "reference": "ex4000/blade-ex425.json",
+        "position": {
+          "x": 0.0,
+          "y": 43.778802,
+          "z": -0.5
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      }
+    ]
+}

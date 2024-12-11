@@ -1,0 +1,94 @@
+{
+    "children": [
+	{
+            "name": "row1",
+            "reference": "lumi/row-regular-cpu.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "row2",
+            "reference": "lumi/row-regular-gpu.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 300.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+      {
+        "name": "row3",
+        "reference": "lumi/row-regular-gpu.json",
+        "type": "ClusterContainer",
+        "position": {
+          "x": 600.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "name": "row4",
+        "reference": "lumi/row-regular-gpu.json",
+        "type": "ClusterContainer",
+        "position": {
+          "x": 900.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "name": "row5",
+        "reference": "lumi/row-regular-gpu.json",
+        "type": "ClusterContainer",
+        "position": {
+          "x": 1200.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "name": "row6",
+        "reference": "lumi/row-1cdu-2cpu.json",
+        "type": "ClusterContainer",
+        "position": {
+          "x": 1500.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw":  0.0,
+          "roll": 0.0
+        }
+      }
+    ]
+}
