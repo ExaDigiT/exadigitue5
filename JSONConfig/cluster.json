@@ -1,9 +1,8 @@
 {
     "children": [
-	{
-            "name": "row1",
-            "reference": "frontier/row-regular.json",
-			"type": "ClusterContainer",
+        {
+            "name": "cdu01",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
                 "x": 0.0,
                 "y": 0.0,
@@ -16,9 +15,22 @@
             }
         },
 		{
-            "name": "row2",
-            "reference": "frontier/row-regular.json",
-			"type": "ClusterContainer",
+            "name": "cdu02",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu03",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
                 "x": 300.0,
                 "y": 0.0,
@@ -26,16 +38,15 @@
             },
             "rotation": {
                 "pitch": 0.0,
-                "yaw": 180.0,
+                "yaw": 0.0,
                 "roll": 0.0
             }
         },
 		{
-            "name": "row3",
-            "reference": "frontier/row-regular.json",
-			"type": "ClusterContainer",
+            "name": "cdu04",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
-                "x": 600.0,
+                "x": 450.0,
                 "y": 0.0,
                 "z": 0.0
             },
@@ -46,12 +57,11 @@
             }
         },
 		{
-            "name": "row4",
-            "reference": "frontier/row-irregular4.json",
-			"type": "ClusterContainer",
+            "name": "cdu05",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
-                "x": 900.0,
-                "y": 0.0,
+                "x": 0.0,
+                "y": -300.0,
                 "z": 0.0
             },
             "rotation": {
@@ -61,12 +71,11 @@
             }
         },
 		{
-            "name": "row5",
-            "reference": "frontier/row-regular.json",
-			"type": "ClusterContainer",
+            "name": "cdu06",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
-                "x": 1200.0,
-                "y": 0.0,
+                "x": 150.0,
+                "y": -300.0,
                 "z": 0.0
             },
             "rotation": {
@@ -76,27 +85,151 @@
             }
         },
 		{
-            "name": "row6",
-            "reference": "frontier/row-regular.json",
-			"type": "ClusterContainer",
+            "name": "cdu07",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
-                "x": 1500.0,
-                "y": 0.0,
+                "x": 300.0,
+                "y": -300.0,
                 "z": 0.0
             },
             "rotation": {
                 "pitch": 0.0,
-                "yaw": 180.0,
+                "yaw": 0.0,
                 "roll": 0.0
             }
         },
 		{
-            "name": "row7",
-            "reference": "frontier/row-irregular7.json",
-			"type": "ClusterContainer",
+            "name": "cdu08",
+            "reference": "marconi-reparent/data-layer-1.json",
             "position": {
-                "x": 1800.0,
-                "y": 0.0,
+                "x": 450.0,
+                "y": -300.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu09",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu10",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu11",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu12",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu13",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu14",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu15",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu16",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu17",
+            "reference": "marconi-reparent/alt-data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -1200.0,
                 "z": 0.0
             },
             "rotation": {

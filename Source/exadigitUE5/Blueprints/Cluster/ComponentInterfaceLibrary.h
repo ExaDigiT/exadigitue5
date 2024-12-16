@@ -20,6 +20,9 @@ public:
 	FString Reference = "reference";
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
+	FString Type = "power";
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")
 	FVector Position = FVector(0, 0, 0);
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Cluster Child Component")

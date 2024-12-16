@@ -147,11 +147,6 @@ void UGeneralDataComponent::GetSimList(const TArray<FString>& Fields, const int3
                     // Handle JSON
                     if (ResponseObject->TryGetArrayField("results", DataArray))
                     {
-                        // Create array to store all simulation ids
-                        /*TArray<FString> SimIdList;
-                        TArray<FString> SimStart;
-                        TArray<FString> SimEnd;*/
-
                         for (const auto& Value : *DataArray)
                         {
                             // Each element of DataArray is a Simulation object containing info like id, user, etc.
@@ -220,7 +215,6 @@ void UGeneralDataComponent::GetCduData(AMultiContainer* Cluster, const FString& 
     bool bSuccess;
     FString InfoMessage;
 
-    //FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(this->TokenPath), bSuccess, InfoMessage);
     FString Token = UBlueprintInterfaceLibrary::ReadStringFromFile(UBlueprintInterfaceLibrary::ResolvePath(FPaths::Combine(this->TokenPath, TEXT(".api-token"))), bSuccess, InfoMessage);
     if (!bSuccess)
     {
@@ -254,7 +248,6 @@ void UGeneralDataComponent::GetCduData(AMultiContainer* Cluster, const FString& 
     {
         QueryParams.Add(FString::Printf(TEXT("resolution=%s"), *Resolution));
     }
-
     if (QueryParams.Num() > 0)
     {
         Url.Append(TEXT("?"));
@@ -323,23 +316,70 @@ void UGeneralDataComponent::PropagateCDUData(AMultiContainer* Cluster, TSharedPt
 {
     using namespace GeneralDataComponentHelpers;
 
-    // Retrieve the "data" array directly from Data JsonObject
     const TArray<TSharedPtr<FJsonValue>>* DataArray;
     if (Data->TryGetArrayField("data", DataArray))
     {
         for (const auto& Value : *DataArray)
         {
-            // Each element of DataArray is a CDUData object containing power/cooling data for each individual CDU
             TSharedPtr<FJsonObject> CDUData = Value->AsObject();
-
-            if (CDUData != nullptr)  // Ensure index is within bounds
+            if (CDUData != nullptr)
             {
-                test = CDUData->GetNumberField("total_power");
-                UE_LOG(LogTemp, Log, TEXT("Total Power: %f"), test);
+                FString dataName = CDUData->GetStringField("name");
+                UE_LOG(LogTemp, Log, TEXT("CDU: %s"), *dataName);
+
+                TArray<AActor*> AttachedActors;
+                Cluster->GetAttachedActors(AttachedActors);
+
+                for (auto* Actor : AttachedActors)
+                {
+                    if (Actor)
+                    {
+                        AMultiContainer* CDUActor = Cast<AMultiContainer>(Actor);
+                        if (CDUActor && CDUActor->ComponentName == dataName)
+                        {
+                            //UE_LOG(LogTemp, Log, TEXT("Matched CDU name: %s"), *dataName);
+
+                            /*FText ParentText = FText::FromString(FString::SanitizeFloat(CDUData->GetNumberField("total_power")));
+                            CDUActor->OnUpdateDataDisplay(ParentText);*/
+
+                            TArray<AActor*> RackActors;
+                            CDUActor->GetAttachedActors(RackActors);
+
+                            for (auto* Rack : RackActors)
+                            {
+                                if (Rack)
+                                {
+                                    AMultiContainer* RackActor = Cast<AMultiContainer>(Rack);
+                                    if (RackActor)
+                                    {
+                                        FString RackComponentName = RackActor->ComponentName;
+
+                                        // Construct the power key based on the ComponentName (e.g., "rack_1_power")
+                                        FString PowerKey = RackComponentName + TEXT("_power");
+
+                                        if (CDUData->HasField(PowerKey))
+                                        {
+                                            double PowerValue = CDUData->GetNumberField(PowerKey);
+                                            UE_LOG(LogTemp, Log, TEXT("%s: | Power: %f"),*RackComponentName, PowerValue);
+
+                                            FText PowerText = FText::FromString(FString::SanitizeFloat(PowerValue));
+                                            RackActor->OnUpdateDataDisplay(PowerText);
+                                        }
+                                        else
+                                        {
+                                            UE_LOG(LogTemp, Warning, TEXT("No data found for key: %s"), *PowerKey);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
+
 
 void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)
 {

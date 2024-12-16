@@ -31,9 +31,6 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
     FString TokenPath;
 
-    UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-    double test = 0;
-
     // List of simulations
     UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Simulation")
     TArray<FSimulationStruct> SimList;

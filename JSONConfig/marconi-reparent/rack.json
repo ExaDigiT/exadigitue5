@@ -1,0 +1,291 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 50.0,
+            "height": 90.0,
+            "depth": 207.8
+        }
+    },
+    "children": [
+        {
+            "name": "node1",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -35.674292
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node2",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -31.493691
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node3",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -27.313090
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node4",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -23.132489
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node5",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -18.951888
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node6",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -14.771287
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node7",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -10.590686
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node8",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -6.410085
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node9",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -2.229484
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node10",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.951117
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node11",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 6.131718
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node12",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 10.312319
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node13",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 14.492920
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node14",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 18.673521
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node15",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 22.854122
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node16",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 27.034723
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node17",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 31.215324
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node18",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 35.395925
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node19",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 39.727013
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "node20",
+            "reference": "marconi-reparent/node.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 44.0581
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}
