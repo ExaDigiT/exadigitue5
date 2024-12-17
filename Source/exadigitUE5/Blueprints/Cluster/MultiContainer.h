@@ -31,6 +31,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
 	void LoadFromJSON(FString FilePath);
 
+	// Custom event implemented in blueprints to update data display widget
+	UFUNCTION(BlueprintImplementableEvent, Category = "Data Display")
+	void OnUpdateDataDisplay(const FText& TextData);
+
 	// Add Static Mesh Component
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Mesh")
 	UStaticMeshComponent* ClusterMesh;

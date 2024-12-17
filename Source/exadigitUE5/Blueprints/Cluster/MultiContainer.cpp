@@ -57,7 +57,7 @@ void AMultiContainer::InitializeComponent(const FString& InFilePath, const FStri
     RefFilePath = InFilePath; // Set the FilePath property
     ComponentName = CompName;
 
-    GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("IsPhysical Original Value: %s"), isPhysical ? TEXT("true") : TEXT("false")));
+    //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("IsPhysical Original Value: %s"), isPhysical ? TEXT("true") : TEXT("false")));
     // Set delay duration in seconds
     float DelayDuration = 0.01f;
 
@@ -86,12 +86,12 @@ void AMultiContainer::InitializeComponent(const FString& InFilePath, const FStri
     }
     else
     {
-        GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("NOT PHYSICAL"));
+        //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("NOT PHYSICAL"));
         UE_LOG(LogTemp, Log, TEXT("NOT PHYSICAL"));
 
         for (const auto& Child : ChildComponents)
         {
-            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("%s"), *Child.Name));
+            //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("%s"), *Child.Name));
             UE_LOG(LogTemp, Log, TEXT("%s"), *Child.Name);
         }
     }
@@ -195,6 +195,7 @@ void AMultiContainer::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
             {
                 ChildComponent.Name = ChildData->GetStringField("name");
                 ChildComponent.Reference = ChildData->GetStringField("reference");
+                ChildComponent.Type = ChildData->GetStringField("type");
 
                 const TSharedPtr<FJsonObject> PositionObject = ChildData->GetObjectField("position");
                 ChildComponent.Position.X = PositionObject->GetNumberField("x");

@@ -1,0 +1,49 @@
+{
+    "children": [
+        {
+            "name": "rack_1",
+            "reference": "marconi-reparent/rack.json",
+			"type": "power",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "rack_2",
+            "reference": "marconi-reparent/rack.json",
+			"type": "power",
+            "position": {
+                "x": 50.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "rack_3",
+            "reference": "marconi-reparent/rack.json",
+			"type": "power",
+            "position": {
+                "x": 100.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

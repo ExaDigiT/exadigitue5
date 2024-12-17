@@ -1,0 +1,242 @@
+{
+    "children": [
+        {
+            "name": "cdu01",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu02",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu03",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu04",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu05",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -300.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu06",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": -300.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu07",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": -300.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu08",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": -300.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu09",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu10",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu11",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu12",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": -600.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu13",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu14",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 150.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu15",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 300.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu16",
+            "reference": "marconi-reparent/data-layer-1.json",
+            "position": {
+                "x": 450.0,
+                "y": -900.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "cdu17",
+            "reference": "marconi-reparent/alt-data-layer-1.json",
+            "position": {
+                "x": 0.0,
+                "y": -1200.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}
