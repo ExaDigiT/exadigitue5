@@ -1,0 +1,35 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "UsdRuntimeToolkit",
+	"Description": "Utilities for interacting with the Universal Scene Description (USD) API at runtime.",
+	"Category": "Other",
+	"CreatedBy": "Sedrick Bouknight",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "UsdRuntimeToolkit",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"EnabledModules": [
+		{
+			"Name": "UnrealUSDWrapper"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "USDImporter",
+			"Enabled": true
+		}
+	]
+}
