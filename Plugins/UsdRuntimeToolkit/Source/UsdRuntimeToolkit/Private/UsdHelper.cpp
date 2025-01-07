@@ -1,77 +1,24 @@
 #include "UsdHelper.h"
+#include "USDStageActor.h" // Full header needed here to use AUsdStageActor methods
 
-// USD Includes
-#include "USDIncludesStart.h"
-#include "pxr/usd/usd/stage.h"
-#include "pxr/usd/usd/prim.h"
-#include "pxr/usd/sdf/path.h"
-#include "USDIncludesEnd.h"
-
-#include "UsdHelper.h"
-
-// USD Includes
-#include "USDIncludesStart.h"
-#include "pxr/usd/usd/stage.h"
-#include "USDIncludesEnd.h"
-
-void UUsdHelper::LoadUsdFile(const FString& FilePath)
+void UUsdHelper::LoadUsdFile(const FString& FilePath, AUsdStageActor* StageActor)
 {
-    std::string UsdFilePath = TCHAR_TO_UTF8(*FilePath);
-    UsdStage = pxr::UsdStage::Open(UsdFilePath);
-
-    if (UsdStage)
+    if (!StageActor)
     {
-        UE_LOG(LogTemp, Log, TEXT("USD file loaded successfully: %s"), *FilePath);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Failed to load USD file: %s"), *FilePath);
-    }
-}
-
-FString UUsdHelper::GetRootPrimPath() const
-{
-    if (UsdStage)
-    {
-        return FString(UsdStage->GetPseudoRoot().GetPath().GetText());
-    }
-    return FString();
-}
-
-
-TArray<FString> UUsdHelper::GetChildrenPaths(const FString& PrimPath) const
-{
-    TArray<FString> Children;
-
-    if (UsdStage)
-    {
-        // Convert FString to std::string and then to pxr::SdfPath
-        std::string PrimPathString = TCHAR_TO_UTF8(*PrimPath);
-        pxr::SdfPath UsdPath(PrimPathString);
-
-        // Get the parent prim
-        pxr::UsdPrim ParentPrim = UsdStage->GetPrimAtPath(UsdPath);
-
-        if (ParentPrim.IsValid())
-        {
-            // Iterate through children and collect their paths
-            for (const pxr::UsdPrim& ChildPrim : ParentPrim.GetChildren())
-            {
-                if (ChildPrim.IsValid())
-                {
-                    Children.Add(FString(ChildPrim.GetPath().GetText()));
-                }
-            }
-        }
-        else
-        {
-            UE_LOG(LogTemp, Warning, TEXT("Invalid prim at path: %s"), *PrimPath);
-        }
-    }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT("UsdStage is not initialized."));
+        UE_LOG(LogTemp, Error, TEXT("Invalid USDStageActor provided!"));
+        return;
     }
 
-    return Children;
+    if (!FPaths::FileExists(FilePath))
+    {
+        UE_LOG(LogTemp, Error, TEXT("USD file does not exist: %s"), *FilePath);
+        return;
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("Loading USD file: %s"), *FilePath);
+
+    // Use the StageActor to load and render the USD file
+    StageActor->SetRootLayer(FilePath);
+
+    UE_LOG(LogTemp, Log, TEXT("USD file successfully loaded into USDStageActor: %s"), *FilePath);
 }
