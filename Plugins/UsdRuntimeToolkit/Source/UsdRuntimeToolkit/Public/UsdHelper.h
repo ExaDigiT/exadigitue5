@@ -1,19 +1,19 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UObject/NoExportTypes.h"
+#include "Components/ActorComponent.h" // Change this to ActorComponent
 #include "UsdHelper.generated.h"
 
-// Forward declaration for AUsdStageActor
-class AUsdStageActor;
-
-UCLASS(Blueprintable)
-class USDRUNTIMETOOLKIT_API UUsdHelper : public UObject
+UCLASS(Blueprintable, ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
+class USDRUNTIMETOOLKIT_API UUsdHelper : public UActorComponent
 {
     GENERATED_BODY()
 
 public:
-    // Load a USD file and set it on the provided USDStageActor
+    // Constructor
+    UUsdHelper();
+
+    // Function to load a USD file
     UFUNCTION(BlueprintCallable, Category = "USD")
-    void LoadUsdFile(const FString& FilePath, AUsdStageActor* StageActor);
+    void LoadUsdFile(const FString& FilePath, class AUsdStageActor* StageActor);
 };

@@ -1,6 +1,14 @@
 #include "UsdHelper.h"
 #include "USDStageActor.h" // Full header needed here to use AUsdStageActor methods
 
+#include "UsdHelper.h"
+
+UUsdHelper::UUsdHelper()
+{
+    // Optionally, set default properties for your component here
+    PrimaryComponentTick.bCanEverTick = false; // Disable ticking unless needed
+}
+
 void UUsdHelper::LoadUsdFile(const FString& FilePath, AUsdStageActor* StageActor)
 {
     if (!StageActor)
