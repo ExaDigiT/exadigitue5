@@ -74,6 +74,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Simulation")
     void SelectSim(FSimulationStruct selectedSim);
 
+    //Function added for reading JSON file
+    UFUNCTION(BlueprintCallable, Category = "Attributes")
+    FString ReadFileData(AMultiContainer* Cluster, FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
+
 private:
     // Called when the game starts
     virtual void BeginPlay() override;
@@ -93,4 +97,7 @@ private:
     //void PropagateCEPData(ACentralEnergyPlant* CoolingPlant, TSharedPtr<FJsonObject> Data);
 
     void PropagateCDUData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data);
+
+    //Function added for propagating JSON file data
+    void PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data);
 };

@@ -69,6 +69,56 @@ int64 UGeneralDataComponent::DateTimeToUnixTimestamp(const FDateTime& DateTime)
 	return int64();
 }
 
+FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString FilePath, bool& bOutSuccess, FString& OutInfoMessage)
+{
+    using namespace GeneralDataComponentHelpers;
+
+    //FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet - gpu - data.json");
+    // Check if the file exists
+    if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*FilePath))
+    {
+        bOutSuccess = false;
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - File doesn't exist - '%s'"), *FilePath);
+        return "";
+    }
+
+    FString RetString = "";
+
+    // Try to read the file. Output goes in RetString
+    if (!FFileHelper::LoadFileToString(RetString, *FilePath))
+    {
+        bOutSuccess = false;
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - Was not able to read file. Is this a text file? - '%s'"), *FilePath);
+        return "";
+    }
+    else
+    {
+        UE_LOG(LogTemp, Log, TEXT("Successfully loaded JSON content from file."));
+        TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(RetString);
+        TSharedPtr<FJsonObject> JsonObject;
+
+        if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Yellow, FString::Printf(TEXT("PRINTING contents: %s"), *RetString));
+            UE_LOG(LogTemp, Log, TEXT("PRINTING contents: %s"), *RetString);
+            PropagateFileData(Cluster, JsonObject);
+            //GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, TEXT("Successfully Loaded JSON and Parsed Data"));
+            UE_LOG(LogTemp, Log, TEXT("Successfully Loaded and Parsed JSON data."));
+        }
+        else
+        {
+            GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Red, TEXT("Failed to parse JSON content."));
+            UE_LOG(LogTemp, Error, TEXT("Failed to parse JSON content."));
+        }
+    }
+
+
+    bOutSuccess = true;
+    OutInfoMessage = FString::Printf(TEXT("Read String From File Succeeded - '%s'"), *FilePath);
+    return RetString;
+}
+
+
 // Simulation Handling
 void UGeneralDataComponent::GetSimList(const TArray<FString>& Fields, const int32 Limit, const int32 Offset)
 {
@@ -390,4 +440,74 @@ void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)
 
     /*UE_LOG(LogTemp, Log, TEXT("CurrentSim ID: %s"), *CurrentSim.id);
     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("CurrentSim ID: %s"), *CurrentSim.id));*/
+}
+
+void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    using namespace GeneralDataComponentHelpers;
+
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("children", DataArray))
+    {
+        for (const auto& Value : *DataArray)
+        {
+            TSharedPtr<FJsonObject> CabinetData = Value->AsObject();
+            if (CabinetData != nullptr)
+            {
+                FString dataName = CabinetData->GetStringField("name");
+                UE_LOG(LogTemp, Log, TEXT("Tray: %s"), *dataName);
+                FString jobName = CabinetData->GetStringField("jobs");
+                UE_LOG(LogTemp, Log, TEXT("Job: %s"), *jobName);
+
+
+                //
+                TArray<AActor*> AttachedActors;
+                Cluster->GetAttachedActors(AttachedActors);
+
+                for (auto* Actor : AttachedActors)
+                {
+                    if (Actor)
+                    {
+                        AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
+                        if (CabinetActor && CabinetActor->ComponentName == dataName)
+                        {
+                            TArray<AActor*> TrayActors;
+                            CabinetActor->GetAttachedActors(TrayActors);
+
+                            for (auto* Tray : TrayActors)
+                            {
+                                if (Tray)
+                                {
+                                    AMultiContainer* TrayActor = Cast<AMultiContainer>(Tray);
+                                    if (TrayActor)
+                                    {
+                                        FString TrayComponentName = TrayActor->ComponentName;
+
+                                        // Construct the power key based on the ComponentName (e.g., "jobs")
+                                        FString JobKey = TEXT("jobs");
+
+                                        if (CabinetData->HasField(JobKey))
+                                        {
+                                            //
+                                            // it is int but curretly treating it as float
+                                            //FString jobName = CabinetData->GetStringField(JobKey);//already declared above
+                                            float id = FCString::Atof(*jobName);
+                                            UE_LOG(LogTemp, Log, TEXT("%s: | Job Id: %f"), *TrayComponentName, id);
+                                            FText jobIdText = FText::FromString(FString::SanitizeFloat(id));
+                                            TrayActor->OnUpdateDataDisplay(jobIdText);//only accepts floats
+                                            //
+                                        }
+                                        else
+                                        {
+                                            UE_LOG(LogTemp, Warning, TEXT("No data found for key: %s"), *JobKey);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }//
+            }
+        }
+    }
 }
