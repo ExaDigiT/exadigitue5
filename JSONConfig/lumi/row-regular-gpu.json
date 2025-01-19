@@ -1,0 +1,34 @@
+{
+    "children": [
+	{
+            "name": "4cab-left1",
+            "reference": "lumi/4cab-L-gpu.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": -715.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        },
+		{
+            "name": "4cab-right2",
+            "reference": "lumi/4cab-R-gpu.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": -235.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

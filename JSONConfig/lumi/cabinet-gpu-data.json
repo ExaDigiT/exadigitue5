@@ -1,0 +1,20 @@
+{
+    "children": [
+        {
+            "name": "tray1",
+            "jobs": 11
+        },
+        {
+            "name": "tray2",
+            "jobs": 21
+        },
+        {
+            "name": "tray3",
+            "jobs": 31
+        },
+        {
+            "name": "tray4",
+            "jobs": 41
+        }
+    ]
+}
