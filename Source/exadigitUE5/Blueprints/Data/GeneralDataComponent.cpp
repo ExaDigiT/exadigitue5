@@ -74,21 +74,25 @@ FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString Fi
     using namespace GeneralDataComponentHelpers;
 
     //FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet - gpu - data.json");
+
+    FString RelativePath = FPaths::ProjectDir().Append(FilePath);
+    FString FullPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*RelativePath);
+    UE_LOG(LogTemp, Log, TEXT("Path to  JSON data: %s"), *FullPath);
     // Check if the file exists
-    if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*FilePath))
+    if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*FullPath))
     {
         bOutSuccess = false;
-        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - File doesn't exist - '%s'"), *FilePath);
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - File doesn't exist - '%s'"), *FullPath);
         return "";
     }
 
     FString RetString = "";
 
     // Try to read the file. Output goes in RetString
-    if (!FFileHelper::LoadFileToString(RetString, *FilePath))
+    if (!FFileHelper::LoadFileToString(RetString, *FullPath))
     {
         bOutSuccess = false;
-        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - Was not able to read file. Is this a text file? - '%s'"), *FilePath);
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - Was not able to read file. Is this a text file? - '%s'"), *FullPath);
         return "";
     }
     else
@@ -114,7 +118,7 @@ FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString Fi
 
 
     bOutSuccess = true;
-    OutInfoMessage = FString::Printf(TEXT("Read String From File Succeeded - '%s'"), *FilePath);
+    OutInfoMessage = FString::Printf(TEXT("Read String From File Succeeded - '%s'"), *FullPath);
     return RetString;
 }
 
