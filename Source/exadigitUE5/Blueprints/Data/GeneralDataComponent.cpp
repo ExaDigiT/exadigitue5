@@ -448,70 +448,85 @@ void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)
 
 void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
 {
-    using namespace GeneralDataComponentHelpers;
+    if (!Cluster)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cluster is null in PropagateFileData"));
+        return;
+    }
 
     const TArray<TSharedPtr<FJsonValue>>* DataArray;
-    if (Data->TryGetArrayField("children", DataArray))
+    if (Data->TryGetArrayField("data", DataArray))
     {
+        // Iterate over cabinets
         for (const auto& Value : *DataArray)
         {
             TSharedPtr<FJsonObject> CabinetData = Value->AsObject();
-            if (CabinetData != nullptr)
+            if (CabinetData)
             {
-                FString dataName = CabinetData->GetStringField("name");
-                UE_LOG(LogTemp, Log, TEXT("Tray: %s"), *dataName);
-                FString jobName = CabinetData->GetStringField("jobs");
-                UE_LOG(LogTemp, Log, TEXT("Job: %s"), *jobName);
+                FString CabinetName = CabinetData->GetStringField("name");
+                UE_LOG(LogTemp, Log, TEXT("Processing Cabinet: %s"), *CabinetName);
 
-
-                //
-                TArray<AActor*> AttachedActors;
-                Cluster->GetAttachedActors(AttachedActors);
-
-                for (auto* Actor : AttachedActors)
+                const TArray<TSharedPtr<FJsonValue>>* ChildrenArray;
+                if (CabinetData->TryGetArrayField("children", ChildrenArray))
                 {
-                    if (Actor)
+                    // Iterate over trays inside the cabinet
+                    for (const auto& ChildValue : *ChildrenArray)
                     {
-                        AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
-                        if (CabinetActor && CabinetActor->ComponentName == dataName)
+                        TSharedPtr<FJsonObject> TrayData = ChildValue->AsObject();
+                        if (TrayData)
                         {
-                            TArray<AActor*> TrayActors;
-                            CabinetActor->GetAttachedActors(TrayActors);
+                            FString TrayName = TrayData->GetStringField("name");
+                            int32 JobId = TrayData->GetIntegerField("jobs");
 
-                            for (auto* Tray : TrayActors)
+                            UE_LOG(LogTemp, Log, TEXT("Tray: %s | Job ID: %d"), *TrayName, JobId);
+
+                            TArray<AActor*> AttachedActors;
+                            Cluster->GetAttachedActors(AttachedActors);
+
+                            for (auto* Actor : AttachedActors)
                             {
-                                if (Tray)
+                                if (Actor)
                                 {
-                                    AMultiContainer* TrayActor = Cast<AMultiContainer>(Tray);
-                                    if (TrayActor)
+                                    AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
+                                    if (CabinetActor && CabinetActor->ComponentName == CabinetName)
                                     {
-                                        FString TrayComponentName = TrayActor->ComponentName;
+                                        TArray<AActor*> TrayActors;
+                                        CabinetActor->GetAttachedActors(TrayActors);
 
-                                        // Construct the power key based on the ComponentName (e.g., "jobs")
-                                        FString JobKey = TEXT("jobs");
+                                        for (auto* TrayActor : TrayActors)
+                                        {
+                                            if (TrayActor)
+                                            {
+                                                AMultiContainer* TrayActorCast = Cast<AMultiContainer>(TrayActor);
+                                                if (TrayActorCast && TrayActorCast->ComponentName == TrayName)
+                                                {
+                                                    FText JobIdText = FText::FromString(FString::FromInt(JobId));
+                                                    TrayActorCast->OnUpdateDataDisplay(JobIdText);
 
-                                        if (CabinetData->HasField(JobKey))
-                                        {
-                                            //
-                                            // it is int but curretly treating it as float
-                                            //FString jobName = CabinetData->GetStringField(JobKey);//already declared above
-                                            float id = FCString::Atof(*jobName);
-                                            UE_LOG(LogTemp, Log, TEXT("%s: | Job Id: %f"), *TrayComponentName, id);
-                                            FText jobIdText = FText::FromString(FString::SanitizeFloat(id));
-                                            TrayActor->OnUpdateDataDisplay(jobIdText);//only accepts floats
-                                            //
-                                        }
-                                        else
-                                        {
-                                            UE_LOG(LogTemp, Warning, TEXT("No data found for key: %s"), *JobKey);
+                                                    UE_LOG(LogTemp, Log, TEXT("Updated Tray Actor: %s with Job ID: %d"), *TrayName, JobId);
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }//
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("No 'children' array found for cabinet: %s"), *CabinetName);
+                }
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Invalid CabinetData object in JSON array"));
             }
         }
     }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No 'data' array found in the JSON data"));
+    }
 }
+
