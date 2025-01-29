@@ -32,17 +32,17 @@
                 {
                     "jobname": "sc5",
                     "jobid": 43,
-                    "nodes": ["x1001c2s5b0n1"]   
+                    "name": ["x1001c2s5b0n1"]   
                 },
                 {
                     "jobname": "sc6",
                     "jobid": 55,
-                    "nodes": ["x1001c2s6b1n1"]                    
+                    "name": ["x1001c2s6b1n1"]                    
                 },
 				{
                     "jobname": "sc7",
                     "jobid": 98,
-                    "nodes": ["x1001c2s7b0n0"]   
+                    "name": ["x1001c2s7b0n0"]   
                 },
 				{
                     "jobname": "sc8",
