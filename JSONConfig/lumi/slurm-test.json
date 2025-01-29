@@ -1,28 +1,34 @@
 
 {
     "data": [
+        {
+            "name": "x1000",
+            "children": [
                 {
                     "jobname": "sc1",
                     "jobid": 11,
-                    "nodes": ["x1000c1s4b0n0"]
-
+                    "name": ["x1000c1s4b0n0"]
                 },
                 {
                     "jobname": "sc2",
                     "jobid": 21,
-                    "nodes": ["x1000c1s4b0n0"]
-
+                    "name": ["x1000c1s4b0n0"]
                 },
-                {
+				{
                     "jobname": "sc3",
                     "jobid": 34,
-                    "nodes": ["x1000c1s5b1n0"]                  
+                    "name": ["x1000c1s5b1n0"]                  
                 },
-                {
+				{
                     "jobname": "sc4",
                     "jobid": 72,
-                    "nodes": ["x1000c1s5b1n1", "x1000c1s6b0n0", "x1000c1s6b0n1"]   
+                    "name": ["x1000c1s5b1n1","x1000c1s6b0n0","x1000c1s6b0n1"]   
                 },
+            ]
+        },
+        {
+            "name": "x1001",
+            "children": [
                 {
                     "jobname": "sc5",
                     "jobid": 43,
@@ -41,8 +47,9 @@
 				{
                     "jobname": "sc8",
                     "jobid": 62,
-                    "nodes": ["x1001c2s7b1n1", "x1001c3s0b0n0", "x1001c3s0b0n1"]   
-                }
+                    "name": ["x1001c2s7b1n1","x1001c3s0b0n0","x1001c3s0b0n1"]   
+                },
             ]
+        },
+    ]
 }
-
