@@ -77,6 +77,9 @@ public:
     //Function added for reading JSON file
     UFUNCTION(BlueprintCallable, Category = "Attributes")
     FString ReadFileData(AMultiContainer* Cluster, FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
+    //Function added for reading CSV file
+    FString ReadCSVFileData(AMultiContainer* Cluster, FString FilePath, bool& bOutSuccess, FString& OutInfoMessage);
+
 
 private:
     // Called when the game starts

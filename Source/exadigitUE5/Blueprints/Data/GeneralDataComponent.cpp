@@ -73,7 +73,7 @@ FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString Fi
 {
     using namespace GeneralDataComponentHelpers;
 
-    //FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet - gpu - data.json");
+    //FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet-gpu-data.json");
 
     FString RelativePath = FPaths::ProjectDir().Append(FilePath);
     FString FullPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*RelativePath);
@@ -121,6 +121,112 @@ FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString Fi
     OutInfoMessage = FString::Printf(TEXT("Read String From File Succeeded - '%s'"), *FullPath);
     return RetString;
 }
+
+
+FString UGeneralDataComponent::ReadCSVFileData(AMultiContainer* Cluster, FString FilePath, bool& bOutSuccess, FString& OutInfoMessage)
+{
+    using namespace GeneralDataComponentHelpers;
+
+    FString RelativePath = FPaths::ProjectDir().Append("JSONConfig/lumi/slurm-tiny.csv");
+    FString FullPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*RelativePath);
+    UE_LOG(LogTemp, Log, TEXT("Path to  CSV data: %s"), *FullPath);
+
+    // Check if the file exists
+    if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*FullPath))
+    {
+        bOutSuccess = false;
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - File doesn't exist - '%s'"), *FullPath);
+        return "";
+    }
+
+    FString RetString = "";
+
+    // Try to read the file. Output goes in RetString
+    if (!FFileHelper::LoadFileToString(RetString, *FullPath))
+    {
+        bOutSuccess = false;
+        OutInfoMessage = FString::Printf(TEXT("Read String From File Failed - Was not able to read file. Is this a text file? - '%s'"), *FullPath);
+        return "";
+    }
+    else
+    {
+        UE_LOG(LogTemp, Log, TEXT("Successfully loaded CSV content from file."));
+        TArray<TArray<FString>> parsedCSV;
+        FString FileContent;
+        //Read the csv file
+        FFileHelper::LoadFileToString(FileContent, *FullPath);
+
+        const TCHAR* Terminators[] = { L"\r", L"\n" }; //LINE_TERMINATOR
+        const TCHAR* CSVDelimeters[] = { TEXT("|"), TEXT(","), TEXT("["), TEXT("]"), TEXT("-") };
+
+        TArray<FString> CSVLines;
+        FileContent.ParseIntoArray(CSVLines, Terminators, 2);
+
+        TArray<FString> temp_array, temp_array2;// arrays to hold parsed field contents
+        for (int i = 0; i < CSVLines.Num(); i++) {
+            temp_array.Empty();
+            //NNodes|Submit|Eligible|Start|End|ElapsedRaw|ReqTRES|AllocTRES|NodeList|
+            CSVLines[i].ParseIntoArray(temp_array, CSVDelimeters, 1);
+            parsedCSV.Add(temp_array);
+        }
+        // Each row consists of a job details. Here we are just interested in extracting the NodeList assigned to the job.
+        // e.g. nid[001060,001069,001235-001240,002164-002178,002536-002565,002714-002728,002789-002818] or just nid007832
+        FString TmpString = "";
+        int startNode = 0;
+        int endNode = 0;
+        TArray<INT> node_array;
+        for (int i = 0; i < parsedCSV.Num(); i++) {// for all the rows
+            for (int j = 0; j < parsedCSV[i].Num(); j++) {// for all the colums
+                TmpString = parsedCSV[i][j];
+                //Check if this is the node_id field?
+                if (TmpString.Contains(TEXT("nid"), ESearchCase::CaseSensitive)) {
+                    UE_LOG(LogTemp, Log, TEXT("%s"), *TmpString.Mid(3));
+                    node_array.Empty();
+                    startNode = 0;
+                    endNode = 0;
+                    temp_array.Empty();// empty the list of elements in NodeList field
+                    TmpString.ParseIntoArray(temp_array, CSVDelimeters, 4);// parse the NodeList field
+                    for (int k = 0; k < temp_array.Num(); k++) {// for all elements in NodeList field
+                       // UE_LOG(LogTemp, Log, TEXT("%s"), *temp_array[k]);
+                        //if element contains '-' then do further parsing of the range
+                        if (temp_array[k].Contains(TEXT("-"))) {
+                            temp_array2.Empty();
+                            temp_array[k].ParseIntoArray(temp_array2, CSVDelimeters, 5);
+                            //start-end node_ids
+                            if (temp_array2.Num() == 2) {
+                                startNode=FCString::Atoi(*temp_array2[0]);
+                                endNode=FCString::Atoi(*temp_array2[1]);
+                                //UE_LOG(LogTemp, Log, TEXT("Start node:%s to End node:%s"), *temp_array2[0], *temp_array2[1]);
+                                // add the range of node_ids to the list
+                                for (int l = startNode; l <= endNode; l++) {node_array.Add(l);}
+                            }//if: start-end node_ids
+                        }//if: node_ids given in a range
+                        else {// it is an individual node
+                            startNode = FCString::Atoi(*temp_array[k]);
+                            if (startNode > 0)
+                                node_array.Add(startNode);
+                        }//else
+                    }//for : k
+                    //Check by printing
+                    /*UE_LOG(LogTemp, Log, TEXT("Total nodes:%i"), node_array.Num());
+                    for (int m = 0; m < node_array.Num(); m++) {
+                        UE_LOG(LogTemp, Log, TEXT("%i"), node_array[m]);
+                    }*/
+
+                    // The list of assigned nodes to a single job is now contained in node_array
+                    break;// No need to process anything else from this job (row)
+                }//if: NodeList field
+            }// for : j
+            UE_LOG(LogTemp, Log, TEXT("%s"), "\n");
+        }// for : i
+    }
+
+
+    bOutSuccess = true;
+    OutInfoMessage = FString::Printf(TEXT("Read String From File Succeeded - '%s'"), *FullPath);
+    return RetString;
+}
+
 
 
 // Simulation Handling
