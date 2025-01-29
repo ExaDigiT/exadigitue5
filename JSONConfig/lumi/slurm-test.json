@@ -22,7 +22,17 @@
 				{
                     "jobname": "sc4",
                     "jobid": 72,
-                    "name": ["x1000c1s5b1n1","x1000c1s6b0n0","x1000c1s6b0n1"]   
+                    "name": ["x1000c1s5b1n1"]   
+                },
+				{
+                    "jobname": "sc4",
+                    "jobid": 72,
+                    "name": ["x1000c1s6b0n0"]   
+                },
+				{
+                    "jobname": "sc4",
+                    "jobid": 72,
+                    "name": ["x1000c1s6b0n1"]   
                 },
             ]
         },
@@ -47,7 +57,17 @@
 				{
                     "jobname": "sc8",
                     "jobid": 62,
-                    "name": ["x1001c2s7b1n1","x1001c3s0b0n0","x1001c3s0b0n1"]   
+                    "name": ["x1001c2s7b1n1"]   
+                },
+				{
+                    "jobname": "sc8",
+                    "jobid": 62,
+                    "name": ["x1001c3s0b0n0"]   
+                },
+				{
+                    "jobname": "sc8",
+                    "jobid": 62,
+                    "name": ["x1001c3s0b0n1"]   
                 },
             ]
         },
