@@ -1,0 +1,67 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 118.1,
+            "height": 248.9,
+            "depth": 174
+        }
+    },
+    "children": [
+        {
+            "name": "c1",
+            "reference": "lumi/tray-gpu.json",
+            "position": {
+                "x": 0.0,
+                "y": 37.766171,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 90.0,
+                "yaw": 0.0,
+                "roll": 90.0
+            }
+        },
+      {
+        "name": "c2",
+        "reference": "lumi/tray-gpu.json",
+        "position": {
+          "x": 0.0,
+          "y": 13.258337,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "c3",
+        "reference": "lumi/tray-gpu.json",
+        "position": {
+          "x": 0.0,
+          "y": -12.454801,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "c4",
+        "reference": "lumi/tray-gpu.json",
+        "position": {
+          "x": 0.0,
+          "y": -36.560868,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      }
+    ]
+}
