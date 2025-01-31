@@ -103,4 +103,5 @@ private:
 
     //Function added for propagating JSON file data
     void PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data);
+    void PropagateFileDataTestCase1(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data);
 };

@@ -73,8 +73,6 @@ FString UGeneralDataComponent::ReadFileData(AMultiContainer* Cluster, FString Fi
 {
     using namespace GeneralDataComponentHelpers;
 
-    //FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet-gpu-data.json");
-
     FString RelativePath = FPaths::ProjectDir().Append(FilePath);
     FString FullPath = IFileManager::Get().ConvertToAbsolutePathForExternalAppForRead(*RelativePath);
     UE_LOG(LogTemp, Log, TEXT("Path to  JSON data: %s"), *FullPath);
@@ -552,7 +550,11 @@ void UGeneralDataComponent::SelectSim(FSimulationStruct selectedSim)
     GEngine->AddOnScreenDebugMessage(-1, 150.0f, FColor::Green, FString::Printf(TEXT("CurrentSim ID: %s"), *CurrentSim.id));*/
 }
 
-void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+/*
+Used for propagating cabinet-gpu-data.json
+//FilePath = TEXT("C:/Users/ziftikha/UnrealProjects/ue5/ornl/exadigitue5/JSONConfig/lumi/cabinet-gpu-data.json");
+*/
+void UGeneralDataComponent::PropagateFileDataTestCase1(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
 {
     if (!Cluster)
     {
@@ -610,6 +612,111 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                     TrayActorCast->OnUpdateDataDisplay(JobIdText);
 
                                                     UE_LOG(LogTemp, Log, TEXT("Updated Tray Actor: %s with Job ID: %d"), *TrayName, JobId);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("No 'children' array found for cabinet: %s"), *CabinetName);
+                }
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Invalid CabinetData object in JSON array"));
+            }
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No 'data' array found in the JSON data"));
+    }
+}
+
+
+
+/*
+Used for propagating slurm-test.json
+*/
+void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    if (!Cluster)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cluster is null in PropagateFileData"));
+        return;
+    }
+
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
+    {
+        // Iterate over cabinets
+        for (const auto& Value : *DataArray)
+        {
+            TSharedPtr<FJsonObject> CabinetData = Value->AsObject();
+            if (CabinetData)
+            {
+                FString CabinetName = CabinetData->GetStringField("name");
+                UE_LOG(LogTemp, Log, TEXT("Processing Cabinet: %s"), *CabinetName);
+
+                const TArray<TSharedPtr<FJsonValue>>* ChildrenArray;
+                if (CabinetData->TryGetArrayField("children", ChildrenArray))
+                {
+                    // Iterate over trays inside the cabinet
+                    for (const auto& ChildValue : *ChildrenArray)
+                    {
+                        TSharedPtr<FJsonObject> TrayData = ChildValue->AsObject();
+                        if (TrayData)
+                        {
+                            FString NodeXName = ""; //TrayData->GetStringField("name");
+                            FString ChassisName = "";
+                            FString SlotName = "";
+                            TArray<TSharedPtr<FJsonValue>> NodeArray = TrayData->GetArrayField("name");
+                            UE_LOG(LogTemp, Log, TEXT("First Subarray: %i elements"), NodeArray.Num());
+                            for (TSharedPtr<FJsonValue>& Item : NodeArray)
+                            {
+                                TSharedPtr<FJsonObject> ItemObj = Item->AsObject();
+                                NodeXName = ItemObj->GetStringField("node");
+                                //
+                                //FString CabName = NodeXName.Mid(0, 5);
+                                ChassisName = NodeXName.Mid(6, 1);
+                                SlotName = NodeXName.Mid(8, 1);
+                                FString NCardName = NodeXName.Mid(10, 1);
+                                FString NControlNName = NodeXName.Mid(12, 1);
+
+                                UE_LOG(LogTemp, Log, TEXT("node=%s is Cabinet=%s, Chassis=%s, Slot=%s, Node Card=%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, *SlotName, *NCardName, *NControlNName);
+                            }
+                            int32 JobId = TrayData->GetIntegerField("jobid");
+                            UE_LOG(LogTemp, Log, TEXT("Tray: %s | Job ID: %d"), *NodeXName, JobId);
+
+                            TArray<AActor*> AttachedActors;
+                            Cluster->GetAttachedActors(AttachedActors);
+
+                            for (auto* Actor : AttachedActors)
+                            {
+                                if (Actor)
+                                {
+                                    AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
+                                    if (CabinetActor && CabinetActor->ComponentName == CabinetName)
+                                    {
+                                        TArray<AActor*> TrayActors;
+                                        CabinetActor->GetAttachedActors(TrayActors);
+
+                                        for (auto* TrayActor : TrayActors)
+                                        {
+                                            if (TrayActor)
+                                            {
+                                                AMultiContainer* TrayActorCast = Cast<AMultiContainer>(TrayActor);
+                                                if (TrayActorCast && TrayActorCast->ComponentName == ChassisName)
+                                                {
+                                                    FText JobIdText = FText::FromString(FString::FromInt(JobId));
+                                                    TrayActorCast->OnUpdateDataDisplay(JobIdText);
+
+                                                    UE_LOG(LogTemp, Log, TEXT("Updated Tray Actor: %s with Job ID: %d"), *ChassisName, JobId);
                                                 }
                                             }
                                         }
