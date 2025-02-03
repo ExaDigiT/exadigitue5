@@ -707,11 +707,11 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                         {
                                             if (ChassisActor)
                                             {
-                                                AMultiContainer* TrayActorCast = Cast<AMultiContainer>(ChassisActor);
-                                                if (TrayActorCast && TrayActorCast->ComponentName == ChassisName)
+                                                AMultiContainer* ChassisActorCast = Cast<AMultiContainer>(ChassisActor);
+                                                if (ChassisActorCast && ChassisActorCast->ComponentName == ChassisName)
                                                 {
                                                     FText JobIdText = FText::FromString(FString::FromInt(JobId));
-                                                    TrayActorCast->OnUpdateDataDisplay(JobIdText);
+                                                    ChassisActorCast->OnUpdateDataDisplay(JobIdText);
 
                                                     UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s with Job ID: %d"), *ChassisName, JobId);
                                                 }
