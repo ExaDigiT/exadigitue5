@@ -669,20 +669,16 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                     // Iterate over trays inside the cabinet
                     for (const auto& ChildValue : *ChildrenArray)
                     {
-                        TSharedPtr<FJsonObject> TrayData = ChildValue->AsObject();
-                        if (TrayData)
+                        TSharedPtr<FJsonObject> ChassisData = ChildValue->AsObject();
+                        if (ChassisData)
                         {
-                            FString NodeXName = ""; //TrayData->GetStringField("name");
+                            FString NodeXName = "";
                             FString ChassisName = "";
                             FString SlotName = "";
-                            TArray<TSharedPtr<FJsonValue>> NodeArray = TrayData->GetArrayField("name");
-                            UE_LOG(LogTemp, Log, TEXT("First Subarray: %i elements"), NodeArray.Num());
-                            for (TSharedPtr<FJsonValue>& Item : NodeArray)
-                            {
-                                TSharedPtr<FJsonObject> ItemObj = Item->AsObject();
-                                NodeXName = ItemObj->GetStringField("node");
-                                //
-                                //FString CabName = NodeXName.Mid(0, 5);
+                            TArray<TSharedPtr<FJsonValue>> NodeArray = ChassisData->GetArrayField("name");
+                            UE_LOG(LogTemp, Log, TEXT("Subarray: %i elements"), NodeArray.Num());
+                            for (int32 index = 0; index < NodeArray.Num(); index++) {
+                                NodeXName = NodeArray[index]->AsString();
                                 ChassisName = NodeXName.Mid(6, 1);
                                 SlotName = NodeXName.Mid(8, 1);
                                 FString NCardName = NodeXName.Mid(10, 1);
@@ -690,7 +686,8 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
 
                                 UE_LOG(LogTemp, Log, TEXT("node=%s is Cabinet=%s, Chassis=%s, Slot=%s, Node Card=%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, *SlotName, *NCardName, *NControlNName);
                             }
-                            int32 JobId = TrayData->GetIntegerField("jobid");
+
+                            int32 JobId = ChassisData->GetIntegerField("jobid");
                             UE_LOG(LogTemp, Log, TEXT("Tray: %s | Job ID: %d"), *NodeXName, JobId);
 
                             TArray<AActor*> AttachedActors;
@@ -703,20 +700,20 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                     AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
                                     if (CabinetActor && CabinetActor->ComponentName == CabinetName)
                                     {
-                                        TArray<AActor*> TrayActors;
-                                        CabinetActor->GetAttachedActors(TrayActors);
+                                        TArray<AActor*> ChassisActors;
+                                        CabinetActor->GetAttachedActors(ChassisActors);
 
-                                        for (auto* TrayActor : TrayActors)
+                                        for (auto* ChassisActor : ChassisActors)
                                         {
-                                            if (TrayActor)
+                                            if (ChassisActor)
                                             {
-                                                AMultiContainer* TrayActorCast = Cast<AMultiContainer>(TrayActor);
+                                                AMultiContainer* TrayActorCast = Cast<AMultiContainer>(ChassisActor);
                                                 if (TrayActorCast && TrayActorCast->ComponentName == ChassisName)
                                                 {
                                                     FText JobIdText = FText::FromString(FString::FromInt(JobId));
                                                     TrayActorCast->OnUpdateDataDisplay(JobIdText);
 
-                                                    UE_LOG(LogTemp, Log, TEXT("Updated Tray Actor: %s with Job ID: %d"), *ChassisName, JobId);
+                                                    UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s with Job ID: %d"), *ChassisName, JobId);
                                                 }
                                             }
                                         }
