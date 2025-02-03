@@ -679,7 +679,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                             UE_LOG(LogTemp, Log, TEXT("Subarray: %i elements"), NodeArray.Num());
                             for (int32 index = 0; index < NodeArray.Num(); index++) {
                                 NodeXName = NodeArray[index]->AsString();
-                                ChassisName = NodeXName.Mid(6, 1);
+                                ChassisName = NodeXName.Mid(5, 2);
                                 SlotName = NodeXName.Mid(8, 1);
                                 FString NCardName = NodeXName.Mid(10, 1);
                                 FString NControlNName = NodeXName.Mid(12, 1);
