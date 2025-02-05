@@ -219,17 +219,6 @@
             "x1006c2s2b1n0"
         ]
     },
-    "3": {
-        "NNodes": "64",
-        "Submit": "2023-12-06T09:45:48",
-        "Eligible": "2024-01-25T22:24:24",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=8000,cpu=8000,mem=14T,node=64",
-        "AllocTRES": "",
-        "NodeList": []
-    },
     "4": {
         "NNodes": "96",
         "Submit": "2023-12-30T09:37:23",
@@ -769,39 +758,6 @@
             "x1007c0s6b0n1",
             "x1007c0s6b1n0"
         ]
-    },
-    "9": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:37:24",
-        "Eligible": "2024-01-24T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
-    },
-    "10": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:37:24",
-        "Eligible": "2024-01-26T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
-    },
-    "11": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:37:24",
-        "Eligible": "2024-01-28T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
     },
     "12": {
         "NNodes": "96",
@@ -1558,39 +1514,6 @@
             "x1006c3s7b0n0",
             "x1006c3s7b0n1"
         ]
-    },
-    "19": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:38:25",
-        "Eligible": "2024-01-25T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
-    },
-    "20": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:38:26",
-        "Eligible": "2024-01-27T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
-    },
-    "21": {
-        "NNodes": "96",
-        "Submit": "2023-12-30T09:38:26",
-        "Eligible": "2024-01-29T13:00:00",
-        "Start": "Unknown",
-        "End": "Unknown",
-        "ElapsedRaw": "0",
-        "ReqTRES": "billing=12288,cpu=12288,mem=21T,node=96",
-        "AllocTRES": "",
-        "NodeList": []
     },
     "22": {
         "NNodes": "1",
