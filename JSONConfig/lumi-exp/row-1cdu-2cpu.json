@@ -1,0 +1,19 @@
+{
+    "children": [
+	{
+            "name": "3cab-left1",
+            "reference": "lumi/3cab-L-cpu.json",
+			"type": "ClusterContainer",
+            "position": {
+                "x": 0.0,
+                "y": -235.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 0.0,
+                "yaw": 180.0,
+                "roll": 0.0
+            }
+        }
+    ]
+}

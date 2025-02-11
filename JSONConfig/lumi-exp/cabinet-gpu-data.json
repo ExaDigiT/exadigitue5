@@ -1,0 +1,46 @@
+{
+    "data": [
+        {
+            "name": "cab01",
+            "children": [
+                {
+                    "name": "tray1",
+                    "jobs": 11
+                },
+                {
+                    "name": "tray2",
+                    "jobs": 21
+                },
+				{
+                    "name": "tray3",
+                    "jobs": 34
+                },
+				{
+                    "name": "tray4",
+                    "jobs": 72
+                }
+            ]
+        },
+        {
+            "name": "cab02",
+            "children": [
+                {
+                    "name": "tray1",
+                    "jobs": 43
+                },
+                {
+                    "name": "tray2",
+                    "jobs": 55
+                },
+				{
+                    "name": "tray3",
+                    "jobs": 98
+                },
+				{
+                    "name": "tray4",
+                    "jobs": 62
+                }
+            ]
+        },
+    ]
+}
