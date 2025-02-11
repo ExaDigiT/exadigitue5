@@ -2,7 +2,7 @@
     "children": [
 		{
             "name": "cdu",
-            "reference": "lumi/cdu.json",
+            "reference": "lumi-exp/cdu.json",
 			"type": "ClusterComponent",
             "position": {
                 "x": 0.0,
@@ -17,7 +17,7 @@
         },
       {
         "name": "cabinet",
-        "reference": "lumi/cabinet-cpu.json",
+        "reference": "lumi-exp/cabinet-cpu.json",
         "type": "ClusterComponent",
         "position": {
           "x": 0.0,
@@ -32,7 +32,7 @@
       },
       {
         "name": "cabinet",
-        "reference": "lumi/cabinet-cpu.json",
+        "reference": "lumi-exp/cabinet-cpu.json",
         "type": "ClusterComponent",
         "position": {
           "x": 0.0,
@@ -47,7 +47,7 @@
       },
       {
         "name": "cabinet",
-        "reference": "lumi/cabinet-cpu.json",
+        "reference": "lumi-exp/cabinet-cpu.json",
         "type": "ClusterComponent",
         "position": {
           "x": 0.0,

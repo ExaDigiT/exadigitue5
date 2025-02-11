@@ -9,7 +9,7 @@
     "children": [
       {
         "name": "cooling-manifold",
-        "reference": "lumi/cooling-manifold.json",
+        "reference": "lumi-exp/cooling-manifold.json",
         "position": {
           "x": -6.896552,
           "y": -42.630036,
@@ -23,7 +23,7 @@
       },
       {
         "name": "chassis",
-        "reference": "lumi/chassis-left-gpu.json",
+        "reference": "lumi-exp/chassis-left-gpu.json",
         "position": {
           "x": -6.896552,
           "y": -19.230769,
@@ -37,7 +37,7 @@
       },
       {
         "name": "chassis",
-        "reference": "lumi/chassis-right-gpu.json",
+        "reference": "lumi-exp/chassis-right-gpu.json",
         "position": {
           "x": -6.896552,
           "y": 20.14652,
@@ -51,7 +51,7 @@
       },
       {
         "name": "pdu",
-        "reference": "lumi/pdu.json",
+        "reference": "lumi-exp/pdu.json",
         "position": {
           "x": -6.896552,
           "y": 43.62,
@@ -65,7 +65,7 @@
       },
       {
         "name": "network-group1",
-        "reference": "lumi/network-group.json",
+        "reference": "lumi-exp/network-group.json",
         "position": {
           "x": 43.103448,
           "y": 20.0,
@@ -79,7 +79,7 @@
       },
       {
         "name": "network-group2",
-        "reference": "lumi/network-group.json",
+        "reference": "lumi-exp/network-group.json",
         "position": {
           "x": 43.103448,
           "y": -20.0,

@@ -2,7 +2,7 @@
   "children": [
     {
       "name": "4cab-left1",
-      "reference": "lumi/4cab-L-cpu.json",
+      "reference": "lumi-exp/4cab-L-cpu.json",
       "type": "ClusterContainer",
       "position": {
         "x": 0.0,
@@ -17,7 +17,7 @@
     },
     {
       "name": "4cab-right2",
-      "reference": "lumi/4cab-R-cpu.json",
+      "reference": "lumi-exp/4cab-R-cpu.json",
       "type": "ClusterContainer",
       "position": {
         "x": 0.0,

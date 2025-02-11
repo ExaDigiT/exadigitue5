@@ -2,7 +2,7 @@
     "children": [
       {
         "name": "x1000",
-        "reference": "lumi/cabinet-gpu-job-test.json",
+        "reference": "lumi-exp/cabinet-gpu-job-test.json",
         "type": "ClusterComponent",
         "position": {
           "x": 0.0,
@@ -17,7 +17,7 @@
       },
 	  {
         "name": "x1001",
-        "reference": "lumi/cabinet-gpu-job-test.json",
+        "reference": "lumi-exp/cabinet-gpu-job-test.json",
         "type": "ClusterComponent",
         "position": {
           "x": 0.0,

@@ -9,7 +9,7 @@
     "children": [
       {
         "name": "rectifier1",
-        "reference": "lumi/rectifier.json",
+        "reference": "lumi-exp/rectifier.json",
         "position": {
           "x": 0.212644,
           "y": -43.778801,
@@ -23,7 +23,7 @@
       },
       {
         "name": "rectifier2",
-        "reference": "lumi/rectifier.json",
+        "reference": "lumi-exp/rectifier.json",
         "position": {
           "x": 0.212644,
           "y": -43.778801,
@@ -149,7 +149,7 @@
       },
       {
         "name": "rectifier3",
-        "reference": "lumi/rectifier.json",
+        "reference": "lumi-exp/rectifier.json",
         "position": {
           "x": 0.212644,
           "y": 41.474655,
@@ -163,7 +163,7 @@
       },
       {
         "name": "rectifier4",
-        "reference": "lumi/rectifier.json",
+        "reference": "lumi-exp/rectifier.json",
         "position": {
           "x": 0.212644,
           "y": 41.474655,
