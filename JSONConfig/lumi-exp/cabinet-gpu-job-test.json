@@ -8,7 +8,7 @@
     },
     "children": [
         {
-            "name": "c1",
+            "name": "tray1",
             "reference": "lumi-exp/tray-gpu.json",
             "position": {
                 "x": 0.0,
@@ -22,7 +22,7 @@
             }
         },
       {
-        "name": "c2",
+        "name": "tray2",
         "reference": "lumi-exp/tray-gpu.json",
         "position": {
           "x": 0.0,
@@ -36,7 +36,7 @@
         }
       },
       {
-        "name": "c3",
+        "name": "tray3",
         "reference": "lumi-exp/tray-gpu.json",
         "position": {
           "x": 0.0,
@@ -50,7 +50,7 @@
         }
       },
       {
-        "name": "c4",
+        "name": "tray4",
         "reference": "lumi-exp/tray-gpu.json",
         "position": {
           "x": 0.0,

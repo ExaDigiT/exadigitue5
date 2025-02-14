@@ -22,7 +22,7 @@
             }
         },
       {
-        "name": "chassis",
+        "name": "chassis-left",
         "reference": "lumi-exp/chassis-left-gpu.json",
         "position": {
           "x": -6.896552,
@@ -36,7 +36,7 @@
         }
       },
       {
-        "name": "chassis",
+        "name": "chassis-right",
         "reference": "lumi-exp/chassis-right-gpu.json",
         "position": {
           "x": -6.896552,
