@@ -641,9 +641,9 @@ void UGeneralDataComponent::PropagateFileDataTestCase1(AMultiContainer* Cluster,
 
 
 /*
-Used for propagating slurm-test.json
+Used for propagating slurm-test.json. Progation till Tray level.
 */
-void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+void UGeneralDataComponent::PropagateFileDataTestCase2(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
 {
     if (!Cluster)
     {
@@ -740,3 +740,205 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
     }
 }
 
+/*
+Used for propagating slurm-test.json
+*/
+void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedPtr<FJsonObject> Data)
+{
+    if (!Cluster)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Cluster is null in PropagateFileData"));
+        return;
+    }
+
+    const TArray<TSharedPtr<FJsonValue>>* DataArray;
+    if (Data->TryGetArrayField("data", DataArray))
+    {
+        // Iterate over cabinets
+        for (const auto& Value : *DataArray)
+        {
+            TSharedPtr<FJsonObject> CabinetData = Value->AsObject();
+            if (CabinetData)
+            {
+                FString CabinetName = CabinetData->GetStringField("name");
+                UE_LOG(LogTemp, Log, TEXT("Processing Cabinet: %s"), *CabinetName);
+
+                const TArray<TSharedPtr<FJsonValue>>* ChildrenArray;
+                if (CabinetData->TryGetArrayField("children", ChildrenArray))
+                {
+                    // Iterate over trays inside the cabinet
+                    for (const auto& ChildValue : *ChildrenArray)
+                    {
+                        TSharedPtr<FJsonObject> TrayData = ChildValue->AsObject();
+                        if (TrayData)
+                        {
+                            FString NodeXName = "";
+                            FString ChassisName = "";
+                            FString ChassisName2 = "";
+                            FString ChassisDirection = "";
+                            FString SlotName = "";
+                            FString TrayName = "";
+                            int32 ChassisNum = 9999;
+                            int32 SlotNum = 9999;
+                            int32 JobId = 0;
+                            TArray<TSharedPtr<FJsonValue>> NodeArray = TrayData->GetArrayField("name");
+                            UE_LOG(LogTemp, Log, TEXT("Subarray: %i elements"), NodeArray.Num());
+                            for (int32 index = 0; index < NodeArray.Num(); index++) {
+                                NodeXName = NodeArray[index]->AsString();
+                                ChassisName = NodeXName.Mid(5, 2);
+                                ChassisNum = FCString::Atoi(*NodeXName.Mid(6, 1));
+                                ChassisName2 = "blade";
+                                ChassisName2.Append(FString::FromInt(ChassisNum+1));
+                                SlotName = NodeXName.Mid(7, 2);
+                                SlotNum = FCString::Atoi(*NodeXName.Mid(8, 1));
+                                FString NCardName = NodeXName.Mid(10, 1);
+                                FString NControlNName = NodeXName.Mid(12, 1);
+
+                                UE_LOG(LogTemp, Log, TEXT("node=%s is Cabinet=%s, Chassis=%s:#=%d, Slot=%s:#=%d, Node Card=%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, ChassisNum, *SlotName, SlotNum, *NCardName, *NControlNName);
+
+                                switch (ChassisNum)
+                                {
+                                case 0:
+                                case 1:
+                                    TrayName = "tray1";
+                                    break;
+                                case 2:
+                                case 3:
+                                    TrayName = "tray2";
+                                    break;
+                                case 4:
+                                case 5:
+                                    TrayName = "tray3";
+                                    break;
+                                case 6:
+                                case 7:
+                                    TrayName = "tray4";
+                                    break;
+                                default:
+                                    break;
+                                }
+
+                                switch (ChassisNum)
+                                {
+                                case 0:
+                                case 2:
+                                case 4:
+                                case 6:
+                                    ChassisDirection = "chassis-left";
+                                    break;
+                                case 1:
+                                case 3:
+                                case 5:
+                                case 7:
+                                    ChassisDirection = "chassis-right";;
+                                    break;
+                                default:
+                                    break;
+                                }
+
+                                JobId = TrayData->GetIntegerField("jobid");
+                                UE_LOG(LogTemp, Log, TEXT("Tray: %s | Job ID: %d"), *TrayName, JobId);
+                                FText JobIdText = FText::FromString(FString::FromInt(JobId));
+                                TArray<AActor*> AttachedActors;
+                                Cluster->GetAttachedActors(AttachedActors);
+
+                                for (auto* Actor : AttachedActors)
+                                {
+                                    if (Actor)
+                                    {
+                                        AMultiContainer* CabinetActor = Cast<AMultiContainer>(Actor);
+                                        if (CabinetActor && CabinetActor->ComponentName == CabinetName)
+                                        {
+                                            TArray<AActor*> TrayActors;
+                                            CabinetActor->GetAttachedActors(TrayActors);
+                                            UE_LOG(LogTemp, Log, TEXT("Actors found for Cabinet: %s"), *CabinetName);
+                                            //Get the Trays in the cabinet
+                                            for (auto* TrayActor : TrayActors)
+                                            {
+                                                if (TrayActor)
+                                                {   //Find the right tray
+                                                    AMultiContainer* TrayActorCast = Cast<AMultiContainer>(TrayActor);
+                                                    if (TrayActorCast && TrayActorCast->ComponentName == TrayName)
+                                                    {
+                                                        TArray<AActor*> ChassisDirActors;
+                                                        TrayActor->GetAttachedActors(ChassisDirActors);
+                                                        UE_LOG(LogTemp, Log, TEXT("Actors found for Tray: %s"), *TrayName);
+                                                        //Get the Chassis types in the cabinet
+                                                        //Determine if the chassis is in the group of left or right chassis
+                                                        for (auto* ChassisDirActor : ChassisDirActors)
+                                                        {
+                                                            if (ChassisDirActor)
+                                                            {
+                                                                AMultiContainer* ChassisDirActorCast = Cast<AMultiContainer>(ChassisDirActor);
+                                                                if (ChassisDirActorCast && ChassisDirActorCast->ComponentName == ChassisDirection)
+                                                                {
+                                                                    // GO down to the correct chassis type now
+                                                                    TArray<AActor*> ChassisActors;
+                                                                    ChassisDirActor->GetAttachedActors(ChassisActors);
+                                                                    UE_LOG(LogTemp, Log, TEXT("Actors found for Chassis type: %s"), *ChassisDirection);
+                                                                    //Get the Chassis in the cabinet
+                                                                    for (auto* ChassisActor : ChassisActors)
+                                                                    {
+                                                                        if (ChassisActor)
+                                                                        {
+                                                                            AMultiContainer* ChassisActorCast = Cast<AMultiContainer>(ChassisActor);
+                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == ChassisName2)
+                                                                            {
+                                                                                // GO down to the right chassis number now
+
+                                                                                ChassisActorCast->OnUpdateDataDisplay(JobIdText);
+                                                                                UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s with Job ID: %d"), *ChassisName, JobId);
+
+                                                                            }//if valid Chassis
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            UE_LOG(LogTemp, Warning, TEXT("No Actors found for Chassis: %s"), *ChassisName);
+                                                                        }
+                                                                    }//for ChassisActor
+
+                                                                }//if valid ChassisDirection
+                                                            }
+                                                            else
+                                                            {
+                                                                UE_LOG(LogTemp, Warning, TEXT("No Actors found for Chassis type: %s"), *ChassisDirection);
+                                                            }
+
+                                                        }//for ChassisDirActor
+                                                        TrayActorCast->OnUpdateDataDisplay(JobIdText);
+                                                        UE_LOG(LogTemp, Log, TEXT("Updated Tray Actor: %s with Job ID: %d"), *TrayName, JobId);
+                                                    }//if valid Tray
+                                                }
+                                                else
+                                                {
+                                                    UE_LOG(LogTemp, Warning, TEXT("No Actors found for tray: %s"), *TrayName);
+                                                }
+
+                                            }//for TrayActor
+                                        }
+                                        else
+                                        {
+                                            UE_LOG(LogTemp, Warning, TEXT("No Actors found for cabinet: %s. Current cabinet is:%s"), *CabinetName, *(CabinetActor->ComponentName));
+                                        }
+                                    }
+                                }
+                            }//for
+                        }
+                    }
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("No 'children' array found for cabinet: %s"), *CabinetName);
+                }
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Invalid CabinetData object in JSON array"));
+            }
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No 'data' array found in the JSON data"));
+    }
+}
