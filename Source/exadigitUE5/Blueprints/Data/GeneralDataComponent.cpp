@@ -864,7 +864,6 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                         TrayActor->GetAttachedActors(ChassisDirActors);
                                                         UE_LOG(LogTemp, Log, TEXT("Actors found for Tray: %s"), *TrayName);
                                                         //Get the Chassis types in the cabinet
-                                                        //Determine if the chassis is in the group of left or right chassis
                                                         for (auto* ChassisDirActor : ChassisDirActors)
                                                         {
                                                             if (ChassisDirActor)
@@ -887,7 +886,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                                 // GO down to the right chassis number now
 
                                                                                 ChassisActorCast->OnUpdateDataDisplay(JobIdText);
-                                                                                UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s with Job ID: %d"), *ChassisName, JobId);
+                                                                                UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s:%s with Job ID: %d"), *ChassisName, *ChassisName2, JobId);
 
                                                                             }//if valid Chassis
                                                                         }
@@ -896,7 +895,8 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                             UE_LOG(LogTemp, Warning, TEXT("No Actors found for Chassis: %s"), *ChassisName);
                                                                         }
                                                                     }//for ChassisActor
-
+                                                                    ChassisDirActorCast->OnUpdateDataDisplay(JobIdText);
+                                                                    UE_LOG(LogTemp, Log, TEXT("Updated ChassisType: %s with Job ID: %d"), *ChassisDirection, JobId);
                                                                 }//if valid ChassisDirection
                                                             }
                                                             else
