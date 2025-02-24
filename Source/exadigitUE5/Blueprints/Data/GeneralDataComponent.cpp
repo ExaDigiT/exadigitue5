@@ -777,6 +777,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                             FString ChassisName2 = "";
                             FString ChassisDirection = "";
                             FString SlotName = "";
+                            FString SlotName2 = "";
                             FString TrayName = "";
                             int32 ChassisNum = 9999;
                             int32 SlotNum = 9999;
@@ -791,11 +792,13 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                 ChassisName2.Append(FString::FromInt(ChassisNum+1));
                                 SlotName = NodeXName.Mid(7, 2);
                                 SlotNum = FCString::Atoi(*NodeXName.Mid(8, 1));
+                                SlotName2 = "blade";
+                                SlotName2.Append(FString::FromInt(SlotNum));
                                 FString NCardName = NodeXName.Mid(10, 1);
                                 FString NControlNName = NodeXName.Mid(12, 1);
 
                                 UE_LOG(LogTemp, Log, TEXT("node=%s is Cabinet=%s, Chassis=%s:#=%d, Slot=%s:#=%d, Node Card=%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, ChassisNum, *SlotName, SlotNum, *NCardName, *NControlNName);
-
+                                //On which Tray does the chassis is located?
                                 switch (ChassisNum)
                                 {
                                 case 0:
@@ -817,7 +820,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                 default:
                                     break;
                                 }
-
+                                 //On which side is the chassislocated?
                                 switch (ChassisNum)
                                 {
                                 case 0:
@@ -881,10 +884,33 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                         if (ChassisActor)
                                                                         {
                                                                             AMultiContainer* ChassisActorCast = Cast<AMultiContainer>(ChassisActor);
-                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == ChassisName2)
+                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == SlotName2)
                                                                             {
                                                                                 // GO down to the right chassis number now
-
+                                                                                TArray<AActor*> BladeActors;
+                                                                                ChassisActor->GetAttachedActors(BladeActors);
+                                                                                UE_LOG(LogTemp, Log, TEXT("Actors found for Chassis: %s:%s"), *ChassisName, *ChassisName2);
+                                                                                for (auto* BladeActor : BladeActors)
+                                                                                {
+                                                                                    if (BladeActor)
+                                                                                    {
+                                                                                        AMultiContainer* BladeActorCast = Cast<AMultiContainer>(BladeActor);
+                                                                                        if (BladeActorCast && BladeActorCast->ComponentName == SlotName2)
+                                                                                        {
+                                                                                            TArray<AActor*> NodeActors;
+                                                                                            BladeActor->GetAttachedActors(NodeActors);
+                                                                                            UE_LOG(LogTemp, Log, TEXT("Actors found for Blade: %s:%s"), *SlotName, *SlotName2);       
+                                                                                            
+                                                                                            BladeActorCast->OnUpdateDataDisplay(JobIdText);
+                                                                                            UE_LOG(LogTemp, Log, TEXT("Updated Blade Actor: %s:%s with Job ID: %d"), *SlotName, *SlotName2, JobId);    
+                                                                                        }//if valid Blade        
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        UE_LOG(LogTemp, Warning, TEXT("No Actors found for Blade: %s"), *SlotName);
+                                                                                    }
+            
+                                                                                }//for BladeActor
                                                                                 ChassisActorCast->OnUpdateDataDisplay(JobIdText);
                                                                                 UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s:%s with Job ID: %d"), *ChassisName, *ChassisName2, JobId);
 
