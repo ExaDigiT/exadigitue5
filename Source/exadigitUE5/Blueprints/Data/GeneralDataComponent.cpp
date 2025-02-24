@@ -884,7 +884,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                         if (ChassisActor)
                                                                         {
                                                                             AMultiContainer* ChassisActorCast = Cast<AMultiContainer>(ChassisActor);
-                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == SlotName2)
+                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == ChassisName2)
                                                                             {
                                                                                 // GO down to the right chassis number now
                                                                                 TArray<AActor*> BladeActors;
