@@ -778,9 +778,11 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                             FString ChassisDirection = "";
                             FString SlotName = "";
                             FString SlotName2 = "";
+                            FString NodeName2 = "";
                             FString TrayName = "";
                             int32 ChassisNum = 9999;
                             int32 SlotNum = 9999;
+                            int32 NodeNum = 9999;
                             int32 JobId = 0;
                             TArray<TSharedPtr<FJsonValue>> NodeArray = TrayData->GetArrayField("name");
                             UE_LOG(LogTemp, Log, TEXT("Subarray: %i elements"), NodeArray.Num());
@@ -788,16 +790,19 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                 NodeXName = NodeArray[index]->AsString();
                                 ChassisName = NodeXName.Mid(5, 2);
                                 ChassisNum = FCString::Atoi(*NodeXName.Mid(6, 1));
-                                ChassisName2 = "blade";
+                                ChassisName2 = "chassis";
                                 ChassisName2.Append(FString::FromInt(ChassisNum+1));
                                 SlotName = NodeXName.Mid(7, 2);
                                 SlotNum = FCString::Atoi(*NodeXName.Mid(8, 1));
                                 SlotName2 = "blade";
                                 SlotName2.Append(FString::FromInt(SlotNum));
                                 FString NCardName = NodeXName.Mid(10, 1);
+                                NodeNum = FCString::Atoi(*NCardName);
+                                NodeName2 = "node";
+                                NodeName2.Append(FString::FromInt(NodeNum+1));
                                 FString NControlNName = NodeXName.Mid(12, 1);
 
-                                UE_LOG(LogTemp, Log, TEXT("node=%s is Cabinet=%s, Chassis=%s:#=%d, Slot=%s:#=%d, Node Card=%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, ChassisNum, *SlotName, SlotNum, *NCardName, *NControlNName);
+                                UE_LOG(LogTemp, Log, TEXT("XNode=%s is Cabinet=%s, Chassis=%s:#=%d:%s, Slot=%s:#=%d:%s, Node Card=%s:%s, Node Controller=%s"), *NodeXName, *CabinetName, *ChassisName, ChassisNum, *ChassisName2, *SlotName, SlotNum, *SlotName2, *NCardName, *NodeName2, *NControlNName);
                                 //On which Tray does the chassis is located?
                                 switch (ChassisNum)
                                 {
@@ -820,7 +825,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                 default:
                                     break;
                                 }
-                                 //On which side is the chassislocated?
+                                 //On which side is the chassis located?
                                 switch (ChassisNum)
                                 {
                                 case 0:
@@ -884,35 +889,35 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                         if (ChassisActor)
                                                                         {
                                                                             AMultiContainer* ChassisActorCast = Cast<AMultiContainer>(ChassisActor);
-                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == ChassisName2)
+                                                                            if (ChassisActorCast && ChassisActorCast->ComponentName == SlotName2)
                                                                             {
                                                                                 // GO down to the right chassis number now
                                                                                 TArray<AActor*> BladeActors;
                                                                                 ChassisActor->GetAttachedActors(BladeActors);
-                                                                                UE_LOG(LogTemp, Log, TEXT("Actors found for Chassis: %s:%s"), *ChassisName, *ChassisName2);
+                                                                                UE_LOG(LogTemp, Log, TEXT("Actors found for Chassis: %s:%s"), *SlotName, *SlotName2);
                                                                                 for (auto* BladeActor : BladeActors)
                                                                                 {
                                                                                     if (BladeActor)
                                                                                     {
                                                                                         AMultiContainer* BladeActorCast = Cast<AMultiContainer>(BladeActor);
-                                                                                        if (BladeActorCast && BladeActorCast->ComponentName == SlotName2)
+                                                                                        if (BladeActorCast && BladeActorCast->ComponentName == NodeName2)
                                                                                         {
                                                                                             TArray<AActor*> NodeActors;
                                                                                             BladeActor->GetAttachedActors(NodeActors);
-                                                                                            UE_LOG(LogTemp, Log, TEXT("Actors found for Blade: %s:%s"), *SlotName, *SlotName2);       
+                                                                                            UE_LOG(LogTemp, Log, TEXT("Actors found for Blade: %s"), *NodeName2);       
                                                                                             
                                                                                             BladeActorCast->OnUpdateDataDisplay(JobIdText);
-                                                                                            UE_LOG(LogTemp, Log, TEXT("Updated Blade Actor: %s:%s with Job ID: %d"), *SlotName, *SlotName2, JobId);    
+                                                                                            UE_LOG(LogTemp, Log, TEXT("Updated Blade Actor: %s with Job ID: %d"), *NodeName2, JobId);    
                                                                                         }//if valid Blade        
                                                                                     }
                                                                                     else
                                                                                     {
-                                                                                        UE_LOG(LogTemp, Warning, TEXT("No Actors found for Blade: %s"), *SlotName);
+                                                                                        UE_LOG(LogTemp, Warning, TEXT("No Actors found for Blade: %s"), *SlotName2);
                                                                                     }
             
                                                                                 }//for BladeActor
                                                                                 ChassisActorCast->OnUpdateDataDisplay(JobIdText);
-                                                                                UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s:%s with Job ID: %d"), *ChassisName, *ChassisName2, JobId);
+                                                                                UE_LOG(LogTemp, Log, TEXT("Updated Chassis Actor: %s:%s with Job ID: %d"), *SlotName, *SlotName2, JobId);
 
                                                                             }//if valid Chassis
                                                                         }
