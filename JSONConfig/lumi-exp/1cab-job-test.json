@@ -1,0 +1,19 @@
+{
+    "children": [
+      {
+        "name": "x1000",
+        "reference": "lumi-exp/cabinet-gpu-1cab-job-test.json",
+        "type": "ClusterComponent",
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 180.0,
+          "yaw": 90.0,
+          "roll": 90.0
+        }
+      },
+    ]
+}

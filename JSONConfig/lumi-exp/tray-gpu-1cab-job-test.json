@@ -1,0 +1,39 @@
+{
+    "self": {
+        "dimensions": {
+            "width": 174,
+            "height": 109.2,
+            "depth": 44.5
+        }
+    },
+    "children": [
+      {
+        "name": "chassis-left",
+        "reference": "lumi-exp/chassis-left-gpu-1cab-job-test.json",
+        "position": {
+          "x": -6.896552,
+          "y": -19.230769,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "name": "chassis-right",
+        "reference": "lumi-exp/chassis-right-gpu-1cab-job-test.json",
+        "position": {
+          "x": -6.896552,
+          "y": 20.14652,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+    ]
+}
