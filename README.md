@@ -60,13 +60,13 @@ If you use ExaDigiT or exadigitUE5 in your research, please cite our work:
         doi={10.1109/VIS55277.2024.00012}
     }
 
-    @inproceedings{inproceedings,
+    @inproceedings{exadigit,
       title={ExaDigiT: A Framework for Digital Twins of Liquid-cooled Supercomputers Demonstrating Comprehensive Modeling of Workloads, Power, and Cooling},
       author={Brewer, W. and Dash, S. and Maiterth, S. and Greenwood, S. and Shin, W. and Grant, D. and others},
       booktitle={SC24: International Conference for High Performance Computing, Networking, Storage and Analysis},
       pages={1--18},
       year={2024},
-      organization={IEEE}
+      publisher={IEEE}
     }
 
 Thank you for your support!
