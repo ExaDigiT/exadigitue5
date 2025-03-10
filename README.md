@@ -45,6 +45,32 @@ Many thanks to the contributors of exadigitUE5.
 The full list of contributors and organizations involved are found in CONTRIBUTORS.txt.  
 The initial project for exadigitUE5 was created by Matthias Matierth, (maiterthm@ornl.gov).  
 
+## Citation
+
+If you use ExaDigiT or exadigitUE5 in your research, please cite our work:
+
+    @inproceedings{exadigitUE5,
+        author={Maiterth, Matthias and Brewer, Wes and De Wet, Dane and Greenwood, Scott and Kumar, Vineet and Hines, Jesse and Bouknight, Sedrick and Wang, Zhe and Dykes, Tim and Wang, Feiyi},
+        booktitle={2024 IEEE Visualization and Visual Analytics (VIS)}, 
+        title={Visualizing an Exascale Data Center Digital Twin: Considerations, Challenges and Opportunities}, 
+        year={2024},
+        pages={21-25},
+        addreess={St. Pete Beach, FL},
+        publisher={IEEE},
+        doi={10.1109/VIS55277.2024.00012}
+    }
+
+    @inproceedings{inproceedings,
+      title={ExaDigiT: A Framework for Digital Twins of Liquid-cooled Supercomputers Demonstrating Comprehensive Modeling of Workloads, Power, and Cooling},
+      author={Brewer, W. and Dash, S. and Maiterth, S. and Greenwood, S. and Shin, W. and Grant, D. and others},
+      booktitle={SC24: International Conference for High Performance Computing, Networking, Storage and Analysis},
+      pages={1--18},
+      year={2024},
+      organization={IEEE}
+    }
+
+Thank you for your support!
+
 ## License:
 
 exadigitUE5 is distributed under the terms of both the MIT license and the Apache License (Version 2.0).  
