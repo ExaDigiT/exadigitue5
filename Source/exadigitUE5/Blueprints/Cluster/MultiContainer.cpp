@@ -299,8 +299,8 @@ void AMultiContainer::ColorDataDisplay(int jobId)
         UMaterialInstanceDynamic* dm = UMaterialInstanceDynamic::Create(Material, this);
         
         if (dm) {
+            UE_LOG(LogTemp, Log, TEXT("Material associated with mesh is found for actor %s."),*GetName());
             dm->SetVectorParameterValue(FName("Color"), UColorUtils::GetDistinguishableColor(jobId));
-            //Material->SetVectorParameterValue("BaseColor???", GetDistinguishableColor(jobID));
             ClusterMesh->SetMaterial(0, dm);
         }
 
