@@ -22,6 +22,20 @@
             }
         },
         {
+            "name": "tray2",
+            "reference": "lumi-exp/tray-gpu-1cab-job-test.json",
+            "position": {
+              "x": 0.0,
+              "y": 13.258337,
+              "z": 0.0
+            },
+            "rotation": {
+              "pitch": 90.0,
+              "yaw": 0.0,
+              "roll": 90.0
+            }
+        },    
+        {
             "name": "tray3",
             "reference": "lumi-exp/tray-gpu-1cab-job-test.json",
             "position": {
@@ -34,6 +48,20 @@
               "yaw": 0.0,
               "roll": 90.0
             }
-          },
-        ]
+        },
+        {
+            "name": "tray4",
+            "reference": "lumi-exp/tray-gpu-1cab-job-test.json",
+            "position": {
+              "x": 0.0,
+              "y": -36.560868,
+              "z": 0.0
+            },
+            "rotation": {
+              "pitch": 90.0,
+              "yaw": 0.0,
+              "roll": 90.0
+            }
+        }
+    ]
 }
