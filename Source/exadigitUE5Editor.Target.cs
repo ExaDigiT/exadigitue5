@@ -11,5 +11,6 @@ public class exadigitUE5EditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V2;
 
 		ExtraModuleNames.AddRange( new string[] { "exadigitUE5" } );
-	}
+        IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_1;
+    }
 }
