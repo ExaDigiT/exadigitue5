@@ -1,19 +1,67 @@
 {
+    "self": {
+        "dimensions": {
+            "width": 118.1,
+            "height": 248.9,
+            "depth": 174
+        }
+    },
     "children": [
+        {
+            "name": "tray1",
+            "reference": "lumi/tray-gpu.json",
+            "position": {
+                "x": 0.0,
+                "y": 37.766171,
+                "z": 0.0
+            },
+            "rotation": {
+                "pitch": 90.0,
+                "yaw": 0.0,
+                "roll": 90.0
+            }
+        },
       {
-        "name": "x1000",
-        "reference": "lumi-exp/cabinet-gpu-1cab-job-test.json",
-        "type": "ClusterComponent",
+        "name": "tray2",
+        "reference": "lumi/tray-gpu.json",
         "position": {
           "x": 0.0,
-          "y": 0.0,
+          "y": 13.258337,
           "z": 0.0
         },
         "rotation": {
-          "pitch": 180.0,
-          "yaw": 90.0,
+          "pitch": 90.0,
+          "yaw": 0.0,
           "roll": 90.0
         }
       },
+      {
+        "name": "tray3",
+        "reference": "lumi/tray-gpu.json",
+        "position": {
+          "x": 0.0,
+          "y": -12.454801,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      },
+      {
+        "name": "tray4",
+        "reference": "lumi/tray-gpu.json",
+        "position": {
+          "x": 0.0,
+          "y": -36.560868,
+          "z": 0.0
+        },
+        "rotation": {
+          "pitch": 90.0,
+          "yaw": 0.0,
+          "roll": 90.0
+        }
+      }
     ]
 }
