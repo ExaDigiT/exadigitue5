@@ -908,6 +908,7 @@ void UGeneralDataComponent::PropagateFileData(AMultiContainer* Cluster, TSharedP
                                                                                             
                                                                                             BladeActorCast->OnUpdateDataDisplay(JobIdText);
                                                                                             UE_LOG(LogTemp, Log, TEXT("Updated Blade Actor: %s with Job ID: %d"), *NodeName2, JobId);    
+                                                                                            BladeActorCast->ColorDataDisplay(JobId);
                                                                                         }//if valid Blade        
                                                                                     }
                                                                                     else

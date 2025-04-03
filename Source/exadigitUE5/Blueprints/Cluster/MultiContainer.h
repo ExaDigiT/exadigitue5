@@ -72,7 +72,12 @@ public:
 	// Modify dimensions of the physical mesh
 	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
 	void ModifyMesh();
+
+	// Helper function to color the graphical object
+	void ColorDataDisplay(int jobId);
+
 private:
 	// Helper function to parse the JSON and populate properties
 	void ParseJSON(TSharedPtr<FJsonObject> JsonObject);
+
 };

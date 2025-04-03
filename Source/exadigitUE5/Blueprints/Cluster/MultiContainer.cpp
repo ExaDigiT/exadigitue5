@@ -8,6 +8,8 @@
 #include "Engine/World.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Materials/Material.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "../../Utils/ColorUtils.h"
 
 // Sets default values
 AMultiContainer::AMultiContainer()
@@ -278,3 +280,30 @@ void AMultiContainer::ModifyMesh()
 }
 
 
+// Helper function to color the graphical object
+void AMultiContainer::ColorDataDisplay(int jobId)
+{
+    // Check if the Mesh pointer is valid before proceeding
+    if (ClusterMesh == nullptr)
+    {
+        UE_LOG(LogTemp, Error, TEXT("Mesh component is null. Cannot modify mesh."));
+        return;
+    }
+
+    // Check if the static mesh exists before attempting to scale
+    if (ClusterMesh->GetStaticMesh())
+    {
+        UE_LOG(LogTemp, Log, TEXT("Mesh found."));
+
+        UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Script/Engine.Material'/Game/Meshes/Frontier/Textures/Material_JobID.Material_JobID'"));
+        UMaterialInstanceDynamic* dm = UMaterialInstanceDynamic::Create(Material, this);
+        
+        if (dm) {
+            dm->SetVectorParameterValue(FName("Color"), UColorUtils::GetDistinguishableColor(jobId));
+            //Material->SetVectorParameterValue("BaseColor???", GetDistinguishableColor(jobID));
+            ClusterMesh->SetMaterial(0, dm);
+        }
+
+
+    }
+}
