@@ -4,12 +4,17 @@
 #include "Json.h"
 #include "JsonUtilities.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InputComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "../../Utils/ColorUtils.h"
+#include "GameFramework/PlayerController.h"
 
 // Sets default values
 AMultiContainer::AMultiContainer()
@@ -105,13 +110,75 @@ void AMultiContainer::BeginPlay()
 {
 	Super::BeginPlay();
     //InitializeComponent(RefFilePath, ComponentName);
+    
+    // //Add Input Mapping Context. Needs a Character/Pawn class
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetWorld()->GetFirstPlayerController()))  //(GetController()))
+    {
+        /*
+        FURL url = FURL(NoInit);
+        url.Map = "DialogueUILevel";
+        url.Protocol = "unreal";
+        if (GetWorld()->SetGameMode(url))
+            GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red,
+                TEXT("DialogueUILevel game mode loaded"));
+        else
+            GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Red, TEXT("game mode not loaded"));
+        */
+
+        EnableInput(PlayerController);
+        if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
+            ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) 
+        {
+            Subsystem->AddMappingContext(ClusterMappingContext, 0);
+        }
+        SetupPlayerInputComponent(InputComponent);
+    }//
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("No controller found"));
+    }
 }
+
+
+
+// Called to bind functionality to input. Needs a Character class
+//
+void AMultiContainer::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    //Super::SetupPlayerInputComponent(PlayerInputComponent);
+    if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent))
+    {
+        EnhancedInputComponent->BindAction(CreateAction, ETriggerEvent::Triggered, this, &AMultiContainer::CreateClstr);
+        EnhancedInputComponent->BindAction(DestroyAction, ETriggerEvent::Triggered, this, &AMultiContainer::DestroyClstr);
+    }
+
+}
+//
 
 // Called every frame
 void AMultiContainer::Tick(float DeltaTime)
 {
-	Super::Tick(DeltaTime);
+    Super::Tick(DeltaTime);
 }
+
+//
+void AMultiContainer::CreateClstr(const FInputActionValue& Value)
+{
+    const bool currentValue = Value.Get<bool>();
+    if (currentValue) {
+        UE_LOG(LogTemp, Warning, TEXT("IA_Create triggered"));
+    }
+}
+
+//
+void AMultiContainer::DestroyClstr(const FInputActionValue& Value)
+{
+    const bool currentValue = Value.Get<bool>();
+    if (currentValue) {
+        UE_LOG(LogTemp, Warning, TEXT("IA_Destroy triggered"));
+    }
+}
+
 
 void AMultiContainer::LoadFromJSON(FString FilePath)
 {

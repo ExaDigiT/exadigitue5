@@ -1,13 +1,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "GameFramework/Actor.h"
+//#include "GameFramework/Character.h"
 #include "Templates/UniquePtr.h"
 #include "ComponentInterfaceLibrary.h"
 #include "MultiContainer.generated.h"
 
+class UInputMappingContext;
+
 UCLASS()
-class EXADIGITUE5_API AMultiContainer : public AActor
+class EXADIGITUE5_API AMultiContainer : public AActor //APawn, ACharacter
 {
 	GENERATED_BODY()
 	
@@ -22,6 +26,17 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
+	UInputMappingContext* ClusterMappingContext;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
+	class UInputAction* CreateAction;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
+	class UInputAction* DestroyAction;
+
+	void CreateClstr(const FInputActionValue& Value);
+	void DestroyClstr(const FInputActionValue& Value);
 
 public:	
 	// Called every frame
@@ -75,6 +90,9 @@ public:
 
 	// Helper function to color the graphical object
 	void ColorDataDisplay(int jobId);
+
+	// Called to bind functionality to input
+	void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent);
 
 private:
 	// Helper function to parse the JSON and populate properties
