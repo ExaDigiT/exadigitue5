@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "InputActionValue.h"
 #include "GameFramework/Actor.h"
-//#include "GameFramework/Character.h"
+#include "Misc/OutputDeviceNull.h"
 #include "Templates/UniquePtr.h"
 #include "ComponentInterfaceLibrary.h"
 #include "MultiContainer.generated.h"
@@ -23,6 +23,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
 	void InitializeComponent(const FString& InFilePath, const FString& CompName);
 
+	UPROPERTY(EditAnywhere, Category = "BlueprintClass")
+	AActor *blueprintActor;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -35,8 +38,6 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	class UInputAction* DestroyAction;
 
-	void CreateClstr(const FInputActionValue& Value);
-	void DestroyClstr(const FInputActionValue& Value);
 
 public:	
 	// Called every frame
@@ -93,6 +94,19 @@ public:
 
 	// Called to bind functionality to input
 	void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent);
+
+	//Blueprint functions for keyboard activations
+	void CreateClstr(const FInputActionValue& Value);
+	void DestroyClstr(const FInputActionValue& Value);
+
+	//functions for blueprint keyboard activations
+	UFUNCTION(BlueprintNativeEvent)
+	void CreateClstr1();
+	UFUNCTION(BlueprintNativeEvent)
+	void DestroyClstr1();
+
+	void CreateClstr1_Implementation();
+	void DestroyClstr1_Implementation();
 
 private:
 	// Helper function to parse the JSON and populate properties

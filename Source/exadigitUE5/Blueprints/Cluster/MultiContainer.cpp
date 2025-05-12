@@ -161,12 +161,22 @@ void AMultiContainer::Tick(float DeltaTime)
     Super::Tick(DeltaTime);
 }
 
+
 //
 void AMultiContainer::CreateClstr(const FInputActionValue& Value)
 {
     const bool currentValue = Value.Get<bool>();
     if (currentValue) {
         UE_LOG(LogTemp, Warning, TEXT("IA_Create triggered"));
+        //CallBlueprintConstructChildren();
+        CreateClstr1();
+        /* FOutputDeviceNull ar;
+        const FString command = FString::Printf(TEXT("Construct Children"));
+        if (this) {
+            this->CallFunctionByNameWithArguments(*command , ar, NULL, true);
+        }
+        else
+            UE_LOG(LogTemp, Warning, TEXT("No actor found"));*/
     }
 }
 
@@ -176,7 +186,17 @@ void AMultiContainer::DestroyClstr(const FInputActionValue& Value)
     const bool currentValue = Value.Get<bool>();
     if (currentValue) {
         UE_LOG(LogTemp, Warning, TEXT("IA_Destroy triggered"));
+        //CallBlueprintDestroyChildren();
+        DestroyClstr1();
     }
+}
+
+void AMultiContainer::CreateClstr1_Implementation()
+{
+}
+
+void AMultiContainer::DestroyClstr1_Implementation()
+{
 }
 
 
@@ -227,6 +247,8 @@ void AMultiContainer::LoadFromJSON(FString FilePath)
         UE_LOG(LogTemp, Error, TEXT("JSON file not found at: %s"), *FullPath);
     }
 }
+
+
 
 void AMultiContainer::ParseJSON(TSharedPtr<FJsonObject> JsonObject)
 {
