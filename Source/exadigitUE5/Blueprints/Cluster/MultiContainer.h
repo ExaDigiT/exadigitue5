@@ -108,6 +108,9 @@ public:
 	void CreateClstr1_Implementation();
 	void DestroyClstr1_Implementation();
 
+	void CreateClstr2(AMultiContainer* Cluster);
+	void DestroyClstr2(AMultiContainer* Cluster);
+
 private:
 	// Helper function to parse the JSON and populate properties
 	void ParseJSON(TSharedPtr<FJsonObject> JsonObject);

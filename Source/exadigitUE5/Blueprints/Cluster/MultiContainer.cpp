@@ -8,6 +8,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/EngineTypes.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "UObject/ConstructorHelpers.h"
@@ -169,7 +170,6 @@ void AMultiContainer::CreateClstr(const FInputActionValue& Value)
     if (currentValue) {
         UE_LOG(LogTemp, Warning, TEXT("IA_Create triggered"));
         //CallBlueprintConstructChildren();
-        CreateClstr1();
         /* FOutputDeviceNull ar;
         const FString command = FString::Printf(TEXT("Construct Children"));
         if (this) {
@@ -177,6 +177,7 @@ void AMultiContainer::CreateClstr(const FInputActionValue& Value)
         }
         else
             UE_LOG(LogTemp, Warning, TEXT("No actor found"));*/
+        CreateClstr1();
     }
 }
 
@@ -199,6 +200,78 @@ void AMultiContainer::DestroyClstr1_Implementation()
 {
 }
 
+//Work in progress
+void AMultiContainer::CreateClstr2(AMultiContainer* Cluster)
+{
+    // Create cluster
+    if (Cluster) { //blueprintActor
+        TArray<AActor*> AttachedActors;
+        Cluster->GetAttachedActors(AttachedActors);
+        // Optionally, you can now iterate through the array and do something with each actor
+        for (AActor* AttachedActor : AttachedActors)
+        {
+            Cluster->areChildrenSpawned = true;
+            if (AttachedActor)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Attached Actor Name: %s"), *AttachedActor->GetName());
+                // Do something with the attached actor, like accessing its components or properties
+            }
+        }//for all attached actors
+        if (!this->areChildrenSpawned) 
+        {
+            FTransform SpawnLoc;
+            FActorSpawnParameters SpawnInfo;
+            SpawnLoc.SetRotation((FVector(1, 1, 1)).Rotation().Quaternion());
+            SpawnLoc.SetScale3D(FVector(1, 1, 1));
+            AActor* CurrentChild = GetWorld()->SpawnActor<AActor>(Cluster->StaticClass(), SpawnLoc, SpawnInfo);
+            UE_LOG(LogTemp, Warning, TEXT("Spawned Child!"));
+            //How to call InitializeComponent?
+            CurrentChild->AttachToActor(Cluster, FAttachmentTransformRules::KeepWorldTransform);
+            //Set color?
+        }
+
+    }//valid BP object
+
+
+    /*
+    TArray<AActor*> AttachedActors;
+    Cluster->GetAttachedActors(AttachedActors);
+
+    for (auto* Actor : AttachedActors)
+    {
+        if (Actor)
+        {
+            AMultiContainer* ActorCast = Cast<AMultiContainer>(Actor);
+            if (ActorCast)
+            {
+                CreateClstr2(ActorCast);
+                //CompActor->Spawn();
+            }
+        }
+
+    }*/
+}
+
+//Work in progress
+void AMultiContainer::DestroyClstr2(AMultiContainer* Cluster)
+{
+    TArray<AActor*> AttachedActors;
+    Cluster->GetAttachedActors(AttachedActors);
+
+    for (auto* Actor : AttachedActors)
+    {
+        if (Actor)
+        {
+            AMultiContainer* ActorCast = Cast<AMultiContainer>(Actor);
+            if (ActorCast)
+            {
+                DestroyClstr2(ActorCast);
+                ActorCast->Destroy();
+            }
+        }
+
+    }
+}
 
 void AMultiContainer::LoadFromJSON(FString FilePath)
 {
