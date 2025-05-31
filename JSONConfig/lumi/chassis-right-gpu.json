@@ -64,10 +64,10 @@
         }
       },
       {
-        "name": "blade1",
+        "name": "compute_blade1",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": -21.837557,
           "z": -0.5
         },
@@ -78,10 +78,10 @@
         }
       },
       {
-        "name": "blade2",
+        "name": "compute_blade2",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": -11.520737,
           "z": -0.5
         },
@@ -92,10 +92,10 @@
         }
       },
       {
-        "name": "blade3",
+        "name": "compute_blade3",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": -2.304147,
           "z": -0.5
         },
@@ -106,10 +106,10 @@
         }
       },
       {
-        "name": "blade4",
+        "name": "compute_blade4",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": 6.912443,
           "z": -0.5
         },
@@ -120,10 +120,10 @@
         }
       },
       {
-        "name": "blade5",
+        "name": "compute_blade5",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": 16.129033,
           "z": -0.5
         },
@@ -134,10 +134,10 @@
         }
       },
       {
-        "name": "blade6",
+        "name": "compute_blade6",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": 25.345623,
           "z": -0.5
         },
@@ -148,10 +148,10 @@
         }
       },
       {
-        "name": "blade7",
+        "name": "compute_blade7",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": 34.562213,
           "z": -0.5
         },
@@ -162,10 +162,10 @@
         }
       },
       {
-        "name": "blade8",
+        "name": "compute_blade8",
         "reference": "ex4000/blade-ex235a.json",
         "position": {
-          "x": 0.0,
+          "x": 5.0,
           "y": 43.778802,
           "z": -0.5
         },

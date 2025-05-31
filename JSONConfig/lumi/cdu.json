@@ -1,9 +1,10 @@
 {
-    "self": {
-        "dimensions": {
-            "width": 118.1,
-            "height": 248.9,
-            "depth": 174
-        }
+  "self": {
+    "mesh": "/Script/Engine.StaticMesh'/Game/Meshes/EX4000/EX4000-Cab-Renderable-V1_1.EX4000-Cab-Renderable-V1_1'",
+    "dimensions": {
+      "width": 118.1,
+      "height": 248.9,
+      "depth": 174
     }
+  }
 }

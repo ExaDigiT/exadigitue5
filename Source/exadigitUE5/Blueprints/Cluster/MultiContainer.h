@@ -11,7 +11,7 @@
 class UInputMappingContext;
 
 UCLASS()
-class EXADIGITUE5_API AMultiContainer : public AActor //APawn, ACharacter
+class EXADIGITUE5_API AMultiContainer : public AActor 
 {
 	GENERATED_BODY()
 	
@@ -33,6 +33,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	UInputMappingContext* ClusterMappingContext;
 
+	// These are bound to IAs in the BluePrint
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	class UInputAction* CreateAction;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
@@ -89,6 +90,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Helper Methods")
 	void ModifyMesh();
 
+	FString MeshPath;
+
 	// Helper function to color the graphical object
 	void ColorDataDisplay(int jobId);
 
@@ -99,14 +102,6 @@ public:
 	void CreateClstr(const FInputActionValue& Value);
 	void DestroyClstr(const FInputActionValue& Value);
 
-	//functions for blueprint keyboard activations
-	UFUNCTION(BlueprintNativeEvent)
-	void CreateClstr1();
-	UFUNCTION(BlueprintNativeEvent)
-	void DestroyClstr1();
-
-	void CreateClstr1_Implementation();
-	void DestroyClstr1_Implementation();
 
 	void CreateClstr2(AMultiContainer* Cluster);
 	void DestroyClstr2(AMultiContainer* Cluster);
